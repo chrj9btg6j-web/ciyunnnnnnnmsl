@@ -1782,7 +1782,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 .appearance-toggle{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:7px 5px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;border-radius:5px}
 .appearance-toggle>span:first-child{font-size:1.45rem;line-height:1;color:var(--muted);text-align:center}.appearance-state{color:var(--muted);font-size:.78rem}.appearance-toggle:hover,.drawer-school-source:hover{background:#8b8b8b12}
 .appearance-toggle[aria-pressed=true] .appearance-state{font-weight:700;color:var(--ink)}
-.audit-block .selected-mini{margin-bottom:9px}.clear-plan-link{color:#984b43!important}:root[data-theme=dark] .clear-plan-link{color:#e8a49d!important}
+.quick-unavailable{font-size:.75rem;color:var(--muted);align-self:center;text-align:center;max-width:84px}.audit-block .selected-mini{margin-bottom:9px}.clear-plan-link{color:#984b43!important}:root[data-theme=dark] .clear-plan-link{color:#e8a49d!important}
 .panel-inner .search-field{margin-top:9px}.panel-inner .stage-tabs{margin-top:9px}
 @media(max-width:620px){.topbar .top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.topbar .data-status{margin:0}.topbar .top-actions .primary{min-width:99px;padding:7px 12px}.topbar .brand .semester-label{font-size:.72rem}}
 
@@ -2188,7 +2188,7 @@ SOFTWARE
       quickResults.innerHTML=matches.slice(0,5).map(course=>{
         const picked=selectedIds.has(course.id),conflicts=conflictCoursesFor(course);
         const label=escapeHtml(course.code+" "+course.name);
-        return '<div class="quick-result"><button class="quick-info" type="button" data-action="quick-detail" data-id="'+course.id+'" aria-label="查看 '+label+' 詳情"><strong>'+label+'</strong><small>'+escapeHtml(meetingLabel(course,false))+' · '+course.credits+' 學分'+(course.restricted?' · 有選課資格限制':'')+'</small><small>'+escapeHtml(coursePathLabel(course)+(course.className&&!course.department?' · '+course.className:'')+(course.selection?' · '+course.selection:'')+(course.teacher?' · '+course.teacher:''))+'</small>'+(conflicts.length?'<small class="quick-conflict">衝堂：'+escapeHtml(conflictNames(conflicts))+'</small>':'')+'</button><button class="quick-action '+(picked?'remove':'')+'" type="button" data-action="'+(course.closed?'quick-detail':'quick-toggle')+'" data-id="'+course.id+'" aria-label="'+(course.closed?'查看詳情':picked?'移除課程':'加入課表')+' '+label+'">'+(course.closed?'查看詳情':picked?'移除課程':'加入課表')+'</button></div>';
+        return '<div class="quick-result"><button class="quick-info" type="button" data-action="quick-detail" data-id="'+course.id+'" aria-label="查看 '+label+' 詳情"><strong>'+label+'</strong><small>'+escapeHtml(meetingLabel(course,false))+' · '+course.credits+' 學分'+(course.restricted?' · 有選課資格限制':'')+'</small><small>'+escapeHtml(coursePathWithClass(course)+(course.selection?' · '+course.selection:'')+(course.teacher?' · '+course.teacher:''))+'</small>'+(conflicts.length?'<small class="quick-conflict">衝堂：'+escapeHtml(conflictNames(conflicts))+'</small>':'')+'</button>'+(course.closed?'<span class="quick-unavailable">不開放選課</span>':'<button class="quick-action '+(picked?'remove':'')+'" type="button" data-action="quick-toggle" data-id="'+course.id+'" aria-label="'+(picked?'移除課程':'加入課表')+' '+label+'">'+(picked?'移除課程':'加入課表')+'</button>')+'</div>';
       }).join("")+(matches.length?'<button class="quick-all" type="submit">查看全部 '+matches.length+' 筆</button>':'<div class="quick-empty">找不到課程</div>');
       quickResults.hidden=false;
       quickForm.closest(".topbar").classList.add("quick-open");
@@ -2539,21 +2539,23 @@ SOFTWARE
       }
       if (course.stage === "labor") return "校訂必修 · 勞作教育";
       if (courseTier(course) === "basic") {
-        return "基礎通識 · " + course.name;
+        return "基礎通識";
       }
 
       return "校定自由選修";
     }
 
+    function coursePathWithClass(course){const parts=coursePathLabel(course).split(" · ");if(course.className&&!course.department&&!parts.includes(course.className))parts.push(course.className);return [...new Set(parts)].join(" · ");}
+
     function courseCard(course) {
       const selected = selectedIds.has(course.id);
-      const badge = course.closed ? '<span class="course-badge warn">目前不開放選課</span>' : course.restricted ? '<span class="course-badge warn">選課資格限制</span>' : '<span class="course-badge">' + stageLabel(course) + "</span>";
+      const badge = course.closed ? '<span class="course-badge warn">目前不開放選課</span>' : course.restricted ? '<span class="course-badge warn">選課資格限制</span>' : "";
       const action = course.closed ? '<button class="course-action inspect" type="button" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + '">查看詳情</button>' : '<button class="course-action ' + (selected ? "remove" : "") + '" type="button" data-action="toggle" data-id="' + course.id + '" aria-label="' + (selected ? "移除 " : "加入 ") + escapeHtml(course.code+" "+course.name) + '">' + (selected ? "移除課程" : "加入課表") + "</button>";
       return '<article class="course-card ' + (selected ? "is-selected " : "") + (course.closed ? "is-closed" : "") + '" draggable="' + (!course.closed && !touchInput) + '" data-course-id="' + course.id + '">' +
         '<div class="course-card-head"><div><div class="code">' + escapeHtml(course.code) + "</div><h3>" + escapeHtml(course.name) + '</h3></div><span class="credits">' + course.credits + " 學分</span></div>" +
         '<div class="course-path">' + escapeHtml(coursePathLabel(course)+(course.selection?" · "+course.selection:"")) + "</div>" +
         '<div class="course-line">' + escapeHtml(meetingLabel(course,true)) + "　" + escapeHtml(course.teacher) + "</div>" +
-        '<div class="course-card-foot">' + badge + '<button type="button" class="minor-action" data-action="preview-course" data-id="' + course.id + '" aria-label="比對 '+escapeHtml(course.name)+' 時段">預覽時段</button><button type="button" class="minor-action" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + ' 詳細資料">課程詳情</button>' + action + "</div></article>";
+        '<div class="course-card-foot">' + badge + '<button type="button" class="minor-action" data-action="preview-course" data-id="' + course.id + '" aria-label="比對 '+escapeHtml(course.name)+' 時段">預覽時段</button>' + (course.closed?"":'<button type="button" class="minor-action" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + ' 詳細資料">課程詳情</button>') + action + "</div></article>";
     }
 
     function courseGroupsForStage(courses) {
@@ -2727,7 +2729,7 @@ SOFTWARE
       const selected = selectedIds.has(course.id);
       return '<div class="panel-head"><div><h2>課程詳情</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>' +
         '<div class="detail-card"><div class="detail-code">' + escapeHtml(course.code) + "・" + escapeHtml(stageLabel(course)) + '</div><h3>' + escapeHtml(course.name) + '</h3><dl class="detail-list">' +
-        (course.category || course.department || course.className ? "<div><dt>課程分類與班級</dt><dd>" + escapeHtml(coursePathLabel(course)+(course.className&&!course.department?" · "+course.className:"")) + "</dd></div>" : "") +
+        (course.category || course.department || course.className ? "<div><dt>課程分類與班級</dt><dd>" + escapeHtml(coursePathWithClass(course)) + "</dd></div>" : "") +
         "<div><dt>時間</dt><dd>" + escapeHtml(meetingLabel(course,true)) + "</dd></div>" +
         "<div><dt>開課人數上限</dt><dd>" + escapeHtml(course.limit || "待公告") + " 人（課程上限，非即時名額）</dd></div>" +
         "<div><dt>教師</dt><dd>" + escapeHtml(course.teacher) + "</dd></div>" +
@@ -2735,7 +2737,7 @@ SOFTWARE
         "<div><dt>選課別</dt><dd>" + escapeHtml(course.selection || (course.stage === "labor" ? "校訂必修" : "選修")) + "</dd></div>" +
         "<div><dt>語言</dt><dd>" + escapeHtml(course.language) + "</dd></div>" +
          "<div><dt>備註</dt><dd>" + escapeHtml(course.note || "—") + "</dd></div></dl>" +
-         '<div class="detail-actions"><button class="minor-action primary" type="button" data-action="toggle" data-id="' + course.id + '">' + (selected ? "移除課程" : "加入課表") + "</button></div></div>";
+         (course.closed?'<div class="detail-actions"><span class="course-badge warn">目前不開放選課</span></div>':'<div class="detail-actions"><button class="minor-action primary" type="button" data-action="toggle" data-id="' + course.id + '">' + (selected ? "移除課程" : "加入課表") + "</button></div>")+"</div>";
     }
 
     function focusMarkup(course) {
