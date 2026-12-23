@@ -266,6 +266,17 @@
       display: block;
       transform: translateY(0);
     }
+    @supports (-webkit-text-stroke: 1px currentColor) {
+      .landing-wordmark { text-shadow: none; }
+      .landing-wordmark span {
+        -webkit-text-fill-color: transparent;
+        -webkit-text-stroke: clamp(1.25px, .19vw, 2.7px) currentColor;
+        filter: drop-shadow(0 0 10px rgba(70, 111, 135, .20));
+      }
+      :root[data-theme="dark"] .landing-wordmark span {
+        filter: drop-shadow(0 0 8px rgba(203, 213, 225, .28));
+      }
+    }
     .landing-wordmark span:nth-child(1) { transform: translateY(.02em); }
     .landing-wordmark span:nth-child(2) { transform: translateY(-.015em); }
     .landing-wordmark span:nth-child(3) { transform: translateY(.01em); }
