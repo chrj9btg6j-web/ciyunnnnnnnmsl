@@ -3275,7 +3275,7 @@ SOFTWARE
     let landingFrame = 0;
     let landingDpr = 1, landingWidth = 0, landingHeight = 0;
     let landingLast = 0, landingTime = 0;
-    const landingMatrix = [], landingRipples = [];
+    const landingMatrix = [], landingRipples = [], landingTrail = [];
     const landingTilt = {enabled:false,x:0,y:0,tx:0,ty:0};
     const landingTiltButton=document.getElementById("landingTilt");
     const landingPointer = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false, strength: 0, vs: 0};
@@ -3299,7 +3299,7 @@ SOFTWARE
       landingPointer.y = landingPointer.ty = landingHeight * .58;
       const step = landingWidth < 600 ? 15 : 17;
       const cols = Math.ceil(landingWidth / step) + 2, rows = Math.ceil(landingHeight / step) + 2;
-      landingMatrix.length = 0;
+      landingMatrix.length = 0; landingTrail.length=0;
       for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
         const i = row*cols+col;
         landingMatrix.push({x:col*step+step*.5, y:row*step+step*.5,
@@ -3321,6 +3321,7 @@ SOFTWARE
         p.x += p.vx*dt; p.y += p.vy*dt;
         p.vs += ((p.active?1:0)-p.strength)*75*dt; p.vs *= Math.exp(-9*dt);
         p.strength += p.vs*dt;
+        if(!p.active && Math.abs(p.strength)<.003 && Math.abs(p.vs)<.025) p.strength=p.vs=0;
         const tiltBlend=1-Math.exp(-5*dt); landingTilt.x+=(landingTilt.tx-landingTilt.x)*tiltBlend; landingTilt.y+=(landingTilt.ty-landingTilt.y)*tiltBlend;
       }
       context.clearRect(0,0,w,h);
@@ -3330,6 +3331,9 @@ SOFTWARE
       context.fillStyle=dark?"#babab9":"#575757";
       const tSec=t/1000, radius=Math.min(w,h)*(mobile?.35:.31);
       const strength=clamp01(p.strength);
+      const tailLife=.72, headRadius=mobile?53:79, tailRadius=mobile?28:42;
+      while(landingTrail.length && tSec-landingTrail[0].time>tailLife) landingTrail.shift();
+      const hasPointerField=!reduceLandingMotion && (strength>.001 || landingTrail.length>0);
       for(const point of landingMatrix) {
         // Fixed type grid; a moving density, glyph-phase and brightness field creates the current.
         const x=point.x, y=point.y;
@@ -3354,6 +3358,25 @@ SOFTWARE
           wall=Math.max(Math.abs(gx)*wallX,Math.abs(gy)*wallY);
         }
         const core=Math.max(body*(1-gravity*.28), pull*.97, wall*.90);
+        // Reserved grid positions emerge only around the actual pointer or its short history.
+        // Segment density is evaluated in place, so even the meteor wake never moves a glyph.
+        let reveal=0, trailDensity=0;
+        if(hasPointerField) {
+          const head=smooth(1-Math.hypot(x-p.tx,y-p.ty)/headRadius)*strength;
+          for(let k=landingTrail.length-1;k>=0;k--) {
+            const segment=landingTrail[k], age=tSec-segment.time;
+            const decay=smooth(1-age/tailLife);
+            if(decay<=0) continue;
+            const sx=segment.bx-segment.ax, sy=segment.by-segment.ay;
+            const projection=clamp01(((x-segment.ax)*sx+(y-segment.ay)*sy)/(sx*sx+sy*sy||1));
+            const dist=Math.hypot(x-(segment.ax+sx*projection),y-(segment.ay+sy*projection));
+            // Older portions get progressively thinner and fainter, like a meteor wake.
+            const width=tailRadius*(.30+.70*decay);
+            const density=smooth(1-dist/width)*decay*(.55+.45*projection);
+            trailDensity=Math.max(trailDensity,density);
+          }
+          reveal=Math.max(head,trailDensity*.90);
+        }
         let energy=0;
         for(const ripple of landingRipples) {
           const age=tSec-ripple.time, distance=Math.hypot(x-ripple.x,y-ripple.y);
@@ -3363,14 +3386,14 @@ SOFTWARE
           const crest=.58+.42*Math.cos((distance-front)*.11);
           energy=Math.max(energy,ring*crest*(1-age/1.75));
         }
-        if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull,wall))+energy*.42) continue;
-        const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5);
-        const isCore=(core>.42 || energy>.30) && point.seed<.83;
+        if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull,wall))+energy*.42+reveal*.66) continue;
+        const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5+reveal*3);
+        const isCore=(core>.42 || energy>.30 || reveal>.15) && (point.seed<.83 || reveal>.40);
         const glyph=isCore?landingSymbols[(glyphPhase+point.glyph)%landingSymbols.length]:landingLetters[(glyphPhase+point.glyph)%4];
         // Only the marks are attenuated behind the centered content; no glows or blur.
         const behind=Math.pow((x-w/2)/(w*(mobile?.47:.36)),2)+Math.pow((y-h/2)/(h*.23),2);
         const clear=.28+.72*smooth(behind*.83);
-        const alpha=(.065+core*.35+energy*.23+stretch*.07*pull)*clear;
+        const alpha=(.065+core*.35+energy*.23+stretch*.07*pull+reveal*.39)*clear;
         context.globalAlpha=Math.min(.68,alpha);
         context.fillText(glyph,x,y);
       }
@@ -3423,7 +3446,17 @@ SOFTWARE
       if(!landingPointer.active && landingPointer.strength<.05) {
         landingPointer.x=event.clientX-bounds.left; landingPointer.y=event.clientY-bounds.top;
       }
-      landingPointer.tx=event.clientX-bounds.left; landingPointer.ty=event.clientY-bounds.top;
+      const nx=event.clientX-bounds.left, ny=event.clientY-bounds.top;
+      if(landingPointer.active) {
+        const px=landingPointer.tx, py=landingPointer.ty, distance=Math.hypot(nx-px,ny-py);
+        if(distance>=2) {
+          // Avoid a whole-screen streak if an input device jumps after reconnecting.
+          const size=Math.min(distance,landingWidth<600?110:175), ratio=size/distance;
+          landingTrail.push({ax:nx+(px-nx)*ratio,ay:ny+(py-ny)*ratio,bx:nx,by:ny,time:landingTime/1000});
+          if(landingTrail.length>16) landingTrail.shift();
+        }
+      }
+      landingPointer.tx=nx; landingPointer.ty=ny;
       landingPointer.active=true;
       if(event.type==="pointerdown") {
         landingRipples.push({x:landingPointer.tx,y:landingPointer.ty,time:landingTime/1000});
@@ -3431,7 +3464,7 @@ SOFTWARE
       }
       requestLandingMatrixPaint();
     }
-    function resetLandingPointer() { landingPointer.active=false; }
+    function resetLandingPointer(event) { if(event && event.type==="pointerup" && event.pointerType==="mouse") return; landingPointer.active=false; }
     function orientLanding(event) {
       if(!landingTilt.enabled || !landingIsActive || reduceLandingMotion || event.gamma==null || event.beta==null) return;
       const gamma=Math.max(-65,Math.min(65,event.gamma))*Math.PI/180;
@@ -3459,7 +3492,7 @@ SOFTWARE
       } catch(_) {landingTiltButton.setAttribute("aria-label","傾斜感應無法啟用");}
     }
     function visibilityLanding() {
-      if(document.hidden && landingFrame) { window.cancelAnimationFrame(landingFrame); landingFrame=0; landingLast=0; }
+      if(document.hidden && landingFrame) { window.cancelAnimationFrame(landingFrame); landingFrame=0; landingLast=0; landingPointer.active=false; landingPointer.strength=landingPointer.vs=0; landingTrail.length=0; }
       else requestLandingMatrixPaint();
     }
 
