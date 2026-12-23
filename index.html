@@ -198,22 +198,18 @@
     .landing-tilt svg { width:23px;height:23px; fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
     :root[data-theme="dark"] .landing-tilt {color:#b9b9b9}
     :root[data-theme="dark"] .landing-tilt[aria-pressed="true"] {color:#f0f0f0}
-    .landing-frog {
-      position: absolute;
-      z-index: 2;
-      right: max(18px, env(safe-area-inset-right));
-      bottom: max(18px, env(safe-area-inset-bottom));
-      width: clamp(46px, 5vw, 72px);
-      height: auto;
-      opacity: .40;
-      filter: grayscale(1) contrast(.9);
-      pointer-events: none;
-      user-select: none;
+    .season-frog-toggle {
+      display:grid; place-items:center; width:clamp(46px,5vw,72px); height:clamp(46px,5vw,72px);
+      min-width:44px; min-height:44px; padding:0; border:0; background:transparent; position:relative;
+      color:#505050; cursor:pointer; border-radius:8px; touch-action:manipulation;
     }
-    :root[data-theme="dark"] .landing-frog {
-      filter: grayscale(1) brightness(1.13);
-      opacity: .42;
-    }
+    .season-frog-toggle:focus-visible { outline:2px solid currentColor;outline-offset:3px; }
+    .landing-frog-toggle {position:absolute;z-index:2;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));}
+    .season-frog-toggle img {width:100%;height:auto;opacity:.40;filter:grayscale(1) contrast(.9);pointer-events:none;user-select:none;}
+    .season-frog-toggle:hover img,.season-frog-toggle:focus-visible img {opacity:.75;}
+    :root[data-theme="dark"] .season-frog-toggle {color:#ddd}
+    :root[data-theme="dark"] .season-frog-toggle img {filter:grayscale(1) brightness(1.13);opacity:.42;}
+    .app-frog-toggle { flex:0 0 auto; margin-left:auto; align-self:flex-end; width:44px;height:44px; }
     .landing-enter {
       display: inline-flex;
       align-items: center;
@@ -1706,7 +1702,63 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 @keyframes drawer-remove{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(18px,0,0) scale(.98)}}
 @keyframes drawer-release{0%{transform:scale(.985);background:#8882}100%{transform:none;background:transparent}}
 @media(prefers-reduced-motion:reduce){.drawer-row-exit,.course-card.is-released{animation:none!important}}
-</style>
+    /* Optional decorative season: never alters the active light/dark preference or course semantics. */
+    :root[data-season="christmas"] {
+      --christmas-image:none; --season-pine:#345546;--season-wine:#8e4549;--season-cream:#f8f3e9;
+      --line:#d9d3c7;--line-strong:#a8b6a7;--paper:#fbf8f1;--paper-strong:#f0e9dd;
+      --sky:#e1e8df;--sky-deep:#345546;--aqua:#ece0dd;--aqua-deep:#8e4549;
+      --ink:#303b34;--muted:#59665d;--quiet:#59665d;--glass-border:#d9d6ca;
+    }
+    :root[data-theme="dark"][data-season="christmas"] {
+      --season-pine:#a2c2ab;--season-wine:#e3a0a0;--season-cream:#26352e;
+      --line:#42534a;--line-strong:#6a8075;--paper:#25332d;--paper-strong:#1d2a24;
+      --sky:#354d40;--sky-deep:#d4e3d6;--aqua:#493b37;--aqua-deep:#e3a0a0;
+      --ink:#f0efe5;--muted:#c7d0c6;--quiet:#becbbb;--glass-border:#77847b;
+    }
+    :root[data-season="christmas"] {background:#ede5d5}
+    :root[data-season="christmas"] body{background:#ede5d5}
+    :root[data-season="christmas"] body::before{
+      background-image:linear-gradient(180deg,#f3e9d348,#f7f2e780),var(--christmas-image);
+      background-size:cover; background-position:center center; filter:none;opacity:1;
+    }
+    :root[data-season="christmas"] body::after{background:transparent}
+    :root[data-theme="dark"][data-season="christmas"] {background:#192a22}
+    :root[data-theme="dark"][data-season="christmas"] body{background:#192a22}
+    :root[data-theme="dark"][data-season="christmas"] body::before{
+      background-image:linear-gradient(180deg,#15251d76,#1e2c248f),var(--christmas-image);
+      background-size:cover;background-position:center center;opacity:1;filter:none;
+    }
+    :root[data-season="christmas"] .landing-screen{
+      color:var(--ink);background-color:#f3ead9;background-image:linear-gradient(90deg,#f7efdf70,#f8f1e6d0 47%,#f7efdf70),var(--christmas-image);
+      background-position:center center;background-size:cover;
+    }
+    :root[data-theme="dark"][data-season="christmas"] .landing-screen{
+      color:var(--ink);background-color:#182a22;background-image:linear-gradient(90deg,#182a2260,#182a22c8 47%,#182a2260),var(--christmas-image);
+      background-size:cover;background-position:center center;
+    }
+    :root[data-season="christmas"] .landing-wordmark{color:var(--season-pine)}
+    :root[data-season="christmas"] .landing-disclaimer,:root[data-season="christmas"] .landing-meta{color:var(--muted)}
+    :root[data-season="christmas"] .landing-enter,:root[data-season="christmas"] .landing-enter:hover{color:var(--season-cream);background:var(--season-pine);border-color:var(--season-pine)}
+    :root[data-season="christmas"] .season-frog-toggle{color:var(--season-pine)}
+    :root[data-season="christmas"] .season-frog-toggle img{filter:saturate(.86);opacity:.88}
+    :root[data-season="christmas"] .season-frog-toggle::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;background:var(--season-wine);border-radius:50%;pointer-events:none}
+    :root[data-season="christmas"] .topbar,:root[data-season="christmas"] .schedule-board{background:#fbf8f1d9;border-color:#b8c2b2}
+    :root[data-season="christmas"] .panel-frame{background:linear-gradient(150deg,#fbf8f1f0,#e8e6dce8);border-color:#b8c2b2}
+    :root[data-season="christmas"] .panel-head{background:#fbf8f1ed}
+    :root[data-season="christmas"] .schedule th,:root[data-season="christmas"] .schedule td.period{background:#eee9de;color:#45574b}
+    :root[data-season="christmas"] .schedule th,:root[data-season="christmas"] .schedule td{border-color:#ded8cc}
+    :root[data-season="christmas"] .glass-control.primary,:root[data-season="christmas"] .quick-course-search button[type=submit]{background:#345546;color:#fff;border-color:#345546}
+    :root[data-season="christmas"] .site-disclaimer a{color:var(--season-pine)}
+    :root[data-theme="dark"][data-season="christmas"] .topbar,:root[data-theme="dark"][data-season="christmas"] .schedule-board{background:#23332bcc;border-color:#63796a}
+    :root[data-theme="dark"][data-season="christmas"] .panel-frame{background:linear-gradient(150deg,#27382eec,#1d2a24e8);border-color:#63796a}
+    :root[data-theme="dark"][data-season="christmas"] .panel-head{background:#27382eea}
+    :root[data-theme="dark"][data-season="christmas"] .schedule th,:root[data-theme="dark"][data-season="christmas"] .schedule td.period{background:#293b31;color:#d8e2d7}
+    :root[data-theme="dark"][data-season="christmas"] .schedule th,:root[data-theme="dark"][data-season="christmas"] .schedule td{border-color:#42534a}
+    :root[data-theme="dark"][data-season="christmas"] .glass-control.primary,:root[data-theme="dark"][data-season="christmas"] .quick-course-search button[type=submit]{background:#a2c2ab;color:#1d2c23;border-color:#a2c2ab}
+    :root[data-theme="dark"][data-season="christmas"] .site-disclaimer a{color:#d4e3d6}
+    @media(max-width:620px){:root[data-season="christmas"] .landing-screen,:root[data-season="christmas"] body::before{background-position:center center}}
+    @media(prefers-reduced-motion:reduce){.season-frog-toggle img{transition:none}}
+  </style>
 </head>
 <body class="landing-active">
   <section class="landing-screen" id="landingScreen" aria-label="入口">
@@ -1736,7 +1788,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 
     -->
-    <img class="landing-frog" src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer">
+    <button type="button" class="season-frog-toggle landing-frog-toggle" data-season-toggle aria-label="切換聖誕主題" aria-pressed="false" title="聖誕彩蛋"><img src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer"></button>
     <div class="landing-center">
       <div class="landing-meta">115 學年度 · 第 2 學期</div>
       <div class="landing-wordmark" role="img" aria-label="CYUT"><svg viewBox="0 0 360 102" aria-hidden="true" focusable="false">
@@ -1812,6 +1864,7 @@ SOFTWARE
                 <div class="schedule-focus-options" id="scheduleFocusOptions" aria-label="其他時段" hidden></div>
               </div>
               <span class="drag-status" id="dragStatus" role="status" aria-live="polite"></span>
+<button type="button" class="season-frog-toggle app-frog-toggle" data-season-toggle aria-label="切換聖誕主題" aria-pressed="false" title="聖誕彩蛋"><img src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer"></button>
             </div>
           </div>
         </section>
@@ -3338,7 +3391,8 @@ SOFTWARE
       context.textAlign="center"; context.textBaseline="middle";
       context.font=(mobile?"500 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
       const dark=document.documentElement.dataset.theme==="dark";
-      context.fillStyle=dark?"#babab9":"#575757";
+      const seasonal=document.documentElement.dataset.season==="christmas";
+      context.fillStyle=seasonal?(dark?"#b0c7b3":"#658373"):(dark?"#babab9":"#575757");
       const tSec=t/1000, radius=Math.min(w,h)*(mobile?.35:.31);
       const strength=clamp01(p.strength);
       const tailLife=.72, headRadius=mobile?53:79, tailRadius=mobile?28:42;
@@ -3583,6 +3637,26 @@ SOFTWARE
       }
       introFrame=requestAnimationFrame(paint);window.setTimeout(stop,780);
     }
+
+    // Seasonal state is purely visual and independent from the saved planner light/dark preference.
+    const seasonImages=[1,2,3,4,5,6,7,8];
+    let lastSeasonImage=0, seasonLoadId=0, seasonOn=false;
+    function setChristmasSeason(on) {
+      const root=document.documentElement;seasonOn=on;const loadId=++seasonLoadId;
+      if(on){root.dataset.season="christmas";root.style.setProperty("--christmas-image","none");
+        const available=seasonImages.filter(id=>id!==lastSeasonImage); const candidates=available.length?available:seasonImages;
+        const choice=candidates[Math.floor(Math.random()*candidates.length)];lastSeasonImage=choice;
+        const path="assets/christmas/naiwa-"+String(choice).padStart(2,"0")+".png", picture=new Image();
+        picture.onload=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image",'url("'+path+'")');};
+        picture.onerror=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image","none");};
+        picture.src=path;
+      }else{delete root.dataset.season;root.style.removeProperty("--christmas-image");}
+      for(const button of document.querySelectorAll("[data-season-toggle]")){
+        button.setAttribute("aria-pressed",String(on));button.setAttribute("title",on?"恢復原本主題":"聖誕彩蛋");
+      }
+      if(landingIsActive && reduceLandingMotion)paintLandingMatrix(landingTime,0);
+    }
+    for(const button of document.querySelectorAll("[data-season-toggle]"))button.addEventListener("click",()=>setChristmasSeason(!seasonOn));
 
     function leaveLanding(event) {
       if (event) event.preventDefault();
