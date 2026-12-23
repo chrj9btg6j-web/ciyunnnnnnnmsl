@@ -1778,7 +1778,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 .drawer-navigation{padding:14px 0 6px}.drawer-navigation .drawer-nav-item:last-child{border-bottom:0}
 .drawer-school{margin-top:10px;border-top:1px solid #8c8c8c32;padding-top:17px}
 .drawer-school .drawer-nav-item{text-decoration:none}.drawer-school-source{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:5px 5px;color:var(--muted);font-size:.85rem;text-decoration:none}
-.drawer-settings{margin-top:20px;padding-top:17px;border-top:1px solid #8c8c8c32}
+.panel-inner:has(>.drawer-settings){display:flex;flex-direction:column}.panel-inner:has(>.drawer-settings)>.panel-head,.panel-inner:has(>.drawer-settings)>.drawer-navigation{flex:none}.drawer-settings{margin-top:auto;padding-top:17px;border-top:1px solid #8c8c8c32;flex:none;min-height:88px}
 .appearance-toggle{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;padding:7px 5px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;border-radius:5px}
 .appearance-toggle>span:first-child{font-size:1.45rem;line-height:1;color:var(--muted);text-align:center}.appearance-state{color:var(--muted);font-size:.78rem}.appearance-toggle:hover,.drawer-school-source:hover{background:#8b8b8b12}
 .appearance-toggle[aria-pressed=true] .appearance-state{font-weight:700;color:var(--ink)}
@@ -2823,7 +2823,7 @@ SOFTWARE
         if(["detail","focus"].includes(activePanel)&&returnPanel){
           const back=document.createElement("button");back.type="button";back.className="panel-back";back.dataset.action="back-panel";back.textContent=returnPanel==="library"?"返回課程清單":"上一步";wrap.prepend(back);
         }
-        const undo=document.createElement("button");undo.className="undo-in-panel";undo.type="button";undo.dataset.action="undo-plan";undo.textContent="↶ 復原操作";undo.setAttribute("aria-label","復原上一次移除或更換課程");undo.hidden=!pendingUndo;head.append(undo);
+        if(!["menu","dates"].includes(activePanel)){const undo=document.createElement("button");undo.className="undo-in-panel";undo.type="button";undo.dataset.action="undo-plan";undo.textContent="↶ 復原操作";undo.setAttribute("aria-label","復原上一次移除或更換課程");undo.hidden=!pendingUndo;head.append(undo);}
       }
       panelFrame.inert=false;panelFrame.setAttribute("aria-hidden","false");appShell.classList.add("panel-open");document.body.classList.add("panel-open");panelFrame.classList.add("is-open");
       syncPanelAccessibility();updateDrawerTriggers();
