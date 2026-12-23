@@ -1466,6 +1466,14 @@
     :root[data-theme="dark"] .course-badge.warn{background:#4a3b31;color:#f1c6a2}
     :root[data-theme="dark"] :is(button,a,summary):hover{filter:brightness(1.12)}
     :root[data-theme="dark"] button:focus-visible,:root[data-theme="dark"] a:focus-visible,:root[data-theme="dark"] summary:focus-visible,:root[data-theme="dark"] input:focus-visible{outline-color:#d6dbe2}
+    :root[data-theme="dark"] .course-group summary strong,:root[data-theme="dark"] .course-group summary span,:root[data-theme="dark"] .selected-zone h3,:root[data-theme="dark"] .course-group summary em,:root[data-theme="dark"] .detail-card h3,:root[data-theme="dark"] .focus-panel-card h3 {color:#e9ebee}
+    :root[data-theme="dark"] .schedule-size button{background:#36393e;border:1px solid #646970;color:#d6d9df}
+    :root[data-theme="dark"] .schedule-size button.is-active,:root[data-theme="dark"] .schedule-size .night-toggle[aria-pressed="true"]{background:#d7dbe0;border-color:#d7dbe0;color:#242629}
+    :root[data-theme="dark"] .course-group summary:hover,:root[data-theme="dark"] .course-subgroup summary:hover{background:#41444a}
+    :root[data-theme="dark"] .audit-message{background:#363a40;color:#e1e4e9;border-color:#656971}
+    :root[data-theme="dark"] .audit-message.ok{background:#2c3e33;color:#c7ead1;border-color:#6b9e7b}
+    :root[data-theme="dark"] .audit-message.error{background:#4d3232;color:#ffccc6;border-color:#b6756f}
+    :root[data-theme="dark"] .detail-code,:root[data-theme="dark"] .detail-list dt,:root[data-theme="dark"] .detail-list dd,:root[data-theme="dark"] .focus-panel-code,:root[data-theme="dark"] .focus-panel-meta,:root[data-theme="dark"] .focus-panel-options-label,:root[data-theme="dark"] .focus-panel-foot,:root[data-theme="dark"] .schedule-focus-status{color:#d5d9df}
     @keyframes precise-in{from{opacity:.4;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
     .slot.is-entering,.course-card.is-entering,.slot.is-snapping{animation:precise-in 220ms var(--ease) both}
     .glass-control:focus-visible,.quick-course-search button:focus-visible,.stage-tab:focus-visible{transform:none}
@@ -1550,7 +1558,7 @@
                   <div class="schedule-focus-actions">
                     <button class="glass-control primary schedule-focus-add" id="scheduleFocusAdd" type="button" data-action="focus-add" hidden>加入課程</button>
                     <button class="minor-action schedule-focus-browse" id="scheduleFocusBrowse" type="button" data-action="browse-courses" hidden>其他課程</button>
-                    <button class="minor-action schedule-focus-clear" type="button" data-action="clear-focus" hidden>清除</button>
+                    <button class="minor-action schedule-focus-clear" type="button" data-action="clear-focus" hidden>清除預覽</button>
                   </div>
                 </div>
                 <div class="schedule-focus-options" id="scheduleFocusOptions" aria-label="其他時段" hidden></div>
