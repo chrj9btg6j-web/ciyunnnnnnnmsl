@@ -1746,6 +1746,11 @@
       if (!byId.has(course.id)) byId.set(course.id, course);
     });
 
+    // The official same course number may be offered to several classes. Keep list rows for filtering,
+    // but show all corresponding classes in global search/details and count the course once.
+    const classGroups = new Map();
+    allCourses.forEach(c=>{if(c.stage!=="department"||!c.className)return; if(!classGroups.has(c.id))classGroups.set(c.id,new Set());classGroups.get(c.id).add(c.className);});
+    classGroups.forEach((classes,id)=>{const c=byId.get(id);if(c&&c.stage==="department")byId.set(id,{...c,className:Array.from(classes).join("／")});});
     document.getElementById("dataStatus").textContent = "115-2 · " + byId.size + " 門課";
     const appShell = document.getElementById("appShell");
     const panelFrame = document.getElementById("panelFrame");
