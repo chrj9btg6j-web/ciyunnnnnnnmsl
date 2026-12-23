@@ -113,8 +113,6 @@
       overscroll-behavior: none;
     }
     .landing-screen {
-      --landing-x: 50%;
-      --landing-y: 50%;
       position: fixed;
       inset: 0;
       z-index: 100;
@@ -122,11 +120,8 @@
       place-items: center;
       overflow: hidden;
       color: var(--ink);
-      background:
-        radial-gradient(circle at var(--landing-x) var(--landing-y), rgba(195,195,195, .42), transparent 16rem),
-        radial-gradient(ellipse at 50% 115%, rgba(214,214,214, .58), transparent 54%),
-        linear-gradient(128deg, #e9e9e9 0%, #f8f8f8 47%, #dbdbdb 100%);
-      cursor: crosshair;
+      background: #f0f0f0;
+      cursor: default;
       isolation: isolate;
       opacity: 1;
       transform: scale(1);
@@ -138,82 +133,6 @@
       pointer-events: none;
     }
     .landing-screen[hidden] { display: none; }
-    .landing-screen::before {
-      position: absolute;
-      inset: -12%;
-      z-index: -3;
-      content: "";
-      background:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, .032) 0 1px, transparent 1px 8px),
-        radial-gradient(circle at 50% 50%, transparent 0 20%, rgba(104,104,104, .12) 82%);
-      opacity: .48;
-      mix-blend-mode: multiply;
-      pointer-events: none;
-    }
-    .landing-ambient {
-      position: absolute;
-      inset: -18%;
-      z-index: -2;
-      overflow: hidden;
-      pointer-events: none;
-      opacity: .78;
-    }
-    .landing-orb {
-      position: absolute;
-      width: clamp(260px, 34vw, 590px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      filter: blur(22px);
-      opacity: .38;
-      will-change: transform, opacity;
-      transform: translate3d(0, 0, 0);
-    }
-    .landing-orb-a {
-      top: 3%;
-      left: -8%;
-      background: radial-gradient(circle at 43% 42%, rgba(202,202,202, .58), rgba(202,202,202, 0) 70%);
-      animation: landing-orb-a 19s cubic-bezier(.45, .05, .55, .95) infinite alternate;
-    }
-    .landing-orb-b {
-      top: -12%;
-      right: -10%;
-      width: clamp(300px, 39vw, 680px);
-      background: radial-gradient(circle at 54% 48%, rgba(214,214,214, .56), rgba(214,214,214, 0) 69%);
-      animation: landing-orb-b 23s cubic-bezier(.45, .05, .55, .95) -6s infinite alternate;
-    }
-    .landing-orb-c {
-      right: 25%;
-      bottom: -33%;
-      width: clamp(320px, 43vw, 760px);
-      opacity: .27;
-      background: radial-gradient(circle at 50% 42%, rgba(189,189,189, .48), rgba(189,189,189, 0) 69%);
-      animation: landing-orb-c 27s cubic-bezier(.45, .05, .55, .95) -11s infinite alternate;
-    }
-    @keyframes landing-orb-a {
-      0% { transform: translate3d(-2%, -1%, 0) scale(.91) rotate(0deg); opacity: .28; }
-      52% { transform: translate3d(9%, 5%, 0) scale(1.04) rotate(12deg); opacity: .40; }
-      100% { transform: translate3d(3%, 11%, 0) scale(.98) rotate(24deg); opacity: .32; }
-    }
-    @keyframes landing-orb-b {
-      0% { transform: translate3d(2%, -2%, 0) scale(.96) rotate(0deg); opacity: .30; }
-      50% { transform: translate3d(-7%, 9%, 0) scale(1.05) rotate(-10deg); opacity: .42; }
-      100% { transform: translate3d(-1%, 4%, 0) scale(.92) rotate(-22deg); opacity: .34; }
-    }
-    @keyframes landing-orb-c {
-      0% { transform: translate3d(-5%, 2%, 0) scale(.94) rotate(0deg); opacity: .18; }
-      55% { transform: translate3d(7%, -8%, 0) scale(1.06) rotate(9deg); opacity: .30; }
-      100% { transform: translate3d(1%, -2%, 0) scale(.98) rotate(18deg); opacity: .22; }
-    }
-    .landing-screen::after {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      content: "";
-      background: radial-gradient(circle at var(--landing-x) var(--landing-y), rgba(255, 255, 255, .52), transparent 7rem);
-      opacity: .88;
-      transition: opacity 120ms ease-out;
-      pointer-events: none;
-    }
     .landing-canvas {
       position: absolute;
       inset: 0;
@@ -223,12 +142,16 @@
       pointer-events: none;
     }
     .landing-center {
-      position: relative;
+      position: absolute;
       z-index: 1;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(88vw, 740px);
+      box-sizing: border-box;
       display: grid;
       justify-items: center;
-      gap: clamp(20px, 3.8vh, 36px);
-      padding: 24px;
+      gap: clamp(22px, 3.8vh, 36px);
+      padding: 12px 0;
       text-align: center;
     }
     .landing-meta {
@@ -250,51 +173,14 @@
     }
     .landing-meta::after { transform: scaleX(-1); }
     .landing-wordmark {
-      position: relative;
-      display: flex;
-      align-items: baseline;
-      gap: clamp(.045em, .7vw, .09em);
-      font-size: clamp(4.2rem, 15vw, 12rem);
-      font-weight: 620;
-      letter-spacing: .01em;
-      line-height: .8;
-      color: rgba(104,104,104, .94);
-      text-shadow: 0 16px 60px rgba(104,104,104, .18), 0 0 34px rgba(255, 255, 255, .66);
+      display: block;
+      width: min(100%, 610px);
+      height: auto;
+      color: #494949;
       user-select: none;
     }
-    .landing-wordmark span {
-      display: block;
-      transform: translateY(0);
-    }
-    @supports (-webkit-text-stroke: 1px currentColor) {
-      .landing-wordmark { text-shadow: none; }
-      .landing-wordmark span {
-        -webkit-text-fill-color: transparent;
-        -webkit-text-stroke: clamp(1.25px, .19vw, 2.7px) currentColor;
-        filter: drop-shadow(0 0 10px rgba(104,104,104, .20));
-      }
-      :root[data-theme="dark"] .landing-wordmark span {
-        filter: drop-shadow(0 0 8px rgba(212,212,212, .28));
-      }
-    }
-    .landing-wordmark span:nth-child(1) { transform: translateY(.02em); }
-    .landing-wordmark span:nth-child(2) { transform: translateY(-.015em); }
-    .landing-wordmark span:nth-child(3) { transform: translateY(.01em); }
-    .landing-wordmark span:nth-child(4) { transform: translateY(-.025em); }
-    /* Keep the native letter advance, but draw T as one joined contour (Safari can stroke overlapping font components). */
-    .landing-wordmark .landing-letter-t { position: relative; text-shadow: none; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0 transparent; }
-    .landing-letter-t svg { position: absolute; left: 50%; top: 50%; width: .62em; height: .73em; transform: translate(-50%,-50%); overflow: visible; pointer-events: none; }
-    .landing-letter-t path { fill: none; stroke: currentColor; stroke-width: clamp(1.25px, .19vw, 2.7px); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-    .landing-wordmark::after {
-      position: absolute;
-      inset: -28% -18%;
-      z-index: -1;
-      content: "";
-      border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(195,195,195, .26), transparent 68%);
-      filter: blur(18px);
-      pointer-events: none;
-    }
+    .landing-wordmark svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .landing-wordmark path { fill: none; stroke: currentColor; stroke-width: clamp(1.2px, .18vw, 2px); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
     .landing-frog {
       position: absolute;
       z-index: 2;
@@ -317,11 +203,11 @@
       gap: 12px;
       min-height: 52px;
       padding: 12px 20px 12px 22px;
-      border: 1px solid rgba(255, 255, 255, .72);
+      border: 1px solid #737373;
       border-radius: 999px;
-      color: var(--sky-deep);
-      background: linear-gradient(135deg, rgba(255, 255, 255, .72), rgba(239,239,239, .72));
-      box-shadow: 0 18px 48px rgba(85,85,85, .16), inset 0 1px 0 rgba(255, 255, 255, .92);
+      color: #303030;
+      background: #f0f0f0;
+      box-shadow: none;
       font-size: .98rem;
       font-weight: 600;
       letter-spacing: .04em;
@@ -330,9 +216,9 @@
       transition: transform 140ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 180ms ease, background 180ms ease;
     }
     .landing-enter span { font-size: 1.18em; line-height: 1; }
-    .landing-enter:hover { transform: translateY(-2px) scale(1.02); background: rgba(255, 255, 255, .92); box-shadow: 0 24px 58px rgba(85,85,85, .2), inset 0 1px 0 rgba(255, 255, 255, 1); }
+    .landing-enter:hover { transform: translateY(-2px) scale(1.02); background: #fff; box-shadow: none; }
     .landing-enter:active { transform: scale(.96); }
-    .landing-enter:focus-visible { outline-color: rgba(240,240,240, .9); }
+    .landing-enter:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
     .landing-description {
       max-width: 34rem;
       margin: -4px 0 0;
@@ -1469,8 +1355,7 @@
     :root[data-theme="dark"],:root[data-theme="dark"] body{background:#212121;color:var(--ink)}
     :root[data-theme="dark"] body::before{background:radial-gradient(ellipse at 25% 10%,#333333,transparent 60%),#212121;filter:none;opacity:1}
     :root[data-theme="dark"] body::after{background:none}
-    :root[data-theme="dark"] .landing-screen{background:linear-gradient(125deg,#202020,#393939);color:#f3f3f3}
-    :root[data-theme="dark"] .landing-orb{opacity:.2;filter:grayscale(1)}
+    :root[data-theme="dark"] .landing-screen{background:#242424;color:#f3f3f3}
     :root[data-theme="dark"] .landing-wordmark,:root[data-theme="dark"] .landing-seo-title,:root[data-theme="dark"] .landing-description,:root[data-theme="dark"] .landing-meta,:root[data-theme="dark"] .landing-disclaimer{color:#d8d8d8}
     :root[data-theme="dark"] .landing-enter{color:#f5f5f5;background:#3b3b3b;border-color:#6d6d6d}
     :root[data-theme="dark"] .topbar,:root[data-theme="dark"] .panel-frame,:root[data-theme="dark"] .glass-control,:root[data-theme="dark"] .panel-close,:root[data-theme="dark"] .toast{background:#2c2c2c;border-color:#4e4e4e;box-shadow:0 8px 24px rgba(0,0,0,.23);color:#e6e6e6;backdrop-filter:none}
@@ -1722,7 +1607,7 @@
 .landing-center>.landing-meta,.landing-center>.landing-wordmark,.landing-center>.landing-enter,.landing-center>.landing-disclaimer{animation:landing-arrival 720ms var(--drawer-ease) both}
 .landing-center>.landing-wordmark{animation-delay:70ms}.landing-center>.landing-enter{animation-delay:150ms}.landing-center>.landing-disclaimer{animation-delay:210ms}
 @keyframes landing-arrival{from{opacity:0;transform:translate3d(0,15px,0)}to{opacity:1;transform:none}}
-.landing-orb{filter:blur(18px)}.landing-ambient{opacity:1}.landing-wordmark span{will-change:auto}.landing-disclaimer{color:#666}
+.landing-disclaimer{color:#666}:root[data-theme="dark"] .landing-disclaimer{color:#b9b9b9}:root[data-theme="dark"] .landing-enter:hover{background:#484848}
 .schedule-board .slot{transition:background 170ms ease,transform 180ms var(--ease),border-color 170ms ease}.schedule-board .slot:active{transform:scale(.975)}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
 .panel-frame{background:linear-gradient(145deg,rgba(251,251,251,.70),rgba(233,233,233,.57));backdrop-filter:blur(26px) saturate(1.08);-webkit-backdrop-filter:blur(26px) saturate(1.08);border:1px solid #ffffff95;box-shadow:0 18px 65px #20202035,inset 0 1px 1px #fff9,inset 0 -1px 0 #8882}
@@ -1801,11 +1686,6 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 <body class="landing-active">
   <section class="landing-screen" id="landingScreen" aria-label="入口">
     <canvas class="landing-canvas" id="landingCanvas" aria-hidden="true"></canvas>
-    <div class="landing-ambient" aria-hidden="true">
-      <span class="landing-orb landing-orb-a"></span>
-      <span class="landing-orb landing-orb-b"></span>
-      <span class="landing-orb landing-orb-c"></span>
-    </div>
     <!-- Naiwa sticker from TarelX/Milk-Frog, Ti. Original file: assets/generated/young/blink-v2.png. Rendered in grayscale at reduced opacity.
 MIT License
 
@@ -1833,7 +1713,12 @@ SOFTWARE
     <img class="landing-frog" src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer">
     <div class="landing-center">
       <div class="landing-meta">115 學年度 · 第 2 學期</div>
-      <div class="landing-wordmark" aria-label="CYUT"><span>C</span><span>Y</span><span>U</span><span class="landing-letter-t">T<svg viewBox="0 0 62 74" aria-hidden="true" focusable="false"><path d="M1 1H61V12H38V73H24V12H1Z"/></svg></span></div>
+      <div class="landing-wordmark" role="img" aria-label="CYUT"><svg viewBox="0 0 360 102" aria-hidden="true" focusable="false">
+        <path d="M81 23L67 37C59 27 51 23 39 23C27 23 21 35 21 51S27 79 39 79C51 79 59 74 67 65L81 79C70 92 56 97 39 97C16 97 3 81 3 51S16 5 39 5C56 5 70 10 81 23Z"/>
+        <path d="M94 5H113L133 43L153 5H172L142 61V97H124V61Z"/>
+        <path d="M185 5H203V60C203 74 209 81 224 81S245 74 245 60V5H263V60C263 85 250 97 224 97S185 85 185 60Z"/>
+        <path d="M276 5H357V22H325.5V97H307.5V22H276Z"/>
+      </svg></div>
       <h1 class="sr-only">朝陽選課</h1>
       <a class="landing-enter" id="enterPlanner" href="#appShell">進入課表 <span aria-hidden="true">↗</span></a>
       <p class="landing-disclaimer">非朝陽科技大學官方系統，資料僅供參考。</p>
@@ -3341,106 +3226,157 @@ SOFTWARE
     const reduceLandingMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let landingIsActive = true;
     let landingFrame = 0;
-    let landingPaintPending = false;
-    let landingDpr = 1;
-    let landingWidth = 0;
-    let landingHeight = 0;
-    const landingMatrix = [];
-    const landingPointer = {x: 0, y: 0, active: false};
-    const landingMatrixLetters = ["C", "Y", "U", "T"];
+    let landingDpr = 1, landingWidth = 0, landingHeight = 0;
+    let landingLast = 0, landingTime = 0;
+    const landingMatrix = [], landingRipples = [];
+    const landingPointer = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false, strength: 0, vs: 0};
+    const landingSymbols = ["{", "}", "[", "]", "<", ">", "/", "+", "*", "=", "#", ":", ";", ".", "-", "0", "1"];
+    const landingLetters = "CYUT";
+    const landingLabels = ["CYUT", "朝陽科技大學", "115-2", "COURSE PLANNER", "課程查詢", "SELECT COURSE"];
+    const unit = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return v - Math.floor(v); };
+    const clamp01 = (n) => Math.max(0, Math.min(1, n));
+    const smooth = (n) => { n = clamp01(n); return n * n * (3 - 2*n); };
 
     function sizeLandingCanvas() {
-      if (!landingCanvas) return;
-      landingDpr = Math.min(window.devicePixelRatio || 1, 2);
-      landingWidth = window.innerWidth;
-      landingHeight = window.innerHeight;
+      if (!landingCanvas || !landingIsActive) return;
+      landingWidth = landingScreen.clientWidth;
+      landingHeight = landingScreen.clientHeight;
+      landingDpr = Math.min(window.devicePixelRatio || 1, landingWidth < 600 ? 1.35 : 1.75);
       landingCanvas.width = Math.round(landingWidth * landingDpr);
       landingCanvas.height = Math.round(landingHeight * landingDpr);
-      landingCanvas.style.width = landingWidth + "px";
-      landingCanvas.style.height = landingHeight + "px";
       const context = landingCanvas.getContext("2d");
       if (context) context.setTransform(landingDpr, 0, 0, landingDpr, 0, 0);
-      buildLandingMatrix();
-      paintLandingMatrix();
-    }
-
-    function buildLandingMatrix() {
+      landingPointer.x = landingPointer.tx = landingWidth * .24;
+      landingPointer.y = landingPointer.ty = landingHeight * .58;
+      const step = landingWidth < 600 ? 15 : 17;
+      const cols = Math.ceil(landingWidth / step) + 2, rows = Math.ceil(landingHeight / step) + 2;
       landingMatrix.length = 0;
-      const columns = Math.max(12, Math.min(34, Math.floor(landingWidth / 42)));
-      const rows = Math.max(10, Math.min(22, Math.floor(landingHeight / 42)));
-      const spacingX = landingWidth / (columns + 1);
-      const spacingY = landingHeight / (rows + 1);
-      for (let row = 0; row < rows; row += 1) {
-        for (let column = 0; column < columns; column += 1) {
-          landingMatrix.push({
-            x: (column + 1) * spacingX,
-            y: (row + 1) * spacingY,
-            index: (column + row * 3) % landingMatrixLetters.length,
-            mark: (column * 5 + row * 7) % 6 === 0 ? "*" : "-"
-          });
-        }
+      for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
+        const i = row*cols+col;
+        landingMatrix.push({x:col*step+unit(i+1)*step*.55, y:row*step+unit(i+31)*step*.42,
+          seed:unit(i+128), speed:unit(i+825), glyph:i});
       }
+      paintLandingMatrix(landingTime, 0);
     }
 
-    function paintLandingMatrix() {
-      landingPaintPending = false;
+    function paintLandingMatrix(t, dt) {
       if (!landingIsActive || !landingCanvas) return;
       const context = landingCanvas.getContext("2d");
       if (!context) return;
-      context.clearRect(0, 0, landingWidth, landingHeight);
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.font = "600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-      const nearRadius = Math.max(88, Math.min(172, Math.min(landingWidth, landingHeight) * .19));
-      const revealRadius = nearRadius * 2.35;
-      landingMatrix.forEach(function(point) {
-        const distance = landingPointer.active
-          ? Math.hypot(point.x - landingPointer.x, point.y - landingPointer.y)
-          : Infinity;
-        let glyph = point.mark;
-        let alpha = .025;
-        if (distance < nearRadius) {
-          const reveal = 1 - distance / nearRadius;
-          glyph = landingMatrixLetters[point.index];
-          alpha = .14 + reveal * .34;
-        } else if (distance < revealRadius) {
-          const reveal = 1 - (distance - nearRadius) / (revealRadius - nearRadius);
-          glyph = point.mark;
-          alpha = .035 + reveal * .105;
-        }
-        context.globalAlpha = alpha;
-        context.fillStyle = "#b0b0b0";
-        context.fillText(glyph, point.x, point.y);
-      });
-      context.globalAlpha = 1;
-    }
-
-    function requestLandingMatrixPaint() {
-      if (!landingIsActive || landingPaintPending) return;
-      landingPaintPending = true;
-      if (reduceLandingMotion) {
-        paintLandingMatrix();
-      } else {
-        landingFrame = window.requestAnimationFrame(paintLandingMatrix);
+      const w=landingWidth, h=landingHeight, mobile=w<600, p=landingPointer;
+      if (!w || !h) return;
+      if (dt) {
+        // Under-damped follow and elastic density recovery; delta-limited across suspension.
+        p.vx += (p.tx-p.x)*95*dt; p.vy += (p.ty-p.y)*95*dt;
+        p.vx *= Math.exp(-10*dt); p.vy *= Math.exp(-10*dt);
+        p.x += p.vx*dt; p.y += p.vy*dt;
+        p.vs += ((p.active?1:0)-p.strength)*75*dt; p.vs *= Math.exp(-9*dt);
+        p.strength += p.vs*dt;
       }
+      context.clearRect(0,0,w,h);
+      context.textAlign="center"; context.textBaseline="middle";
+      context.font=(mobile?"500 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      const dark=document.documentElement.dataset.theme==="dark";
+      context.fillStyle=dark?"#babab9":"#575757";
+      const tSec=t/1000, radius=Math.min(w,h)*(mobile?.35:.31);
+      const strength=clamp01(p.strength);
+      for(const point of landingMatrix) {
+        // A continuously advecting river with a gathered body and thinning CYUT trails.
+        let x=((point.x+tSec*(12+point.speed*8))%(w+34))-17;
+        let y=point.y-9;
+        const u=x/w, wave=Math.sin(u*6.5-tSec*.29)*h*.095+Math.sin(u*12+tSec*.37)*h*.045;
+        const center=h*(.68-u*.36)+wave;
+        const band=Math.max(0,1-Math.abs(y-center)/(h*(mobile?.31:.27)));
+        const ends=smooth(Math.min(u,1-u)*4.2);
+        const body=smooth(band)*(0.42+0.58*ends);
+        y+=Math.sin(u*8+tSec*.5+point.seed*2)*7*body;
+        let dx=p.x-x, dy=p.y-y;
+        let d=Math.hypot(dx,dy), pull=smooth(1-d/radius)*strength;
+        const stretch=Math.min(14, Math.hypot(p.vx,p.vy)*.022);
+        x+=dx*pull*.58-p.vx*.027*pull; y+=dy*pull*.58-p.vy*.027*pull;
+        const core=Math.max(body, pull*.97);
+        if (point.seed > .12+core*.83) continue;
+        let energy=0;
+        for(const ripple of landingRipples) {
+          const age=tSec-ripple.time, distance=Math.hypot(x-ripple.x,y-ripple.y);
+          if(age<0||age>1.75||distance<1) continue;
+          const front=age*(mobile?185:255), width=mobile?32:48;
+          const ring=Math.exp(-Math.pow((distance-front)/width,2));
+          const displacement=Math.sin((distance-front)*.083)*ring*(1-age/1.75)*24;
+          x+=(x-ripple.x)/distance*displacement; y+=(y-ripple.y)/distance*displacement;
+          energy=Math.max(energy,ring*(1-age/1.75));
+        }
+        const glyphPhase=Math.floor(tSec*(1.2+point.speed*.9)+point.glyph*0.73);
+        const isCore=core>.47 && point.seed<.83;
+        const glyph=isCore?landingSymbols[(glyphPhase+point.glyph)%landingSymbols.length]:landingLetters[(glyphPhase+point.glyph)%4];
+        // Only the marks are attenuated behind the centered content; no glows or blur.
+        const behind=Math.pow((x-w/2)/(w*(mobile?.47:.36)),2)+Math.pow((y-h/2)/(h*.23),2);
+        const clear=.28+.72*smooth(behind*.83);
+        const alpha=(.065+core*.35+energy*.23+stretch*.004*pull)*clear;
+        context.globalAlpha=Math.min(.68,alpha);
+        context.fillText(glyph,x,y);
+      }
+      context.globalAlpha=1;
+      if(!reduceLandingMotion) {
+        // Decorative, verified school labels; short typing cycles, never live status.
+        const count=mobile?1:2;
+        for(let j=0;j<count;j++) {
+          const period=7.7+j*.8, shift=1.35+j*4.3, total=tSec+shift;
+          const cycle=Math.floor(total/period), age=total%period;
+          const id=cycle*17+j*7, label=landingLabels[Math.floor(unit(id+612)*landingLabels.length)];
+          const chars=Math.floor(age/.115);
+          if(age<.13 || age>3.65) continue;
+          const n=Math.min(chars,label.length);
+          const opacity=Math.min(1,age/.55,(3.65-age)/.85)*.42;
+          const side=unit(id+425);
+          const tx=mobile?w*(.17+unit(id+23)*.45):w*(side<.5?.09+unit(id+23)*.20:.64+unit(id+23)*.16);
+          const ty=mobile?h*(side<.5?.16+unit(id+71)*.10:.75+unit(id+71)*.10):h*(unit(id+91)<.5?.12+unit(id+71)*.13:.77+unit(id+71)*.10);
+          context.font=(mobile?"500 10px ":"500 11px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+          context.textAlign="left"; context.globalAlpha=opacity;
+          context.fillText(label.slice(0,n)+(n<label.length||Math.floor(age*2)%2===0?"▏":""), tx, ty);
+          context.strokeStyle=dark?"#babab9":"#575757";
+          context.beginPath(); context.moveTo(tx,ty+9); context.lineTo(tx+Math.min(36,n*4),ty+9); context.stroke();
+          context.globalAlpha=1;
+        }
+      }
+      while(landingRipples.length && tSec-landingRipples[0].time>1.75) landingRipples.shift();
     }
 
+    function tickLanding(now) {
+      landingFrame=0;
+      if (!landingIsActive || reduceLandingMotion || document.hidden) return;
+      if(!landingLast) landingLast=now;
+      const delta=now-landingLast, interval=landingWidth<600?40:32;
+      if(delta>=interval) {
+        const dt=Math.min(delta/1000,.06);
+        landingTime+=Math.min(delta,60);
+        landingLast=now;
+        paintLandingMatrix(landingTime,dt);
+      }
+      landingFrame=window.requestAnimationFrame(tickLanding);
+    }
+    function requestLandingMatrixPaint() {
+      if(!landingIsActive || reduceLandingMotion || document.hidden || landingFrame) return;
+      landingLast=0; landingFrame=window.requestAnimationFrame(tickLanding);
+    }
     function updateLandingPointer(event) {
-      if (!landingIsActive || reduceLandingMotion) return;
-      landingScreen.style.setProperty("--landing-x", event.clientX + "px");
-      landingScreen.style.setProperty("--landing-y", event.clientY + "px");
-      landingPointer.x = event.clientX;
-      landingPointer.y = event.clientY;
-      landingPointer.active = true;
+      if(!landingIsActive || reduceLandingMotion) return;
+      const bounds=landingScreen.getBoundingClientRect();
+      if(!landingPointer.active && landingPointer.strength<.05) {
+        landingPointer.x=event.clientX-bounds.left; landingPointer.y=event.clientY-bounds.top;
+      }
+      landingPointer.tx=event.clientX-bounds.left; landingPointer.ty=event.clientY-bounds.top;
+      landingPointer.active=true;
+      if(event.type==="pointerdown") {
+        landingRipples.push({x:landingPointer.tx,y:landingPointer.ty,time:landingTime/1000});
+        if(landingRipples.length>4) landingRipples.shift();
+      }
       requestLandingMatrixPaint();
     }
-
-    function resetLandingPointer() {
-      if (!landingIsActive) return;
-      landingPointer.active = false;
-      landingScreen.style.setProperty("--landing-x", "50%");
-      landingScreen.style.setProperty("--landing-y", "50%");
-      requestLandingMatrixPaint();
+    function resetLandingPointer() { landingPointer.active=false; }
+    function visibilityLanding() {
+      if(document.hidden && landingFrame) { window.cancelAnimationFrame(landingFrame); landingFrame=0; landingLast=0; }
+      else requestLandingMatrixPaint();
     }
 
     function leaveLanding(event) {
@@ -3448,9 +3384,7 @@ SOFTWARE
       if (!landingIsActive) return;
       landingIsActive = false;
       if (landingFrame) window.cancelAnimationFrame(landingFrame);
-      landingPaintPending = false;
-      const context = landingCanvas && landingCanvas.getContext("2d");
-      if (context) context.clearRect(0, 0, landingWidth, landingHeight);
+      document.removeEventListener("visibilitychange", visibilityLanding); window.removeEventListener("resize", sizeLandingCanvas);
       enterPlanner.setAttribute("aria-disabled", "true");
       enterPlanner.tabIndex = -1;
       landingScreen.setAttribute("aria-hidden", "true");
@@ -3470,6 +3404,8 @@ SOFTWARE
         landingScreen.addEventListener("pointerdown",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointermove",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointerup",resetLandingPointer,{passive:true});landingScreen.addEventListener("pointercancel",resetLandingPointer,{passive:true});
         landingScreen.addEventListener("pointerleave", resetLandingPointer, {passive: true});
       }
+      document.addEventListener("visibilitychange", visibilityLanding);
+      requestLandingMatrixPaint();
       enterPlanner.addEventListener("click", leaveLanding);
     }
 
