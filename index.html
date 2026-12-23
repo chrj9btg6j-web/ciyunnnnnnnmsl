@@ -2358,7 +2358,7 @@
     }
 
     const selectionDates = [
-      {name:"在校生初選", start:"2026-12-21T09:00:00+08:00", end:"2026-12-28T17:00:00+08:00", label:"12/21 09:00 – 12/28 17:00", note:"1/8 14:00 公告結果"},
+      {name:"在校生初選", start:"2026-12-21T09:00:00+08:00", end:"2026-12-28T17:00:00+08:00", label:"12/21 09:00 – 12/28 17:00", note:"結果：課務組公告 1/8 14:00；官方行事曆 1/18 14:00（日期待確認）"},
       {name:"新生、轉學生及復學生初選", start:"2027-01-20T09:00:00+08:00", end:"2027-01-22T17:00:00+08:00", label:"1/20 09:00 – 1/22 17:00", note:"1/29 14:00 公告結果"},
       {name:"減修申請", start:"2027-01-22T08:00:00+08:00", end:"2027-02-23T12:00:00+08:00", label:"1/22 08:00 – 2/23 12:00", note:"依減修公告辦理"},
       {name:"加退選 · 本班", start:"2027-02-22T12:30:00+08:00", end:"2027-02-23T09:30:00+08:00", label:"2/22 12:30 – 2/23 09:30", note:"隨選隨上"},
@@ -2377,7 +2377,7 @@
       const now = Date.now();
       return '<div class="panel-head"><div><h2>115-2 選課時程</h2><p>台灣時間 · 2026–2027</p></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>'+
         '<div class="date-list">'+selectionDates.map(function(row){const status=dateStatus(row,now);return '<article class="date-row '+status+'"><div class="date-row-head"><strong>'+escapeHtml(row.name)+'</strong><span>'+({open:"進行中",upcoming:"即將開始",past:"已結束"})[status]+'</span></div><p>'+escapeHtml(row.label)+'</p><small>'+escapeHtml(row.note)+'</small></article>';}).join('')+'</div>'+
-        '<div class="official-links"><a href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">進入正式選課</a><a href="https://acad.cyut.edu.tw/p/406-1002-67850,r76.php?Lang=zh-tw" target="_blank" rel="noopener">課務組公告</a><a href="https://cts.cyut.edu.tw/CTS0006/Chc" target="_blank" rel="noopener">選課手冊</a></div>';
+        '<div class="official-links"><a href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">進入正式選課</a><a href="https://acad.cyut.edu.tw/p/406-1002-67850,r76.php?Lang=zh-tw" target="_blank" rel="noopener">課務組公告</a><a href="https://acad.cyut.edu.tw/var/file/2/1002/img/465/CRSchedule.pdf#page=3" target="_blank" rel="noopener">官方選課行事曆</a><a href="https://cts.cyut.edu.tw/CTS0006/Chc" target="_blank" rel="noopener">選課手冊</a></div>';
     }
     refreshDeadline();
     window.setInterval(refreshDeadline, 60000);
