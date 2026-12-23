@@ -1534,6 +1534,8 @@
     :root[data-theme=dark] .undo-board,:root[data-theme=dark] .undo-in-panel{background:#484b52;color:#f2f3f5}
     .toast{display:flex;align-items:center;gap:10px;background:#f6fafc;z-index:55}
     .toast.is-visible{pointer-events:auto}
+    .toast::before,.toast::after{opacity:0!important}
+    .toast>*{position:relative;z-index:1}
     .toast-action{background:transparent;border:0;border-radius:8px;min-height:44px;min-width:44px;color:#315f77;font:inherit;font-weight:750;cursor:pointer;white-space:nowrap}
     :root[data-theme=dark] .toast-action{color:#f0f2f5;background:#41444a}
     .swap-list{display:grid;gap:8px;margin:12px 0}
@@ -1546,6 +1548,7 @@
     .swap-option button{background:#2c6851;color:#fff;min-height:44px;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
     :root[data-theme=dark] .swap-card{background:#35383d;border-color:#52565e}
     :root[data-theme=dark] .swap-card p{color:#c1c6cf}
+    :root[data-theme=dark] .swap-list>h3,:root[data-theme=dark] .swap-card h3{color:#f1f3f5}
     :root[data-theme=dark] .swap-option{background:#34453b;color:#d1efd9}
     :root[data-theme=dark] .swap-option button{background:#c5e1d0;color:#213a2b}
     .panel-backdrop{display:none}
