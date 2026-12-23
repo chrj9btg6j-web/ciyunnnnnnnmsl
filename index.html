@@ -1418,11 +1418,12 @@
     .field label {font-size:.85rem;color:#405d6d;font-weight:650}.field input[type="search"] {font-size:1rem;min-height:43px!important}
     .scope-switch {display:flex;align-items:center;gap:7px;font-size:.8rem!important;font-weight:500!important;margin:3px 0}
     .field .scope-switch input {width:18px;height:18px;min-height:18px!important;margin:0;accent-color:#446f84}
+    .course-card-foot{flex-wrap:wrap;gap:6px}.course-card-foot .minor-action{min-height:40px;padding:6px 8px}
     .course-card h3 {font-size:1rem}.course-card .code,.course-card .credits,.course-path,.course-line {font-size:.8rem;color:#526b78}
     .course-action,.minor-action,.panel-close {min-height:40px}
     .course-group summary {color:#20323d}.course-group summary em {color:#526b78}
     .date-list {display:grid;gap:10px;margin:18px 0}.date-row {border:1px solid #d4e1e7;border-radius:13px;background:#f8fbfc;padding:14px}.date-row.open {background:#edf8f2;border-left:4px solid #3f8a62}.date-row.past {background:#f0f4f6;color:#637a86}.date-row-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.date-row-head strong{font-size:.95rem}.date-row-head span{white-space:nowrap;font-size:.77rem;color:#4b697a}.date-row.open .date-row-head span {color:#236044;font-weight:700}.date-row p {font-size:.91rem;margin:8px 0 3px;font-variant-numeric:tabular-nums}.date-row small{font-size:.8rem;color:#526b78}.official-links {display:grid;gap:8px}.official-links a{display:block;padding:12px 14px;border-radius:10px;border:1px solid #c2d7e1;background:#f7fbfd;color:#315f77;font-weight:650;text-decoration:none}.official-links a:first-child{background:#3e6880;color:#fff}
-    .panel-frame {transition:opacity 180ms ease,transform 240ms var(--ease),visibility 240ms}
+    .panel-frame {overflow:clip;transition:opacity 180ms ease,transform 240ms var(--ease),visibility 240ms}
     .glass-control,.stage-tab,.course-action,.quick-course-search button,.minor-action {transition:transform 140ms var(--ease),background-color 160ms ease,border-color 160ms ease}
     .glass-control:active,.stage-tab:active,.course-action:active,.quick-course-search button:active,.minor-action:active{transform:scale(.97)}
     .panel-inner.is-refreshing,.course-list.is-refreshing {animation:none}
@@ -1774,7 +1775,7 @@
 
     function selectedCourses() {return Array.from(selectedIds).map(id=>byId.get(id)).filter(Boolean);}
     function meetingLabel(course,withRoom) {
-      return course.meetings.length ? course.meetings.map(m=>"週"+m.day+" "+(withRoom?m.period:String(m.period).split(" ")[0])+" 節").join("／") : "時段待公布";
+      return course.meetings.length ? course.meetings.map(m=>"週"+m.day+" 第"+String(m.period).split(" ")[0]+"節"+(withRoom && m.location!=="校內教室"?" · "+m.location:"")).join("／") : "時段待公布";
     }
     function matchesSlot(course,day,period){return course.slotKeys.includes(day+"-"+period);}
     function meetingAt(course,day,period){return course.meetings.find(m=>m.day===day && m.periods.includes(period));}
@@ -2107,7 +2108,7 @@
         '<div class="course-card-head"><div><div class="code">' + escapeHtml(course.code) + "</div><h3>" + escapeHtml(course.name) + '</h3></div><span class="credits">' + course.credits + " 學分</span></div>" +
         '<div class="course-path">' + escapeHtml(coursePathLabel(course)) + "</div>" +
         '<div class="course-line">' + escapeHtml(meetingLabel(course,true)) + "　" + escapeHtml(course.teacher) + "</div>" +
-        '<div class="course-card-foot">' + badge + '<button type="button" class="minor-action" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + ' 詳細資料">詳細</button>' + action + "</div></article>";
+        '<div class="course-card-foot">' + badge + '<button type="button" class="minor-action" data-action="preview-course" data-id="' + course.id + '" aria-label="比對 '+escapeHtml(course.name)+' 時段">時段</button><button type="button" class="minor-action" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + ' 詳細資料">詳細</button>' + action + "</div></article>";
     }
 
     function courseGroupsForStage(courses) {
@@ -2225,6 +2226,7 @@
       if (!list) return;
       const view = captureCourseListView();
       const globalSearch = searchAll && Boolean(searchQuery.trim());
+      panelContent.querySelectorAll("[data-action=stage]").forEach(btn=>btn.setAttribute("aria-pressed",String(!globalSearch && btn.dataset.stage===activeStage)));
       const coursesRaw = allCourses.filter(function(course) { return (globalSearch || courseBelongsToStage(course, activeStage)) && courseMatches(course); });
       const courses = globalSearch ? Array.from(new Map(coursesRaw.map(c=>[c.code,byId.get(c.id)||c])).values()) : coursesRaw;
       document.getElementById("courseResultCount").textContent = courses.length + " 筆";
@@ -2251,7 +2253,7 @@
     function libraryMarkup() {
       const coreCount = allCourses.filter(function(course) { return courseBelongsToStage(course, "core"); }).length;
       const basicCount = allCourses.filter(function(course) { return courseBelongsToStage(course, "basic"); }).length;
-      const departmentCount = allCourses.filter(function(course) { return course.stage === "department"; }).length;
+      const departmentCount = new Set(allCourses.filter(function(course) { return course.stage === "department"; }).map(c=>c.code)).size;
       const currentCount = allCourses.filter(function(course) { return course.stage === "current"; }).length;
       const laborCount = allCourses.filter(function(course) { return course.stage === "labor"; }).length;
       const freeCount = currentCount;
@@ -2348,6 +2350,7 @@
       panelFrame.setAttribute("aria-hidden", String(!hasPanel));
       document.querySelectorAll("button[data-panel]").forEach(function(button){button.setAttribute("aria-expanded",String(activePanel===button.dataset.panel));});
       syncPanelAccessibility();
+      panelFrame.scrollTop=0;
       if (!hasPanel) {
         panelContent.innerHTML = "";
         return;
@@ -2378,9 +2381,11 @@
     function setPanel(panel, id) {
       if (!activePanel && panel) previousPanelTrigger = document.activeElement;
       if (["detail","focus"].includes(panel) && activePanel && !["detail","focus"].includes(activePanel)) returnPanel = activePanel;
+      const changed = activePanel !== panel || detailId !== (id || null);
       activePanel = panel;
       detailId = id || null;
       renderPanel();
+      if(changed){panelFrame.scrollTop=0;panelContent.scrollTop=0;}
       if (panel) {const target=panelContent.querySelector(".panel-close");if(target)target.focus({preventScroll:true});}
       if (!panel && previousPanelTrigger instanceof HTMLElement) {previousPanelTrigger.focus({preventScroll:true});previousPanelTrigger=null;}
     }
@@ -2572,6 +2577,7 @@
         if(restoreFocus){const next=panelContent.querySelector('button[data-action="toggle"][data-id="'+id+'"]');if(next)next.focus({preventScroll:true});}
       }
       if (action === "detail") setPanel("detail", button.dataset.id);
+      if (action === "preview-course") {focusCourseDistribution(byId.get(button.dataset.id));}
       if (action === "stage") {
         activeStage = button.dataset.stage;
         searchQuery = "";
