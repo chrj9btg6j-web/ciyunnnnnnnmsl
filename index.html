@@ -1702,6 +1702,31 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 @keyframes drawer-remove{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(18px,0,0) scale(.98)}}
 @keyframes drawer-release{0%{transform:scale(.985);background:#8882}100%{transform:none;background:transparent}}
 @media(prefers-reduced-motion:reduce){.drawer-row-exit,.course-card.is-released{animation:none!important}}
+    /* Shared context menu for a scheduled course; the card itself stays in place. */
+    .course-context-hint{font-size:.69rem;color:var(--muted);line-height:1.35;white-space:normal;align-self:center}
+    .course-context-hint[hidden],.course-context-menu[hidden]{display:none!important}
+    .course-context-hint .context-hint-touch{display:none}
+    @media(pointer:coarse),(hover:none){.course-context-hint .context-hint-touch{display:inline}.course-context-hint .context-hint-desktop{display:none}}
+    .course-context-menu{position:fixed;z-index:80;display:flex;flex-direction:column;gap:8px;min-width:150px;max-width:calc(100vw - 16px);padding:4px;pointer-events:none;color:var(--ink)}
+    .course-context-menu button{background:transparent;border:0;padding:0 0 0 4px;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:auto;color:inherit;outline-offset:4px;border-radius:24px;transform-origin:right center;animation:slot-context-enter 220ms cubic-bezier(.18,1.12,.35,1) both}
+    .course-context-menu button:nth-child(2){animation-delay:40ms;margin-right:9px}
+    .course-context-menu[data-side="right"] button{flex-direction:row-reverse;justify-content:flex-end;transform-origin:left center;padding:0 4px 0 0}
+    .course-context-menu[data-side="right"] button:nth-child(2){margin-right:0;margin-left:9px}
+    .course-context-menu .context-circle{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:#f8f8f8;border:1px solid #cfcfcf;border-radius:50%;box-shadow:0 3px 12px #0002;color:#444}
+    .course-context-menu .context-circle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .course-context-menu .context-circle.context-delete{color:#b83c40}
+    .course-context-menu .context-label{font-size:.76rem;font-weight:650;white-space:nowrap;line-height:1.3;background:#fbfbfb;border:1px solid #dfdfdf;padding:7px 9px;border-radius:6px;box-shadow:0 2px 9px #0001}
+    .course-context-menu button:hover .context-circle,.course-context-menu button:focus-visible .context-circle{background:#fff;border-color:#777}
+    .course-context-menu button:active .context-circle{transform:scale(.91)}
+    :root[data-theme="dark"] .course-context-menu .context-circle{background:#303030;border-color:#656565;color:#eee}
+    :root[data-theme="dark"] .course-context-menu .context-delete{color:#ff8888}
+    :root[data-theme="dark"] .course-context-menu .context-label{background:#292929;border-color:#606060;color:#f0f0f0}
+    :root[data-theme="dark"] .course-context-menu button:hover .context-circle,:root[data-theme="dark"] .course-context-menu button:focus-visible .context-circle{background:#424242}
+    @keyframes slot-context-enter{from{opacity:0;transform:translateX(12px) rotate(24deg) scale(.72)}to{opacity:1;transform:none}}
+    .course-context-menu[data-side="right"] button{animation-name:slot-context-enter-right}
+    @keyframes slot-context-enter-right{from{opacity:0;transform:translateX(-12px) rotate(-24deg) scale(.72)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.course-context-menu button{animation:none!important;transform:none!important}}
+    .slot[data-detail]{-webkit-touch-callout:none;user-select:none}
     /* Optional decorative season: never alters the active light/dark preference or course semantics. */
     :root[data-season="christmas"] {
       --christmas-image:none; --season-pine:#345546;--season-wine:#8e4549;--season-cream:#f8f3e9;
@@ -1870,6 +1895,7 @@ SOFTWARE
                 <div class="schedule-focus-options" id="scheduleFocusOptions" aria-label="其他時段" hidden></div>
               </div>
               <span class="drag-status" id="dragStatus" role="status" aria-live="polite"></span>
+              <span class="course-context-hint" id="courseContextHint" hidden><span class="context-hint-desktop">右鍵課程可刪除或更換時段</span><span class="context-hint-touch">長按課程可刪除或更換時段</span></span>
 <button type="button" class="season-frog-toggle app-frog-toggle" data-season-toggle aria-label="切換聖誕主題" aria-pressed="false" title="聖誕彩蛋"><img src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer"></button>
             </div>
           </div>
@@ -1885,6 +1911,10 @@ SOFTWARE
     <aside class="panel-frame" id="panelFrame" aria-hidden="true" inert>
       <div class="panel-inner" id="panelContent"></div>
     </aside>
+  </div>
+  <div id="courseContextMenu" class="course-context-menu" role="menu" aria-label="課程操作" hidden>
+    <button type="button" role="menuitem" data-context-action="remove" aria-label="刪除整門課程"><span class="context-label">刪除</span><span class="context-circle context-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></span></button>
+    <button type="button" role="menuitem" data-context-action="swap" aria-label="選擇其他時段"><span class="context-label">選擇其他時段</span><span class="context-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12L15 14"/></svg></span></button>
   </div>
   <div class="toast" id="toast"><span id="toastMessage" role="status" aria-live="polite"></span><button type="button" id="toastAction" class="toast-action" hidden></button></div>
 
@@ -1947,6 +1977,7 @@ SOFTWARE
     let longPress = null;
     let draggingCourseId = null;
     let scheduleFocusId = null;
+    let scheduleSwapSourceId = null;
     let scheduleScale = 3;
     let showNight = false;
     let suppressScheduleClickUntil = 0;
@@ -2079,6 +2110,8 @@ SOFTWARE
     const scheduleFocusAdd = document.getElementById("scheduleFocusAdd");
     const scheduleFocusBrowse = document.getElementById("scheduleFocusBrowse");
     const scheduleFocusClear = document.querySelector("[data-action=\"clear-focus\"]");
+    const courseContextHint = document.getElementById("courseContextHint");
+    const courseContextMenu = document.getElementById("courseContextMenu");
     const toast = document.getElementById("toast");
     const quickInput = document.getElementById("quickCourseInput");
     const quickResults = document.getElementById("quickResults");
@@ -2199,6 +2232,7 @@ SOFTWARE
     function undoPlan(){
       const action=pendingUndo;if(!action)return;
       pendingUndo=null;
+      resetCoursePreview();
       action.added.forEach(id=>{stopCourseMotion(id);selectedIds.delete(id);if(scheduleFocusId===id)scheduleFocusId=null;});
       action.removed.forEach(id=>{if(byId.has(id))selectedIds.add(id);});
       saveSelected();refreshAfterSelectionChange();updateUndoControls();
@@ -2210,7 +2244,7 @@ SOFTWARE
       rememberUndo([fromId],[toId]);
       stopCourseMotion(fromId);stopCourseMotion(toId);
       selectedIds.delete(fromId);selectedIds.add(toId);
-      if(scheduleFocusId===fromId)scheduleFocusId=toId;
+      resetCoursePreview();
       if(detailId===fromId)detailId=toId;
       saveSelected();refreshAfterSelectionChange();animateCourseElements(toId,"is-entering");
       showToast(source.code+" → "+target.code+" 已更換課程","undo-plan");
@@ -2351,7 +2385,7 @@ SOFTWARE
       }).map(courseOptionKey));
       const seen = new Set(selectedKeys);
       return variants.filter(function(course) {
-        if (selectedIds.has(course.id)) return false;
+        if (selectedIds.has(course.id) || course.closed) return false;
         const key = courseOptionKey(course);
         if (seen.has(key)) return false;
         seen.add(key);
@@ -2361,6 +2395,7 @@ SOFTWARE
 
     function focusedVariantGroups(focusCourse) {
       const groups = new Map();
+      // Candidates are an independent temporary overlay; only selectedIds count toward the timetable.
       focusedCourseAlternatives(focusCourse).forEach(function(course) {
         course.slotKeys.forEach(function(key) {
           if (!groups.has(key)) groups.set(key, []);
@@ -2370,13 +2405,17 @@ SOFTWARE
       return groups;
     }
 
+    function previewConflictsFor(course) {
+      return conflictCoursesFor(course).filter(other=>other.id!==scheduleSwapSourceId);
+    }
+
     function renderVariantSlot(group, focusCourse, key) {
       if (!group || !group.length) return "";
       const codes = Array.from(new Set(group.map(function(course) { return course.code; })));
       const conflicts = [];
       const conflictIds = new Set();
       group.forEach(function(course) {
-        conflictCoursesFor(course).forEach(function(other) {
+        previewConflictsFor(course).forEach(function(other) {
           if (!conflictIds.has(other.id)) {
             conflictIds.add(other.id);
             conflicts.push(other);
@@ -2389,16 +2428,16 @@ SOFTWARE
       const conflictSummary = conflicts.length ? "；衝堂：" + conflictNames(conflicts) : "";
       const periodText = String(first.period || "").split(" ")[0];
       const className = "slot schedule-variant" + (isPrimary ? " is-primary-variant" : "") + (conflicts.length ? " schedule-variant-conflict" : "");
-      const aria = "查看 " + first.name + "；課號 " + codes.join("、") + conflictSummary;
+      const aria = "未確認預覽 " + first.name + "；課號 " + codes.join("、") + conflictSummary;
       return '<button class="' + className + '" type="button" data-action="focus-variant" data-id="' + first.id + '" title="' + escapeHtml(aria) + '" aria-label="' + escapeHtml(aria) + '">' +
         "<span>" + escapeHtml(first.name.length > 11 ? first.name.slice(0, 11) + "…" : first.name) + "</span>" +
-        "<small>" + escapeHtml(codeSummary) + " · " + escapeHtml(periodText) + (conflicts.length ? " · 衝堂" : "") + "</small></button>";
+        "<small>" + escapeHtml(codeSummary) + " · " + escapeHtml(periodText) + " · 預覽" + (conflicts.length ? " · 衝堂" : "") + "</small></button>";
     }
 
     function renderFocusOption(course, focusCourse) {
       const isCurrent = course.id === focusCourse.id;
       const isSelected = selectedIds.has(course.id);
-      const conflicts = conflictCoursesFor(course);
+      const conflicts = previewConflictsFor(course);
       const periodText = String(course.period || "待核對").split(" ")[0];
       const label = course.code + "・星期" + (course.day || "—") + "・" + periodText + (conflicts.length ? "・衝堂：" + conflictNames(conflicts) : "");
       return '<button class="focus-variant-option' + (isCurrent ? " is-current" : "") + (isSelected ? " is-selected" : "") + (conflicts.length ? " is-conflict" : "") + '" type="button" data-action="focus-variant" data-id="' + course.id + '" aria-pressed="' + isCurrent + '" aria-label="' + escapeHtml(label) + '">' +
@@ -2406,25 +2445,30 @@ SOFTWARE
     }
 
     function renderBoard() {
+      if(courseContextMenu && !courseContextMenu.hidden)closeCourseContext();
       const result = audit();
       const focusCourse = byId.get(scheduleFocusId) || null;
       const variantGroups = focusedVariantGroups(focusCourse);
       const focusedVariants = focusedCourseAlternatives(focusCourse);
+      const isSwap = Boolean(scheduleSwapSourceId && selectedIds.has(scheduleSwapSourceId));
+      const canConfirm=Boolean(focusCourse && !focusCourse.closed && !selectedIds.has(focusCourse.id) && (!isSwap || focusCourse.id!==scheduleSwapSourceId));
       const rows = [];
       if (scheduleBoard) {
         scheduleBoard.classList.toggle("has-course-focus", Boolean(focusCourse));
         scheduleBoard.classList.toggle("is-mobile-distribution", Boolean(focusCourse && window.innerWidth <= 620));
       }
+      if(courseContextHint)courseContextHint.hidden=!result.selected.length;
       if (scheduleFocusStatus) {
-        scheduleFocusStatus.textContent = focusCourse ? focusCourse.name + " · " + focusedVariants.length + " 個時段" : "";
+        scheduleFocusStatus.textContent = focusCourse ? (isSwap?"選擇其他時段 · ":"預覽 · ") + focusCourse.name + " · " + focusedVariants.length + " 個可選時段" : "";
       }
       if (scheduleFocusTools) scheduleFocusTools.hidden = !focusCourse;
       if (scheduleFocusAdd) {
-        scheduleFocusAdd.hidden = !focusCourse || focusCourse.closed;
-        scheduleFocusAdd.textContent = focusCourse && selectedIds.has(focusCourse.id) ? "移除課程" : "加入課表";
-        scheduleFocusAdd.classList.toggle("primary", Boolean(focusCourse && !selectedIds.has(focusCourse.id)));
+        scheduleFocusAdd.hidden = !focusCourse;
+        scheduleFocusAdd.disabled = !canConfirm;
+        scheduleFocusAdd.textContent = isSwap ? "確認更換" : "確認加入";
+        scheduleFocusAdd.classList.toggle("primary",canConfirm);
       }
-      if (scheduleFocusBrowse) scheduleFocusBrowse.hidden = !focusCourse;
+      if (scheduleFocusBrowse) scheduleFocusBrowse.hidden = !focusCourse || isSwap;
       if (scheduleFocusClear) scheduleFocusClear.hidden = !focusCourse;
       if (scheduleFocusOptions) {
         scheduleFocusOptions.hidden = !focusCourse;
@@ -2453,7 +2497,7 @@ SOFTWARE
             if (isConflict) classes.push("conflict");
             if (isFocused) classes.push("focused-slot");
             if (isRelated) classes.push("related-slot");
-            return '<button class="' + classes.join(" ") + '" type="button" data-detail="' + course.id + '" aria-label="查看 ' + escapeHtml(course.name+" · "+stageLabel(course)+(isConflict?" · 衝堂":"")) + '">' +
+            return '<button class="' + classes.join(" ") + '" type="button" data-detail="' + course.id + '" aria-haspopup="menu" aria-controls="courseContextMenu" aria-expanded="false" aria-keyshortcuts="Shift+F10" aria-describedby="courseContextHint" aria-label="查看 ' + escapeHtml(course.name+" · "+stageLabel(course)+(isConflict?" · 衝堂":"")) + '">' +
               "<span>" + escapeHtml(course.name.length > 11 ? course.name.slice(0, 11) + "…" : course.name) + "</span>" +
               "<small class=\"slot-category\">" + escapeHtml(stageLabel(course)+(isConflict?" · 衝堂":"")) + "</small><small>" + escapeHtml(course.code) + " · " + escapeHtml(periodText) + (meeting?.location === "校內教室" || !meeting ? "" : " · " + escapeHtml(meeting.location)) + "</small></button>";
           }).join("");
@@ -2737,16 +2781,17 @@ SOFTWARE
     function focusMarkup(course) {
       if (!course) return "";
       const selected = selectedIds.has(course.id);
-      const conflicts = conflictCoursesFor(course);
-      const periodText = course.period ? String(course.period).split(" ")[0] : "時段待核對";
+      const conflicts = previewConflictsFor(course);
+      const isSwap = Boolean(scheduleSwapSourceId && selectedIds.has(scheduleSwapSourceId));
+      const canConfirm = !selected && !course.closed && (!isSwap || course.id!==scheduleSwapSourceId);
       const variants = focusedCourseAlternatives(course);
-      return '<div class="panel-head"><div><h2>編輯課程</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>' +
+      return '<div class="panel-head"><div><h2>'+(isSwap?"選擇其他時段":"預覽課程")+'</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>' +
         '<div class="focus-panel-card"><div class="focus-panel-code">' + escapeHtml(course.code) + '・' + escapeHtml(stageLabel(course)) + '</div><h3>' + escapeHtml(course.name) + '</h3>' +
         '<p class="focus-panel-meta">' + escapeHtml(meetingLabel(course,true)) + '</p><p class="focus-panel-meta">'+escapeHtml([course.className,course.selection,course.note].filter(Boolean).join(" · "))+'</p>' +
         (conflicts.length ? '<p class="focus-panel-conflict">衝堂：' + escapeHtml(conflictNames(conflicts)) + '</p>' : '') +
-        '<div class="focus-panel-actions"><button class="minor-action primary" type="button" data-action="focus-add">' + (selected ? "移除課程" : "加入課表") + '</button><button class="minor-action" type="button" data-action="browse-courses">查詢其他課程</button></div>' +
+        '<div class="focus-panel-actions"><button class="minor-action primary" type="button" data-action="focus-add" '+(canConfirm?"":"disabled")+'>' + (isSwap ? "確認更換" : "確認加入") + '</button></div>' +
         '<div class="focus-panel-options-label">同課程其他班次</div><div class="focus-panel-options" aria-label="其他時段與課號">' + variants.map(function(variant) { return renderFocusOption(variant, course); }).join("") + '</div>' +
-        '<p class="focus-panel-foot">點選班次預覽時間；確認後加入課表。若已有同名課程，請確認是否重複修課。</p></div>';
+        '<p class="focus-panel-foot">'+(isSwap?"選擇班次，再確認更換；返回課表則保留原班次。":"先選班次再確認加入；返回課表可取消預覽。")+'</p></div>';
     }
 
     const selectionDates = [
@@ -2837,6 +2882,8 @@ SOFTWARE
       if(!activePanel&&panel){previousPanelTrigger=document.activeElement;returnPanel=null;}
       if(panel)hideQuickResults();
       if(["detail","focus"].includes(panel)&&activePanel&&!["detail","focus"].includes(activePanel)){returnPanel=activePanel;if(activePanel==="library")libraryViewBeforeDetail=captureCourseListView();}
+      const exitingFocus=activePanel==="focus"&&panel!=="focus";
+      if(exitingFocus){resetCoursePreview();renderBoard();}
       const changed=activePanel!==panel||detailId!==(id||null);activePanel=panel;detailId=id||null;
       if(!panel){
         const main=document.querySelector(".content-column");if(main)main.inert=false;
@@ -2856,16 +2903,51 @@ SOFTWARE
       if (input && !touchInput) input.focus({preventScroll:true});
     });
 
-    function focusCourseDistribution(course) {
+    function resetCoursePreview() {
+      scheduleFocusId=null;
+      scheduleSwapSourceId=null;
+    }
+
+    function focusCourseDistribution(course, fromChoice=false) {
       if (!course) return;
+      if(!fromChoice) scheduleSwapSourceId=selectedIds.has(course.id)?course.id:null;
       scheduleFocusId = course.id;
       if (isDrawerViewport() && activePanel && activePanel!=="focus") setPanel(null);
       renderBoard();
     }
 
     function clearCourseDistribution() {
-      scheduleFocusId = null;
+      resetCoursePreview();
       renderBoard();
+    }
+
+    function beginCourseSwap(id) {
+      const source=byId.get(id);
+      if(!source||!selectedIds.has(id))return;
+      resetCoursePreview();scheduleSwapSourceId=id;scheduleFocusId=id;
+      setPanel("focus",id);renderBoard();
+    }
+
+    function confirmFocusedCourse() {
+      const target=byId.get(scheduleFocusId);
+      if(!target||target.closed||selectedIds.has(target.id))return;
+      const source=byId.get(scheduleSwapSourceId);
+      if(source) {
+        if(!selectedIds.has(source.id)||!sameCourseFamily(source,target)||!target.slotKeys.length)return;
+        const from=source.id,to=target.id;
+        rememberUndo([from],[to]);
+        stopCourseMotion(from);stopCourseMotion(to);
+        selectedIds.delete(from);selectedIds.add(to);
+        resetCoursePreview();saveSelected();
+        if(activePanel==="focus")setPanel(null);
+        refreshAfterSelectionChange();animateCourseElements(to,"is-entering");
+        const conflicts=conflictCoursesFor(target);
+        showToast(source.code+" → "+target.code+" 已更換課程"+(conflicts.length?" · 衝堂":""),"undo-plan");
+        return;
+      }
+      resetCoursePreview();
+      if(activePanel==="focus")setPanel(null);
+      addCourseWithMotion(target);
     }
 
     function courseElements(id) {
@@ -2907,6 +2989,8 @@ SOFTWARE
       stopCourseMotion(course.id);
       courseMotionStates.set(course.id, "entering");
       selectedIds.add(course.id);
+      resetCoursePreview();
+      if(activePanel==="focus")setPanel(null);
       saveSelected();
       refreshAfterSelectionChange();
       animateCourseElements(course.id, settings.motionClass || "is-entering");
@@ -2943,10 +3027,11 @@ SOFTWARE
       stopCourseMotion(course.id);
       playCourseExit(course.id);playDrawerRowExit(course.id);
       const focused = byId.get(scheduleFocusId);
-      if (focused && (focused.id === course.id || sameCourseFamily(focused,course))) scheduleFocusId = null;
+      if (scheduleSwapSourceId===course.id || (focused && (focused.id === course.id || sameCourseFamily(focused,course)))) {
+        resetCoursePreview();if(activePanel==="focus")setPanel(null);
+      }
       selectedIds.delete(course.id);
       saveSelected();
-      if (activePanel === "focus" && !scheduleFocusId) { scheduleFocusId=course.id; detailId=course.id; }
       refreshAfterSelectionChange();
       if(!motionPreference.matches){const card=panelContent.querySelector('.course-card[data-course-id="'+course.id+'"]');if(card){card.classList.add("is-released");setTimeout(()=>card.classList.remove("is-released"),250);}}
       showToast(course.code + " 已從課表移除","undo-plan");
@@ -3028,7 +3113,7 @@ SOFTWARE
       }
       if (button.dataset.action === "focus-variant") {
         const variant = byId.get(button.dataset.id);
-        focusCourseDistribution(variant);
+        focusCourseDistribution(variant,true);
         if (activePanel === "focus" && variant) {
           detailId = variant.id;
           renderPanel();
@@ -3036,7 +3121,7 @@ SOFTWARE
         return;
       }
       if (button.dataset.action === "focus-add") {
-        if (activePanel==="focus" && detailId)toggleCourse(detailId);else if (scheduleFocusId) toggleCourse(scheduleFocusId);
+        confirmFocusedCourse();
         return;
       }
       if (button.dataset.action === "browse-courses") {
@@ -3097,7 +3182,7 @@ SOFTWARE
         }
         rememberUndo(ids,[]);
         ids.forEach(stopCourseMotion);
-        selectedIds.clear(); scheduleFocusId=null; saveSelected();
+        selectedIds.clear(); resetCoursePreview(); saveSelected();
         refreshAfterSelectionChange();
         showToast("已清空課表及時段預覽","undo-plan");
       }
@@ -3164,15 +3249,124 @@ SOFTWARE
       clearDragPreview();
     });
 
+    let contextAnchor=null, contextCourseId=null, slotHold=null;
+    function closeCourseContext(restoreFocus=false){
+      if(courseContextMenu.hidden)return;
+      const anchor=contextAnchor,id=contextCourseId;
+      courseContextMenu.hidden=true;contextAnchor=contextCourseId=null;
+      if(anchor?.isConnected)anchor.setAttribute("aria-expanded","false");
+      if(restoreFocus){
+        const target=anchor?.isConnected?anchor:scheduleBody.querySelector('[data-detail="'+id+'"]')||scheduleBody.querySelector('[data-detail]')||quickInput;
+        target?.focus({preventScroll:true});
+      }
+    }
+    function openCourseContext(slot, keyboard=false){
+      const id=slot?.dataset.detail;
+      if(!id||!selectedIds.has(id))return false;
+      closeCourseContext();contextAnchor=slot;contextCourseId=id;
+      const source=byId.get(id);
+      const options=focusedCourseAlternatives(source);
+      const swapButton=courseContextMenu.querySelector('[data-context-action="swap"]');
+      swapButton.disabled=!options.length;
+      swapButton.title=options.length?"":"沒有其他可選班次";
+      slot.setAttribute("aria-expanded","true");
+      courseContextMenu.hidden=false;
+      const b=slot.getBoundingClientRect(),mw=courseContextMenu.offsetWidth,mh=courseContextMenu.offsetHeight;
+      const vw=document.documentElement.clientWidth,vh=window.innerHeight,margin=8;
+      const fitsLeft=b.left>=mw+margin, fitsRight=vw-b.right>=mw+margin;
+      const leftPreferred=fitsLeft||(!fitsRight&&b.left>vw-b.right);
+      courseContextMenu.dataset.side=leftPreferred?"left":"right";
+      let x=leftPreferred?b.left-mw-6:b.right+6;
+      x=Math.max(margin,Math.min(vw-mw-margin,x));
+      const y=Math.max(margin,Math.min(vh-mh-margin,b.top+(b.height-mh)/2));
+      courseContextMenu.style.left=x+"px";courseContextMenu.style.top=y+"px";
+      if(keyboard)courseContextMenu.querySelector('[data-context-action="remove"]').focus({preventScroll:true});
+      return true;
+    }
+    function cancelSlotHold(close=false){
+      if(!slotHold)return;
+      clearTimeout(slotHold.timer);
+      if(close&&slotHold.opened)closeCourseContext();
+      slotHold=null;
+    }
+    scheduleBody.addEventListener("pointerdown",event=>{
+      if(event.pointerType!=="touch"&&event.pointerType!=="pen")return;
+      const slot=event.target.closest(".slot[data-detail]");
+      if(!slot)return;
+      cancelSlotHold();
+      const press={id:event.pointerId,slot,x:event.clientX,y:event.clientY,opened:false,timer:0};
+      slotHold=press;press.timer=setTimeout(()=>{
+        if(slotHold!==press||!slot.isConnected)return;
+        press.opened=openCourseContext(slot);
+        if(press.opened)suppressScheduleClickUntil=Date.now()+800;
+      },480);
+    },{passive:true});
+    document.addEventListener("pointermove",event=>{
+      if(slotHold&&event.pointerId===slotHold.id&&Math.hypot(event.clientX-slotHold.x,event.clientY-slotHold.y)>10)cancelSlotHold(true);
+    },{passive:true});
+    ["pointerup","pointercancel"].forEach(type=>document.addEventListener(type,event=>{
+      if(!slotHold||event.pointerId!==slotHold.id)return;
+      if(slotHold.opened)suppressScheduleClickUntil=Date.now()+700;
+      cancelSlotHold(type==="pointercancel");
+    },{passive:true}));
+    scheduleBody.addEventListener("contextmenu",event=>{
+      const slot=event.target.closest(".slot[data-detail]");
+      if(!slot)return;
+      event.preventDefault();
+      if(event.pointerType==="touch"||event.pointerType==="pen"){
+        if(slotHold&&!slotHold.opened){slotHold.opened=openCourseContext(slot);suppressScheduleClickUntil=Date.now()+800;}
+        return;
+      }
+      suppressScheduleClickUntil=Date.now()+350;
+      openCourseContext(slot);
+    });
+    scheduleBody.addEventListener("keydown",event=>{
+      const slot=event.target.closest(".slot[data-detail]");
+      if(slot&&(event.key==="ContextMenu"||(event.shiftKey&&event.key==="F10"))){
+        event.preventDefault();event.stopPropagation();openCourseContext(slot,true);
+      }
+    });
+    courseContextMenu.addEventListener("click",event=>{
+      const button=event.target.closest("[data-context-action]");
+      if(!button||button.disabled)return;
+      event.preventDefault();event.stopPropagation();
+      const id=contextCourseId,course=byId.get(id);
+      closeCourseContext(true);
+      if(!course||!selectedIds.has(id))return;
+      if(button.dataset.contextAction==="remove"){
+        removeCourseWithMotion(course);
+        if(event.detail===0)(scheduleBody.querySelector("[data-detail]")||quickInput)?.focus({preventScroll:true});
+      }else beginCourseSwap(id);
+    });
+    courseContextMenu.addEventListener("keydown",event=>{
+      const items=Array.from(courseContextMenu.querySelectorAll("button:not(:disabled)"));
+      if(event.key==="Escape"){event.preventDefault();event.stopPropagation();closeCourseContext(true);}
+      if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+        event.preventDefault();const i=items.indexOf(document.activeElement);
+        items[(i+(event.key==="ArrowDown"?1:items.length-1))%items.length]?.focus();
+      }
+      if(event.key==="Tab")closeCourseContext();
+    });
+    document.addEventListener("pointerdown",event=>{
+      if(!courseContextMenu.hidden&&!courseContextMenu.contains(event.target))closeCourseContext();
+    },{capture:true,passive:true});
+    window.addEventListener("scroll",()=>{cancelSlotHold(true);closeCourseContext();},{capture:true,passive:true});
+    window.addEventListener("resize",()=>{cancelSlotHold(true);closeCourseContext();},{passive:true});
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&!courseContextMenu.hidden){
+        event.preventDefault();event.stopImmediatePropagation();closeCourseContext(true);
+      }
+    },true);
+
     scheduleBody.addEventListener("click", function(event) {
-      if (Date.now() < suppressScheduleClickUntil) return;
+      if(Date.now()<suppressScheduleClickUntil){event.preventDefault();event.stopPropagation();return;}
       const slot = event.target.closest("[data-detail]");
-      if (!slot) return;
+      if(!slot){if(event.target.closest("td[data-day]")&&!event.target.closest(".schedule-variant")&&scheduleFocusId)clearCourseDistribution();return;}
       event.stopPropagation();
       const course = byId.get(slot.dataset.detail);
       if (!course) return;
-      setPanel("focus", course.id);
-      scheduleFocusId=course.id;renderBoard();
+      if(scheduleFocusId){clearCourseDistribution();scheduleBody.querySelector('[data-detail="'+course.id+'"]')?.focus({preventScroll:true});}
+      setPanel("detail",course.id);
     });
 
     scheduleBody.addEventListener("dragover", function(event) {
