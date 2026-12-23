@@ -1830,6 +1830,13 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     @keyframes frog-card-pushed{0%,34%{transform:translateX(0);opacity:1}48%{transform:translateX(calc(var(--frog-push)*.12));opacity:1}83%{transform:translateX(calc(var(--frog-push)*.82));opacity:.79}100%{transform:translateX(var(--frog-push));opacity:0}}
     @keyframes frog-push-run{0%{transform:translate(calc(var(--frog-direction)*-43px),-3px) scaleX(.93);opacity:0}18%{transform:translate(calc(var(--frog-direction)*-15px),-5px) scale(.96,1.04);opacity:1}34%{transform:translate(0,0) scale(1.08,.92);opacity:1}48%{transform:translateX(calc(var(--frog-push)*.12));opacity:1}68%{transform:translate(calc(var(--frog-push)*.5),-3px);opacity:1}83%{transform:translateX(calc(var(--frog-push)*.82));opacity:.9}100%{transform:translateX(var(--frog-push));opacity:0}}
     @media(prefers-reduced-motion:reduce){.frog-push-layer{display:none!important}}
+
+    .frog-return-source{opacity:0!important}
+    .frog-return-layer .course-exit-ghost.frog-returned{animation:frog-card-return 720ms cubic-bezier(.2,.74,.35,1) both;z-index:1}
+    .frog-return-layer .frog-return-actor{animation:frog-return-run 720ms cubic-bezier(.22,.72,.34,1) both}
+    @keyframes frog-card-return{0%{transform:translateX(var(--frog-push));opacity:0}18%{opacity:1}62%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
+    @keyframes frog-return-run{0%{transform:translate(calc(var(--frog-push) + var(--frog-direction)*20px),-3px);opacity:0}18%{transform:translateX(calc(var(--frog-push)*.8));opacity:1}62%{transform:translateX(0) scale(1.08,.92);opacity:1}77%{transform:translate(calc(var(--frog-direction)*9px),-4px);opacity:1}100%{transform:translateX(calc(var(--frog-direction)*32px));opacity:0}}
+    @media(prefers-reduced-motion:reduce){.frog-return-source{opacity:1!important}}
     /* First-use checklist: spotlight the actual controls without adding permanent UI. */
     .drawer-toggle{height:44px;width:44px;min-height:44px;padding:0;flex-direction:row}
     @media(max-width:620px){.top-actions{grid-template-columns:minmax(0,1fr) 44px}.top-actions [data-panel="check"]{grid-column:1}.top-actions .drawer-toggle{grid-column:2}}
@@ -2308,8 +2315,9 @@ SOFTWARE
       pendingUndo=null;
       resetCoursePreview();
       action.added.forEach(id=>{stopCourseMotion(id);selectedIds.delete(id);if(scheduleFocusId===id)scheduleFocusId=null;});
-      action.removed.forEach(id=>{if(byId.has(id))selectedIds.add(id);});
+      action.removed.forEach(id=>{clearFrogExit(id);if(byId.has(id))selectedIds.add(id);});
       saveSelected();refreshAfterSelectionChange();updateUndoControls();
+      if(!action.added.length)action.removed.forEach(id=>playFrogReturn(id));
       showToast("已復原上一個操作");
     }
     function replaceCourse(fromId,toId){
@@ -3127,7 +3135,7 @@ SOFTWARE
     }
 
     const frogExitLayers=new Map();
-    function clearFrogExit(id){const layer=frogExitLayers.get(id);if(layer){layer.remove();frogExitLayers.delete(id);}}
+    function clearFrogExit(id){const layer=frogExitLayers.get(id);if(layer){layer.remove();frogExitLayers.delete(id);}courseElements(id).forEach(el=>el.classList.remove("frog-return-source"));}
     function playCourseExit(id,anchor=null){
       if(motionPreference.matches)return;
       const v=calendarScroll.getBoundingClientRect(),slots=courseElements(id).filter(el=>{if(!el.classList.contains("slot"))return false;const r=el.getBoundingClientRect();return r.width>=1&&r.height>=1&&r.right>v.left&&r.left<v.right&&r.bottom>v.top&&r.top<v.bottom;});
@@ -3143,6 +3151,21 @@ SOFTWARE
         layer.style.setProperty("--frog-direction",dir);layer.style.setProperty("--frog-push",travel+"px");ghost.classList.add("frog-pushed");layer.append(ghost,frog);
         const clean=()=>{if(frogExitLayers.get(id)===layer)clearFrogExit(id);else layer.remove();};frog.addEventListener("animationend",clean,{once:true});setTimeout(clean,820);
       });
+    }
+    function playFrogReturn(id){
+      if(motionPreference.matches||document.documentElement.dataset.season!=="christmas")return;
+      const source=document.querySelector(".app-frog-toggle img"),v=calendarScroll.getBoundingClientRect();
+      if(!source?.complete||!source.naturalWidth)return;
+      const slot=courseElements(id).find(el=>{if(!el.classList.contains("slot"))return false;const r=el.getBoundingClientRect();return r.width>1&&r.height>1&&r.right>v.left&&r.left<v.right&&r.bottom>v.top&&r.top<v.bottom;});
+      if(!slot)return;const r=slot.getBoundingClientRect(),size=Math.max(36,Math.min(54,r.height+4)),dir=innerWidth-r.right>=size+50?1:-1,room=dir===1?innerWidth-r.right:r.left,travel=dir*Math.min(120,Math.max(42,room-size-8));
+      const layer=document.createElement("div");layer.className="frog-push-layer frog-return-layer";layer.setAttribute("aria-hidden","true");layer.inert=true;
+      const ghost=slot.cloneNode(true);ghost.classList.remove("is-entering","is-snapping","is-returning");ghost.classList.add("course-exit-ghost","frog-returned");ghost.removeAttribute("data-detail");ghost.removeAttribute("aria-label");ghost.setAttribute("aria-hidden","true");ghost.inert=true;ghost.tabIndex=-1;
+      Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",background:getComputedStyle(slot).backgroundColor,color:getComputedStyle(slot).color,fontSize:getComputedStyle(slot).fontSize});
+      const frog=document.createElement("img");frog.className="frog-push-actor frog-return-actor";frog.src=source.currentSrc||source.src;frog.alt="";frog.draggable=false;
+      const x=dir===1?r.right-4:r.left-size+4,y=Math.max(3,Math.min(innerHeight-size-3,r.top+r.height-size));
+      Object.assign(frog.style,{left:x+"px",top:y+"px",width:size+"px",height:size+"px"});
+      layer.style.setProperty("--frog-direction",dir);layer.style.setProperty("--frog-push",travel+"px");layer.append(ghost,frog);slot.classList.add("frog-return-source");document.body.append(layer);frogExitLayers.set(id,layer);
+      const clean=()=>{if(frogExitLayers.get(id)===layer)clearFrogExit(id);else layer.remove();};frog.addEventListener("animationend",clean,{once:true});setTimeout(clean,820);
     }
     // A removed course also gives feedback where the student actually interacted:
     // keep the real schedule update synchronous, paint only an inert copy of a visible drawer row.
