@@ -1728,7 +1728,10 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     .schedule-board.avoid-editing .schedule td[data-day]:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
     @media(pointer:coarse),(hover:none){.avoid-controls button{min-height:44px}.schedule-board.avoid-editing .schedule td[data-day]{cursor:default}}
     /* Shared context menu for a scheduled course; the card itself stays in place. */
-    .course-context-hint{font-size:.69rem;color:var(--muted);line-height:1.35;white-space:normal;align-self:center}
+    .board-foot-right{flex-wrap:wrap}
+    .board-foot-right .drag-status:not(.is-visible){display:none}
+    .course-context-hint{font-size:.69rem;color:var(--muted);line-height:1.35;white-space:nowrap;align-self:center;flex:0 0 auto;min-width:max-content}
+    @media(max-width:480px){.course-context-hint{white-space:normal;min-width:0;max-width:calc(100% - 56px)}}
     .course-context-hint[hidden],.course-context-menu[hidden]{display:none!important}
     .course-context-hint .context-hint-touch{display:none}
     @media(pointer:coarse),(hover:none){.course-context-hint .context-hint-touch{display:inline}.course-context-hint .context-hint-desktop{display:none}}
