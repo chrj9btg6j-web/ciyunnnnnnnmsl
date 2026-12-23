@@ -1854,6 +1854,143 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     :root[data-theme=dark] .tour-card .tour-next{background:#e4e4e4;color:#222}
     @media(prefers-reduced-motion:reduce){.tour-spot{transition:none}}
 
+
+    /* CYUT control system: semantic hierarchy, shared geometry, theme tokens.
+       Controls only; existing layout, data, interaction logic, and course cards stay intact. */
+    :root {
+      --ctl-primary:#4b4b4b;--ctl-primary-hover:#363636;--ctl-on-primary:#fff;
+      --ctl-text:#3d3d3d;--ctl-muted:#606060;--ctl-outline:#bababa;
+      --ctl-surface:#fafafa;--ctl-hover:#e8e8e8;--ctl-selected:#dedede;
+      --ctl-danger:#963e39;--ctl-danger-bg:#f7e6e4;
+      --ctl-focus:#5a5a5a;--ctl-radius:6px;--ctl-h:44px;
+      --ctl-font:.875rem;--ctl-small:.8125rem;--ctl-weight:650;
+      --ctl-time:145ms;--ctl-ease:cubic-bezier(.2,.7,.25,1);
+    }
+    :root[data-theme="dark"] {
+      --ctl-primary:#ddd;--ctl-primary-hover:#f2f2f2;--ctl-on-primary:#222;
+      --ctl-text:#ececec;--ctl-muted:#bfbfbf;--ctl-outline:#727272;
+      --ctl-surface:#303030;--ctl-hover:#434343;--ctl-selected:#505050;
+      --ctl-danger:#ffb5ae;--ctl-danger-bg:#543a37;--ctl-focus:#e0e0e0;
+    }
+    :root[data-season="christmas"] {
+      --ctl-primary:#345546;--ctl-primary-hover:#254638;--ctl-on-primary:#fff;
+      --ctl-text:#303b34;--ctl-muted:#55635a;--ctl-outline:#9ca99c;
+      --ctl-surface:#fbf8f1;--ctl-hover:#e8ece2;--ctl-selected:#d9e3d6;
+      --ctl-danger:#9a4448;--ctl-danger-bg:#f1e0dd;--ctl-focus:#345546;
+    }
+    :root[data-theme="dark"][data-season="christmas"] {
+      --ctl-primary:#a2c2ab;--ctl-primary-hover:#bed9c2;--ctl-on-primary:#1d2c23;
+      --ctl-text:#eef0e7;--ctl-muted:#c0ccc1;--ctl-outline:#718579;
+      --ctl-surface:#27382e;--ctl-hover:#3b5043;--ctl-selected:#496052;
+      --ctl-danger:#ffc0b7;--ctl-danger-bg:#543d3a;--ctl-focus:#c7e3cb;
+    }
+    :root[data-theme] body :is(.landing-enter,.glass-control,.quick-course-search>button,.quick-action,.quick-all,.quick-info,.course-action,.minor-action,.panel-close,.panel-back,.drawer-toggle,.panel-menu,.undo-board,.undo-in-panel,.toast-action,.avoid-controls button,.calendar-export-row button,.swap-option button,.tour-card button,.deadline-inline,.tour-help,.night-toggle,.density-options button,.stage-tab,.focus-variant-option,.drawer-nav-item,.appearance-toggle,.official-links a,.landing-tilt,.season-frog-toggle) {
+      font-family:inherit;font-size:var(--ctl-font);font-weight:var(--ctl-weight);
+      line-height:1.3;letter-spacing:0;box-shadow:none;text-shadow:none;
+      -webkit-tap-highlight-color:transparent;
+      transition:background-color var(--ctl-time) ease,color var(--ctl-time) ease,border-color var(--ctl-time) ease,transform var(--ctl-time) var(--ctl-ease);
+    }
+    /* Primary: filled, single radius and contrast in every theme. */
+    :root[data-theme] body :is(.landing-enter,.glass-control.primary,.quick-course-search>button,.quick-course-search .quick-action:not(.remove),.course-action:not(.remove):not(.inspect),.minor-action.primary:not(.danger),.avoid-controls .avoid-done,.calendar-export-row button,.swap-option button,.tour-card .tour-next,.official-links a:first-child) {
+      min-height:var(--ctl-h);padding:8px 12px;border:1px solid transparent;border-radius:var(--ctl-radius);
+      color:var(--ctl-on-primary);background:var(--ctl-primary);box-shadow:none;
+      font-size:var(--ctl-font);font-weight:var(--ctl-weight);text-decoration:none;
+      backdrop-filter:none;-webkit-backdrop-filter:none;
+    }
+    :root[data-theme] body .glass-control::before,:root[data-theme] body .glass-control::after {opacity:0!important}
+    :root[data-theme] body .landing-enter {min-height:52px;padding:10px 20px;gap:12px}
+    :root[data-theme] body .quick-course-search input {
+      min-height:var(--ctl-h);border-radius:var(--ctl-radius);border:1px solid var(--ctl-outline);
+      background:var(--ctl-surface);color:var(--ctl-text);font-size:var(--ctl-font)
+    }
+    :root[data-theme] body .calendar-export-row select {
+      min-height:var(--ctl-h);border-radius:var(--ctl-radius);border-color:var(--ctl-outline);
+      background:var(--ctl-surface);color:var(--ctl-text);font-size:var(--ctl-font)
+    }
+    /* Secondary: outlined only where a separate mode/action needs a boundary. */
+    :root[data-theme] body :is(.avoid-mode-button,.glass-control:not(.primary),.undo-board,.undo-in-panel) {
+      min-height:var(--ctl-h);border:1px solid var(--ctl-outline);border-radius:var(--ctl-radius);
+      padding:7px 11px;background:var(--ctl-surface);color:var(--ctl-text)
+    }
+    /* Tertiary: quiet text navigation, no unnecessary capsules or cards. */
+    :root[data-theme] body :is(.panel-close,.panel-back,.panel-menu,.drawer-toggle,.minor-action:not(.primary),.course-action.inspect,.quick-course-search .quick-all,.quick-course-search .quick-info,.toast-action,.avoid-edit-actions button:not(.avoid-done),.tour-card button:not(.tour-next),.tour-help,.deadline-inline,.night-toggle,.landing-tilt) {
+      min-height:var(--ctl-h);min-width:0;padding:7px 10px;border:0;border-radius:var(--ctl-radius);
+      background:transparent;color:var(--ctl-text);font-size:var(--ctl-small);
+      box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    }
+    :root[data-theme] body :is(.panel-menu,.drawer-toggle,.landing-tilt) {min-width:44px;width:44px;padding:0}
+    :root[data-theme] body :is(.tour-help,.deadline-inline) {padding-inline:4px;font-weight:var(--ctl-weight)}
+    :root[data-theme] body .tour-help {color:var(--ctl-muted);text-decoration:underline;text-underline-offset:3px}
+    :root[data-theme] body .deadline-inline {margin-top:0;min-height:36px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+    :root[data-theme] body .quick-course-search .quick-info {min-width:0;padding:8px 6px;font-size:var(--ctl-small);text-align:left}
+    :root[data-theme] body .quick-course-search .quick-info small {color:var(--ctl-muted)}
+    :root[data-theme] body .official-links a:not(:first-child) {min-height:var(--ctl-h);padding:11px 3px;border:0;border-bottom:1px solid var(--ctl-outline);border-radius:0;color:var(--ctl-text);background:transparent;text-decoration:none}
+    :root[data-theme] body .drawer-nav-item {border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ctl-text);padding:10px 6px;min-height:66px}
+    :root[data-theme] body .appearance-toggle {border-radius:var(--ctl-radius);border:0;background:transparent;color:var(--ctl-text);min-height:var(--ctl-h)}
+    /* State controls share a visible selected style; compact density is intentionally a segmented control. */
+    :root[data-theme] body .density-options {gap:2px;border:1px solid var(--ctl-outline);border-radius:var(--ctl-radius);padding:2px;background:var(--ctl-surface)}
+    :root[data-theme] body .schedule-size :is(.night-toggle,.density-options button) {min-height:36px;min-width:0;width:auto;height:auto;padding:0 7px;border:0;border-radius:4px;background:transparent;color:var(--ctl-text);font-size:var(--ctl-small);font-weight:var(--ctl-weight)}
+    :root[data-theme] body .schedule-size .night-toggle {min-height:44px;border-radius:var(--ctl-radius);max-width:none}
+    :root[data-theme] body :is(.avoid-mode-button,.night-toggle,.density-options button,.drawer-toggle,.landing-tilt)[aria-pressed="true"],
+    :root[data-theme] body .drawer-toggle[aria-expanded="true"] {background:var(--ctl-selected);color:var(--ctl-text)}
+    :root[data-theme] body .schedule-size .density-options button[aria-pressed="true"] {background:var(--ctl-primary);color:var(--ctl-on-primary)}
+    :root[data-theme] body .stage-tab {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--ctl-text)}
+    :root[data-theme] body .stage-tab[aria-pressed="true"] {background:var(--ctl-selected);border-bottom-color:var(--ctl-primary);color:var(--ctl-text)}
+    :root[data-theme] body .stage-tab small {color:var(--ctl-muted)}
+    :root[data-theme] body .focus-variant-option {background:transparent;border-radius:0;color:var(--ctl-text);font-size:var(--ctl-small);min-height:44px}
+    :root[data-theme] body .focus-variant-option.is-current {background:var(--ctl-selected);color:var(--ctl-text);border-bottom-color:var(--ctl-primary)}
+    :root[data-theme] body .focus-variant-option.is-selected {box-shadow:inset 3px 0 0 var(--ctl-primary)}
+    /* Risk is reserved for remove/clear, never ordinary navigation. */
+    :root[data-theme] body :is(.course-action.remove,.quick-course-search .quick-action.remove,.minor-action.danger,.selected-mini-row .minor-action,.clear-plan-link,.avoid-edit-actions [data-action="avoid-clear"]) {
+      background:transparent;color:var(--ctl-danger)!important;border:0;border-radius:var(--ctl-radius);min-height:var(--ctl-h);padding:8px 11px;
+      font-size:var(--ctl-small);font-weight:var(--ctl-weight)
+    }
+    :root[data-theme] body .focus-variant-option:is(.is-conflict,.is-avoid) {background:var(--ctl-danger-bg);color:var(--ctl-danger)!important;border-bottom-color:var(--ctl-danger)}
+    :root[data-theme] body .course-context-menu button {font-size:var(--ctl-small);font-weight:var(--ctl-weight)}
+    :root[data-theme] body .course-context-menu .context-circle {background:var(--ctl-surface);border-color:var(--ctl-outline);color:var(--ctl-text)}
+    :root[data-theme] body .course-context-menu .context-delete {color:var(--ctl-danger)}
+    :root[data-theme] body .course-context-menu .context-label {background:var(--ctl-surface);border-color:var(--ctl-outline);border-radius:var(--ctl-radius);color:var(--ctl-text);font-size:var(--ctl-small);font-weight:var(--ctl-weight)}
+    :root[data-theme] body .course-context-menu [data-context-action="remove"] .context-label {color:var(--ctl-danger)}
+    /* One feedback grammar. Respect the standalone mascot and its existing animation. */
+    @media(hover:hover) {
+      :root[data-theme] body :is(.landing-enter,.glass-control.primary,.quick-course-search>button,.quick-course-search .quick-action:not(.remove),.course-action:not(.remove):not(.inspect),.minor-action.primary:not(.danger),.avoid-controls .avoid-done,.calendar-export-row button,.swap-option button,.tour-card .tour-next,.official-links a:first-child):not(:disabled):hover {background:var(--ctl-primary-hover);color:var(--ctl-on-primary);filter:none;transform:none}
+      :root[data-theme] body :is(.panel-close,.panel-back,.panel-menu,.drawer-toggle,.minor-action:not(.primary),.course-action.inspect,.quick-course-search .quick-all,.quick-course-search .quick-info,.toast-action,.avoid-controls button:not(.avoid-done),.tour-card button:not(.tour-next),.tour-help,.deadline-inline,.night-toggle,.landing-tilt,.undo-board,.undo-in-panel,.drawer-nav-item,.appearance-toggle,.official-links a:not(:first-child),.stage-tab,.focus-variant-option,.density-options button:not([aria-pressed="true"])):not(:disabled):hover {background:var(--ctl-hover);color:var(--ctl-text);filter:none;transform:none}
+      :root[data-theme] body :is(.course-action.remove,.quick-course-search .quick-action.remove,.minor-action.danger,.selected-mini-row .minor-action,.clear-plan-link,.avoid-edit-actions [data-action="avoid-clear"],.focus-variant-option.is-conflict,.focus-variant-option.is-avoid):not(:disabled):hover {background:var(--ctl-danger-bg);color:var(--ctl-danger)!important;filter:none}
+      :root[data-theme] body .course-context-menu button:hover .context-circle {background:var(--ctl-hover);border-color:var(--ctl-outline)}
+    }
+    :root[data-theme] body :is(.landing-enter,.glass-control,.quick-course-search>button,.quick-action,.quick-all,.course-action,.minor-action,.panel-close,.panel-back,.drawer-toggle,.panel-menu,.undo-board,.undo-in-panel,.toast-action,.avoid-controls button,.calendar-export-row button,.swap-option button,.tour-card button,.deadline-inline,.tour-help,.night-toggle,.density-options button,.stage-tab,.focus-variant-option,.drawer-nav-item,.appearance-toggle,.official-links a,.landing-tilt):not(:disabled):active {transform:scale(.985);filter:none}
+    :root[data-theme] body :is(button,a,input,select,summary):focus-visible {outline:2px solid var(--ctl-focus);outline-offset:3px;filter:none}
+    :root[data-theme] body :is(button:disabled,button[aria-disabled="true"]) {opacity:.45;cursor:not-allowed;transform:none;filter:none}
+    :root[data-theme] body :is(.drawer-toggle,.panel-menu) svg {width:22px;height:22px;stroke-width:1.8}
+    :root[data-theme] body .course-context-menu .context-circle svg {width:22px;height:22px;stroke-width:1.8}
+    :root[data-theme] body .drawer-nav-item strong {font-size:.95rem;font-weight:var(--ctl-weight)}
+    :root[data-theme] body .drawer-chevron {font-size:1.15rem;line-height:1}
+    :root[data-theme] body .tour-card {background:var(--ctl-surface);color:var(--ctl-text);border-color:var(--ctl-outline)}
+    :root[data-theme] body .quick-results {background:var(--ctl-surface);color:var(--ctl-text);border-color:var(--ctl-outline)}
+    @media(max-width:620px) {
+      :root[data-theme] body .board-tools {gap:8px}
+      :root[data-theme] body .schedule-size :is(.night-toggle,.density-options button) {min-height:44px}
+      :root[data-theme] body .deadline-inline {min-height:44px}
+      :root[data-theme] body .topbar .top-actions .primary {padding-inline:12px}
+      :root[data-theme] body .panel-back {font-size:var(--ctl-small)}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      :root[data-theme] body :is(button,.landing-enter,.official-links a) {transition:none!important}
+      :root[data-theme] body :is(button,.landing-enter,.official-links a):active {transform:none!important}
+    }
+    @media(forced-colors:active){
+      :root[data-theme] body :is(.glass-control,.quick-course-search>button,.minor-action.primary,.course-action,.avoid-mode-button,.avoid-done,.calendar-export-row button,.undo-board,.undo-in-panel,.density-options) {border:1px solid ButtonText}
+    }
+
+    /* Icon shapes match the existing 22px line icons; text labels remain accessible. */
+    :root[data-theme] body :is(.drawer-nav-icon,.drawer-chevron,.appearance-toggle>span:first-child){font-size:0;display:grid;place-items:center;color:var(--ctl-muted)}
+    :root[data-theme] body :is(.drawer-nav-icon,.drawer-chevron,.appearance-toggle>span:first-child)::before{content:"";display:block;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ctl-icon) center/contain no-repeat;mask:var(--ctl-icon) center/contain no-repeat}
+    .drawer-nav-item[data-panel="library"] .drawer-nav-icon{--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226.5%22%2F%3E%3Cpath%20d%3D%22m16%2016%204.5%204.5%22%2F%3E%3C%2Fsvg%3E")}
+    .drawer-school :is(.drawer-nav-icon,.drawer-chevron){--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2017%2017%207M7%207h10v10%22%2F%3E%3C%2Fsvg%3E")}
+    .drawer-nav-item:not(a) .drawer-chevron{--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%206%206%206-6%206%22%2F%3E%3C%2Fsvg%3E")}
+    .appearance-toggle[aria-pressed="false"]>span:first-child{--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%202v2m0%2016v2M2%2012h2m16%200h2M5%205l1.5%201.5m11%2011L19%2019m0-14-1.5%201.5m-11%2011L5%2019%22%2F%3E%3C%2Fsvg%3E")}
+    .appearance-toggle[aria-pressed="true"]>span:first-child{--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2014a8.5%208.5%200%200%201-10.5-10.5A8.5%208.5%200%201%200%2020.5%2014Z%22%2F%3E%3C%2Fsvg%3E")}
+    :root[data-theme] body .drawer-chevron::before{width:17px;height:17px}
   </style>
 </head>
 <body class="landing-active">
@@ -2874,7 +3011,7 @@ SOFTWARE
         "<div><dt>語言</dt><dd>" + escapeHtml(course.language) + "</dd></div>" +
          "<div><dt>備註</dt><dd>" + escapeHtml(course.note || "—") + "</dd></div></dl>" +
         (avoidSummary(course)?'<p class="course-avoid">避開時段：'+escapeHtml(avoidSummary(course))+'</p>':"") +
-         (course.closed?'<div class="detail-actions"><span class="course-badge warn">目前不開放選課</span></div>':'<div class="detail-actions"><button class="minor-action primary" type="button" data-action="toggle" data-id="' + course.id + '">' + (selected ? "移除課程" : "加入課表") + "</button></div>")+"</div>";
+         (course.closed?'<div class="detail-actions"><span class="course-badge warn">目前不開放選課</span></div>':'<div class="detail-actions"><button class="minor-action '+(selected?"danger":"primary")+'" type="button" data-action="toggle" data-id="' + course.id + '">' + (selected ? "移除課程" : "加入課表") + "</button></div>")+"</div>";
     }
 
     function focusMarkup(course) {
