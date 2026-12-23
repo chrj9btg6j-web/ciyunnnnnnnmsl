@@ -281,6 +281,10 @@
     .landing-wordmark span:nth-child(2) { transform: translateY(-.015em); }
     .landing-wordmark span:nth-child(3) { transform: translateY(.01em); }
     .landing-wordmark span:nth-child(4) { transform: translateY(-.025em); }
+    /* Keep the native letter advance, but draw T as one joined contour (Safari can stroke overlapping font components). */
+    .landing-wordmark .landing-letter-t { position: relative; text-shadow: none; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0 transparent; }
+    .landing-letter-t svg { position: absolute; left: 50%; top: 50%; width: .62em; height: .73em; transform: translate(-50%,-50%); overflow: visible; pointer-events: none; }
+    .landing-letter-t path { fill: none; stroke: currentColor; stroke-width: clamp(1.25px, .19vw, 2.7px); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
     .landing-wordmark::after {
       position: absolute;
       inset: -28% -18%;
@@ -1815,7 +1819,7 @@ SOFTWARE
     <img class="landing-frog" src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer">
     <div class="landing-center">
       <div class="landing-meta">115 學年度 · 第 2 學期</div>
-      <div class="landing-wordmark" aria-label="CYUT"><span>C</span><span>Y</span><span>U</span><span>T</span></div>
+      <div class="landing-wordmark" aria-label="CYUT"><span>C</span><span>Y</span><span>U</span><span class="landing-letter-t">T<svg viewBox="0 0 62 74" aria-hidden="true" focusable="false"><path d="M1 1H61V12H38V73H24V12H1Z"/></svg></span></div>
       <h1 class="sr-only">朝陽選課</h1>
       <a class="landing-enter" id="enterPlanner" href="#appShell">進入課表 <span aria-hidden="true">↗</span></a>
       <p class="landing-disclaimer">非朝陽科技大學官方系統，資料僅供參考。</p>
