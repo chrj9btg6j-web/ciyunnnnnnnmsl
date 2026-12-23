@@ -1822,6 +1822,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
   
     /* First-use checklist: spotlight the actual controls without adding permanent UI. */
     .drawer-toggle{height:44px;width:44px;min-height:44px;padding:0;flex-direction:row}
+    .board-title-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.tour-help{border:0;background:transparent;color:var(--muted);font-size:.72rem;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.tour-help:hover{color:var(--ink)}
     .tour-layer[hidden]{display:none!important}
     .tour-layer{position:fixed;inset:0;z-index:120;overflow:hidden;touch-action:none}
     .tour-spot{position:absolute;border:2px solid #f3f3f3;border-radius:10px;box-shadow:0 0 0 9999px #101010a6;pointer-events:none;transition:top 160ms ease,left 160ms ease,width 160ms ease,height 160ms ease}
@@ -1898,7 +1899,7 @@ SOFTWARE
         <section class="schedule-board schedule-scale-3" id="scheduleBoard" aria-label="課表">
           <div class="board-head">
             <div>
-              <h2>我的課表</h2><button class="deadline-inline" type="button" data-panel="dates" id="deadlineInline">選課時間</button>
+              <div class="board-title-line"><h2>我的課表</h2><button type="button" id="openTour" class="tour-help" data-action="drawer-help">如何使用？</button></div><button class="deadline-inline" type="button" data-panel="dates" id="deadlineInline">選課時間</button>
             </div>
             <div class="board-tools"><div class="avoid-controls"><button id="avoidModeButton" type="button" class="avoid-mode-button" data-action="avoid-mode" aria-pressed="false">避開時段</button><div id="avoidEditActions" class="avoid-edit-actions" hidden><button type="button" data-action="avoid-undo" id="avoidUndo" disabled>復原</button><button type="button" data-action="avoid-clear">清除</button><button type="button" data-action="avoid-cancel">取消</button><button class="avoid-done" type="button" data-action="avoid-done">完成</button></div><p id="avoidModeHint" class="avoid-mode-hint" hidden role="status">拖曳框選或點按格子，再按完成。</p></div><button type="button" class="undo-board" id="undoBoard" data-action="undo-plan" hidden aria-label="復原上一次移除或更換課程">↶ 復原操作</button>
               <div class="board-metrics" aria-live="polite">
@@ -2907,7 +2908,7 @@ SOFTWARE
       return '<div class="panel-head"><div><h2>更多功能</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>'+
       '<nav class="drawer-navigation" aria-label="課表規劃"><h3 class="drawer-section-label">課程</h3>'+nav("library","⌕","瀏覽課程","依分類、系所及年級查詢")+'</nav>'+
       '<nav class="drawer-navigation drawer-school" aria-label="校務"><h3 class="drawer-section-label">校務</h3>'+nav("dates","▤","選課時程","初選與加退選日期")+'<a class="drawer-nav-item" href="https://class.cyut.edu.tw/" target="_blank" rel="noopener"><span class="drawer-nav-icon" aria-hidden="true">↗</span><span><strong>正式選課系統</strong><small>儲存正式選課志願</small></span><span class="drawer-chevron" aria-hidden="true">↗</span></a></nav>'+
-      '<div class="drawer-settings"><h3 class="drawer-section-label">設定</h3><button type="button" class="appearance-toggle" data-action="drawer-help"><span aria-hidden="true">?</span><span>使用說明</span><span aria-hidden="true">›</span></button><button type="button" class="appearance-toggle" data-action="drawer-theme" aria-pressed="'+dark+'"><span aria-hidden="true">'+(dark?'☾':'☼')+'</span><span>深色模式</span><span class="appearance-state">'+(dark?'開啟':'關閉')+'</span></button></div>';
+      '<div class="drawer-settings"><h3 class="drawer-section-label">設定</h3><button type="button" class="appearance-toggle" data-action="drawer-theme" aria-pressed="'+dark+'"><span aria-hidden="true">'+(dark?'☾':'☼')+'</span><span>深色模式</span><span class="appearance-state">'+(dark?'開啟':'關閉')+'</span></button></div>';
     }
     function updateDrawerTriggers(){
       document.querySelectorAll("button[data-panel]").forEach(button=>button.setAttribute("aria-expanded",String(activePanel===button.dataset.panel)));
@@ -4053,7 +4054,7 @@ SOFTWARE
       document.body.classList.remove("landing-active");
       if(reduceLandingMotion){ landingScreen.hidden=true; }
       else {runEntranceReveal(logoRect);window.setTimeout(function() { landingScreen.hidden = true; }, 310); }
-      if(!readStore("cyut-planner-guide-v1"))tourPending=window.setTimeout(()=>{if(!activePanel)startTour();},reduceLandingMotion?0:760);
+      if(!readStore("cyut-planner-guide-v2"))tourPending=window.setTimeout(()=>{if(!activePanel)startTour();},reduceLandingMotion?0:760);
     }
 
     if (landingScreen && landingCanvas && enterPlanner) {
@@ -4073,12 +4074,13 @@ SOFTWARE
 
     const tourKey="cyut-planner-guide-v1",tour=document.getElementById("firstUseTour");
     const guide=[{target:"#quickCourseInput",title:"選課輸入",text:"輸入課號、課名或老師姓名，可直接搜尋並預覽各班次。"},
+      {target:".calendar-scroll",title:"新增／刪除課程",text:"搜尋後選擇時段並確認加入；已排課程用右鍵（手機長按）即可刪除或更換。",crop:true},
       {target:"#avoidModeButton",title:"避開時段自訂",text:"框選或點選不想上課的時段，與課程重疊時會提醒。"},
       {target:'[data-panel="check"]',title:"查詢狀態",text:"檢查課表的衝堂、避開時段及已試排學分。"}];
     let tourIndex=0,tourPrevious=null,tourBeforeScroll=0,tourPending=0;
     function positionTour(){
       if(tour.hidden)return;const t=document.querySelector(guide[tourIndex].target);if(!t)return;
-      const b=t.getBoundingClientRect(),v=window.visualViewport,H=v?v.height:innerHeight,W=v?v.width:innerWidth;
+      const raw=t.getBoundingClientRect(),v=window.visualViewport,H=v?v.height:innerHeight,W=v?v.width:innerWidth;const b=guide[tourIndex].crop?{top:raw.top,left:raw.left,width:raw.width,height:Math.min(raw.height,H*.26),bottom:raw.top+Math.min(raw.height,H*.26)}:raw;
       const spot=tour.querySelector(".tour-spot"),card=tour.querySelector(".tour-card"),gap=12,pad=6;
       Object.assign(spot.style,{left:Math.max(2,b.left-pad)+"px",top:Math.max(2,b.top-pad)+"px",width:Math.min(W-4,b.width+pad*2)+"px",height:(b.height+pad*2)+"px"});
       const cw=card.offsetWidth,ch=card.offsetHeight,below=b.bottom+pad+gap,above=b.top-pad-gap-ch;
@@ -4092,7 +4094,7 @@ SOFTWARE
       tour.querySelector("#tourTitle").textContent=step.title;tour.querySelector("#tourDescription").textContent=step.text;
       tour.querySelector('[data-tour="back"]').hidden=tourIndex===0;
       tour.querySelector('[data-tour="next"]').textContent=tourIndex===guide.length-1?"完成":"下一步";
-      const r=t.getBoundingClientRect();if(r.top<8||r.bottom>innerHeight-8)t.scrollIntoView({block:"center",behavior:"instant"});
+      const r=t.getBoundingClientRect();if(r.top<8||(!step.crop&&r.bottom>innerHeight-8)|| (step.crop&&r.top>innerHeight*.49))t.scrollIntoView({block:"center",behavior:"instant"});
       positionTour();requestAnimationFrame(positionTour);
     }
     function startTour(force=false){
