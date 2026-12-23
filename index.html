@@ -1716,18 +1716,20 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       --ink:#f0efe5;--muted:#c7d0c6;--quiet:#becbbb;--glass-border:#77847b;
     }
     :root[data-season="christmas"] {background:#ede5d5}
-    :root[data-season="christmas"] body{background:#ede5d5}
-    :root[data-season="christmas"] body::before{
-      background-image:linear-gradient(180deg,#f3e9d348,#f7f2e780),var(--christmas-image);
-      background-size:cover; background-position:center center; filter:none;opacity:1;
+    :root[data-season="christmas"] body{
+      background-color:#ede5d5;
+      background-image:linear-gradient(180deg,#f3e9d330,#f7f2e760),var(--christmas-image);
+      background-position:center center;background-size:cover;background-repeat:no-repeat;background-attachment:fixed;
     }
+    :root[data-season="christmas"] body::before {display:none}
     :root[data-season="christmas"] body::after{background:transparent}
     :root[data-theme="dark"][data-season="christmas"] {background:#192a22}
-    :root[data-theme="dark"][data-season="christmas"] body{background:#192a22}
-    :root[data-theme="dark"][data-season="christmas"] body::before{
-      background-image:linear-gradient(180deg,#15251d76,#1e2c248f),var(--christmas-image);
-      background-size:cover;background-position:center center;opacity:1;filter:none;
+    :root[data-theme="dark"][data-season="christmas"] body{
+      background-color:#192a22;
+      background-image:linear-gradient(180deg,#15251d25,#1e2c2440),var(--christmas-image);
+      background-position:center center;background-size:cover;background-repeat:no-repeat;background-attachment:fixed;
     }
+    :root[data-theme="dark"][data-season="christmas"] body::before {display:none}
     :root[data-season="christmas"] .landing-screen{
       color:var(--ink);background-color:#f3ead9;background-image:linear-gradient(90deg,#f7efdf70,#f8f1e6d0 47%,#f7efdf70),var(--christmas-image);
       background-position:center center;background-size:cover;
@@ -1742,14 +1744,18 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     :root[data-season="christmas"] .season-frog-toggle{color:var(--season-pine)}
     :root[data-season="christmas"] .season-frog-toggle img{filter:saturate(.86);opacity:.88}
     :root[data-season="christmas"] .season-frog-toggle::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;background:var(--season-wine);border-radius:50%;pointer-events:none}
-    :root[data-season="christmas"] .topbar,:root[data-season="christmas"] .schedule-board{background:#fbf8f1d9;border-color:#b8c2b2}
+    :root[data-season="christmas"] .topbar{background:#fbf8f1eb;border-color:#b8c2b2}
+    :root[data-season="christmas"] .schedule-board{background:#fbf8f190;border-color:#b8c2b2}
+    :root[data-season="christmas"] .schedule-board .board-head,:root[data-season="christmas"] .schedule-board .board-foot{background:#fbf8f1e8}
     :root[data-season="christmas"] .panel-frame{background:linear-gradient(150deg,#fbf8f1f0,#e8e6dce8);border-color:#b8c2b2}
     :root[data-season="christmas"] .panel-head{background:#fbf8f1ed}
     :root[data-season="christmas"] .schedule th,:root[data-season="christmas"] .schedule td.period{background:#eee9de;color:#45574b}
     :root[data-season="christmas"] .schedule th,:root[data-season="christmas"] .schedule td{border-color:#ded8cc}
     :root[data-season="christmas"] .glass-control.primary,:root[data-season="christmas"] .quick-course-search button[type=submit]{background:#345546;color:#fff;border-color:#345546}
     :root[data-season="christmas"] .site-disclaimer a{color:var(--season-pine)}
-    :root[data-theme="dark"][data-season="christmas"] .topbar,:root[data-theme="dark"][data-season="christmas"] .schedule-board{background:#23332bcc;border-color:#63796a}
+    :root[data-theme="dark"][data-season="christmas"] .topbar{background:#23332beb;border-color:#63796a}
+    :root[data-theme="dark"][data-season="christmas"] .schedule-board{background:#23332b91;border-color:#63796a}
+    :root[data-theme="dark"][data-season="christmas"] .schedule-board .board-head,:root[data-theme="dark"][data-season="christmas"] .schedule-board .board-foot{background:#23332bee}
     :root[data-theme="dark"][data-season="christmas"] .panel-frame{background:linear-gradient(150deg,#27382eec,#1d2a24e8);border-color:#63796a}
     :root[data-theme="dark"][data-season="christmas"] .panel-head{background:#27382eea}
     :root[data-theme="dark"][data-season="christmas"] .schedule th,:root[data-theme="dark"][data-season="christmas"] .schedule td.period{background:#293b31;color:#d8e2d7}
