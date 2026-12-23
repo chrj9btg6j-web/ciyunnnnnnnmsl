@@ -129,10 +129,20 @@
     }
     .landing-screen.is-leaving {
       opacity: 0;
-      transform: scale(1.035);
+      transform: none;
       pointer-events: none;
+      transition: opacity 300ms cubic-bezier(.4,0,.2,1);
     }
     .landing-screen[hidden] { display: none; }
+    .intro-grid-overlay { position: fixed; inset: 0; width:100%; height:100%; z-index:101; pointer-events:none; }
+    body.intro-grid-reveal .schedule { animation: intro-table-content 720ms both linear; }
+    body.intro-grid-reveal .topbar, body.intro-grid-reveal .board-head, body.intro-grid-reveal .board-foot { animation: intro-controls-content 640ms both ease-out; }
+    .landing-screen.is-leaving .landing-center { animation: intro-wordmark-out 260ms both ease-in; }
+    @keyframes intro-table-content { 0%,64%{opacity:0} 100%{opacity:1} }
+    @keyframes intro-controls-content { 0%,30%{opacity:0} 100%{opacity:1} }
+    @keyframes intro-wordmark-out { 0%{opacity:1} 55%{opacity:.2} 100%{opacity:0} }
+    @media(prefers-reduced-motion:reduce) { .intro-grid-overlay{display:none} body.intro-grid-reveal .schedule,body.intro-grid-reveal .topbar,body.intro-grid-reveal .board-head,body.intro-grid-reveal .board-foot,.landing-screen.is-leaving .landing-center{animation:none!important} .landing-screen.is-leaving{transition:none!important} }
+
     .landing-canvas {
       position: absolute;
       inset: 0;
@@ -3334,10 +3344,24 @@ SOFTWARE
       const tailLife=.72, headRadius=mobile?53:79, tailRadius=mobile?28:42;
       while(landingTrail.length && tSec-landingTrail[0].time>tailLife) landingTrail.shift();
       const hasPointerField=!reduceLandingMotion && (strength>.001 || landingTrail.length>0);
+      const step=mobile?15:17, labels=[], reserved=new Set();
+      // The animated label shares the particle grid. Reserve occupied cells for its whole typing cycle.
+      if(!reduceLandingMotion) for(let j=0;j<(mobile?1:2);j++){
+        const period=7.7+j*.8,total=tSec+1.35+j*4.3,cycle=Math.floor(total/period),age=total%period;
+        if(age<.13||age>3.65)continue;
+        const id=cycle*17+j*7,label=landingLabels[Math.floor(unit(id+612)*landingLabels.length)],side=unit(id+425);
+        const chars=Array.from(label),width=chars.reduce((sum,c)=>sum+(/[^\u0000-\u007f]/.test(c)?2:1),0)+1;
+        const tx=mobile?w*(.17+unit(id+23)*.45):w*(side<.5?.09+unit(id+23)*.20:.64+unit(id+23)*.16);
+        const ty=mobile?h*(side<.5?.16+unit(id+71)*.10:.75+unit(id+71)*.10):h*(unit(id+91)<.5?.12+unit(id+71)*.13:.77+unit(id+71)*.10);
+        const col=Math.max(0,Math.min(Math.floor(tx/step),Math.floor(w/step)-width)),row=Math.max(0,Math.min(Math.floor(ty/step),Math.floor(h/step)-1));
+        if(Array.from({length:width},(_,i)=>row+":"+(col+i)).some(key=>reserved.has(key)))continue;
+        for(let i=0;i<width;i++)reserved.add(row+":"+(col+i));
+        labels.push({chars,col,row,age,opacity:Math.min(1,age/.55,(3.65-age)/.85)*.50});
+      }
       for(const point of landingMatrix) {
         // Fixed type grid; a moving density, glyph-phase and brightness field creates the current.
         const x=point.x, y=point.y;
-        if(x>w || y>h) continue;
+        if(x>w || y>h || reserved.has(Math.floor(y/step)+":"+Math.floor(x/step))) continue;
         const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
         const center=h*(.68-u*.36)+wave;
         const band=Math.max(0,1-Math.abs(y-center)/(h*(mobile?.31:.27)));
@@ -3398,27 +3422,20 @@ SOFTWARE
         context.fillText(glyph,x,y);
       }
       context.globalAlpha=1;
-      if(!reduceLandingMotion) {
-        // Decorative, verified school labels; short typing cycles, never live status.
-        const count=mobile?1:2;
-        for(let j=0;j<count;j++) {
-          const period=7.7+j*.8, shift=1.35+j*4.3, total=tSec+shift;
-          const cycle=Math.floor(total/period), age=total%period;
-          const id=cycle*17+j*7, label=landingLabels[Math.floor(unit(id+612)*landingLabels.length)];
-          const chars=Math.floor(age/.115);
-          if(age<.13 || age>3.65) continue;
-          const n=Math.min(chars,label.length);
-          const opacity=Math.min(1,age/.55,(3.65-age)/.85)*.42;
-          const side=unit(id+425);
-          const tx=mobile?w*(.17+unit(id+23)*.45):w*(side<.5?.09+unit(id+23)*.20:.64+unit(id+23)*.16);
-          const ty=mobile?h*(side<.5?.16+unit(id+71)*.10:.75+unit(id+71)*.10):h*(unit(id+91)<.5?.12+unit(id+71)*.13:.77+unit(id+71)*.10);
-          context.font=(mobile?"500 10px ":"500 11px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-          context.textAlign="left"; context.globalAlpha=opacity;
-          context.fillText(label.slice(0,n)+(n<label.length||Math.floor(age*2)%2===0?"▏":""), tx, ty);
-          context.strokeStyle=dark?"#babab9":"#575757";
-          context.beginPath(); context.moveTo(tx,ty+9); context.lineTo(tx+Math.min(36,n*4),ty+9); context.stroke();
-          context.globalAlpha=1;
+      for(const label of labels){
+        const count=Math.min(label.chars.length,Math.floor(label.age/.115));
+        const y=(label.row+.5)*step;
+        let column=label.col;
+        context.globalAlpha=label.opacity;context.textAlign="center";context.font=(mobile?"500 10px ":"500 11px ")+"ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+        for(let i=0;i<count;i++){
+          const char=label.chars[i], width=/[^\u0000-\u007f]/.test(char)?2:1;
+          context.fillText(char,(column+width/2)*step,y);column+=width;
         }
+        if(count<label.chars.length||Math.floor(label.age*2)%2===0)context.fillText("▏",(column+.5)*step,y);
+        context.strokeStyle=dark?"#babab9":"#575757";
+        context.beginPath();context.moveTo(label.col*step+3,y+6);
+        context.lineTo(label.col*step+Math.min(36,count*4)+3,y+6);context.stroke();
+        context.globalAlpha=1;
       }
       while(landingRipples.length && tSec-landingRipples[0].time>1.75) landingRipples.shift();
     }
@@ -3496,9 +3513,81 @@ SOFTWARE
       else requestLandingMatrixPaint();
     }
 
+    function runEntranceReveal(logoRect) {
+      if(reduceLandingMotion) return;
+      const table=document.querySelector(".schedule"), scrollBox=document.querySelector(".calendar-scroll");
+      if(!table || !scrollBox || !table.tHead || !table.tBodies.length) return;
+      const first=table.tHead.rows[0], rows=Array.from(table.tBodies[0].rows);
+      if(!first || !first.cells.length || !rows.length) return;
+      const frame=document.createElement("canvas"), w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,1.5);
+      frame.className="intro-grid-overlay";frame.setAttribute("aria-hidden","true");frame.width=Math.round(w*dpr);frame.height=Math.round(h*dpr);
+      const ctx=frame.getContext("2d");if(!ctx)return;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      // Read the actual rendered table geometry, so mobile scroll constraints and row sizes align.
+      const tableRect=table.getBoundingClientRect(), sc=scrollBox.getBoundingClientRect();
+      const x0=tableRect.left,y0=tableRect.top,x1=tableRect.right,y1=tableRect.bottom;
+      const clip={left:Math.max(0,sc.left),top:Math.max(0,sc.top),right:Math.min(w,sc.right),bottom:Math.min(h,sc.bottom)};
+      const dark=document.documentElement.dataset.theme==="dark";
+      const headerCells=Array.from(first.cells), axisX=headerCells[0].getBoundingClientRect().right, axisY=first.getBoundingClientRect().bottom;
+      const lines=[
+        [x0,y0,x1,y0,95,180],[x0,y0,x0,y1,105,220],
+        [x1,y0,x1,y1,220,200],[x0,y1,x1,y1,220,180],
+        [axisX,y0,axisX,y1,180,205],[x0,axisY,x1,axisY,185,165]
+      ];
+      headerCells.slice(1,-1).forEach((cell,i)=>{const x=cell.getBoundingClientRect().right;lines.push([x,y0,x,y1,240+i*16,185]);});
+      rows.slice(0,-1).forEach((row,i)=>{const y=row.getBoundingClientRect().bottom;lines.push([x0,y,x1,y,270+Math.min(i,10)*13,160]);});
+      const lineColor=getComputedStyle(headerCells[0]).borderRightColor;
+      document.body.classList.add("intro-grid-reveal");document.body.append(frame);
+      let introFrame=0, done=false, begin=performance.now();
+      const stop=()=>{
+        if(done)return;done=true;if(introFrame)cancelAnimationFrame(introFrame);
+        document.body.classList.remove("intro-grid-reveal");frame.remove();
+        window.removeEventListener("pointerdown",stop,true);window.removeEventListener("keydown",stop,true);
+        window.removeEventListener("resize",stop,true);window.removeEventListener("scroll",stop,true);
+      };
+      // Fast user interaction cancels only the decorative layer, never the actual navigator.
+      window.addEventListener("pointerdown",stop,true);window.addEventListener("keydown",stop,true);
+      window.addEventListener("resize",stop,true);window.addEventListener("scroll",stop,true);
+      function paint(now){
+        if(done)return;const elapsed=now-begin;
+        if(elapsed>=720){stop();return;}
+        ctx.clearRect(0,0,w,h);ctx.lineWidth=1;
+        ctx.save();ctx.beginPath();ctx.rect(clip.left,clip.top,Math.max(0,clip.right-clip.left),Math.max(0,clip.bottom-clip.top));ctx.clip();
+        const fade=1-smooth((elapsed-505)/215);
+        for(const line of lines){
+          const [ax,ay,bx,by,delay,duration]=line;
+          const progress=clamp01((elapsed-delay)/duration);if(!progress)continue;
+          const ease=1-Math.pow(1-progress,2);
+          ctx.globalAlpha=fade;ctx.strokeStyle=lineColor;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+(bx-ax)*ease,ay+(by-ay)*ease);ctx.stroke();
+        }
+        ctx.restore();
+        // Brief ornamental code pre-roll, not shown in place of a real course value.
+        if(elapsed<280 && logoRect){
+          ctx.font="500 11px ui-monospace,monospace";ctx.fillStyle=dark?"#babab9":"#575757";ctx.textAlign="center";
+          const v=Math.floor(elapsed/35), fadeCode=Math.sin(Math.PI*clamp01(elapsed/280))*.52;
+          for(let yy=logoRect.top+8;yy<logoRect.bottom;yy+=15)for(let xx=logoRect.left+7;xx<logoRect.right;xx+=15){
+            const k=Math.floor(xx/15)+Math.floor(yy/15)*29;
+            if(unit(k+v*3)>.40)continue;
+            ctx.globalAlpha=fadeCode;ctx.fillText(landingSymbols[(k+v)%landingSymbols.length],xx,yy);
+          }
+        }
+        if(elapsed>100 && elapsed<420){
+          ctx.font="500 10px ui-monospace,monospace";ctx.fillStyle=dark?"#babab9":"#575757";
+          ctx.globalAlpha=Math.sin(Math.PI*(elapsed-100)/320)*.33;
+          const v=Math.floor(elapsed/40);
+          for(let k=0;k<Math.min(14,Math.floor((clip.right-clip.left)/22));k++){
+            ctx.fillText(landingSymbols[(v+k)%landingSymbols.length],clip.left+8+k*18,clip.top+13);
+          }
+        }
+        ctx.globalAlpha=1;introFrame=requestAnimationFrame(paint);
+      }
+      introFrame=requestAnimationFrame(paint);window.setTimeout(stop,780);
+    }
+
     function leaveLanding(event) {
       if (event) event.preventDefault();
       if (!landingIsActive) return;
+      const logo=document.querySelector('.landing-wordmark'), logoRect=logo?logo.getBoundingClientRect():null;
       landingIsActive = false;
       if (landingFrame) window.cancelAnimationFrame(landingFrame);
       window.removeEventListener("deviceorientation",orientLanding); landingTilt.enabled=false;
@@ -3509,9 +3598,8 @@ SOFTWARE
       appShell.inert=false;appShell.removeAttribute("aria-hidden");document.querySelector(".brand h1").setAttribute("tabindex","-1");document.querySelector(".brand h1").focus({preventScroll:true});
       landingScreen.classList.add("is-leaving");
       document.body.classList.remove("landing-active");
-      window.setTimeout(function() {
-        landingScreen.hidden = true;
-      }, 540);
+      if(reduceLandingMotion){ landingScreen.hidden=true; }
+      else {runEntranceReveal(logoRect);window.setTimeout(function() { landingScreen.hidden = true; }, 310); }
     }
 
     if (landingScreen && landingCanvas && enterPlanner) {
