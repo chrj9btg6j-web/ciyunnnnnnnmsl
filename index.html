@@ -3263,7 +3263,7 @@ SOFTWARE
       landingMatrix.length = 0;
       for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
         const i = row*cols+col;
-        landingMatrix.push({x:col*step+unit(i+1)*step*.55, y:row*step+unit(i+31)*step*.42,
+        landingMatrix.push({x:col*step+step*.5, y:row*step+step*.5,
           seed:unit(i+128), speed:unit(i+825), glyph:i});
       }
       paintLandingMatrix(landingTime, 0);
@@ -3292,19 +3292,20 @@ SOFTWARE
       const tSec=t/1000, radius=Math.min(w,h)*(mobile?.35:.31);
       const strength=clamp01(p.strength);
       for(const point of landingMatrix) {
-        // A continuously advecting river with a gathered body and thinning CYUT trails.
-        let x=((point.x+tSec*(12+point.speed*8))%(w+34))-17;
-        let y=point.y-9;
-        const u=x/w, wave=Math.sin(u*6.5-tSec*.29)*h*.095+Math.sin(u*12+tSec*.37)*h*.045;
+        // Fixed type grid; a moving density, glyph-phase and brightness field creates the current.
+        const x=point.x, y=point.y;
+        if(x>w || y>h) continue;
+        const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
         const center=h*(.68-u*.36)+wave;
         const band=Math.max(0,1-Math.abs(y-center)/(h*(mobile?.31:.27)));
         const ends=smooth(Math.min(u,1-u)*4.2);
-        const body=smooth(band)*(0.42+0.58*ends);
-        y+=Math.sin(u*8+tSec*.5+point.seed*2)*7*body;
-        let dx=p.x-x, dy=p.y-y;
-        let d=Math.hypot(dx,dy), pull=smooth(1-d/radius)*strength;
-        const stretch=Math.min(14, Math.hypot(p.vx,p.vy)*.022);
-        x+=dx*pull*.58-p.vx*.027*pull; y+=dy*pull*.58-p.vy*.027*pull;
+        const passage=.82+.18*Math.sin(u*17-tSec*2.1+point.y/h*2.4);
+        const body=smooth(band)*(0.42+0.58*ends)*passage;
+        const speed=Math.hypot(p.vx,p.vy), axis=Math.atan2(p.vy,p.vx), stretch=Math.min(.54,speed*.00075);
+        const dx=p.x-x,dy=p.y-y;
+        const parallel=dx*Math.cos(axis)+dy*Math.sin(axis), across=-dx*Math.sin(axis)+dy*Math.cos(axis);
+        const d=Math.hypot(parallel/(1+stretch),across/(1-stretch*.32));
+        const pull=smooth(1-d/radius)*strength;
         const gravity=landingTilt.enabled?Math.min(1,Math.hypot(landingTilt.x,landingTilt.y)):0;
         let wall=0;
         if(gravity>.02) {
@@ -3312,27 +3313,25 @@ SOFTWARE
           const wx=gx>=0?w-x:x, wy=gy>=0?h-y:y;
           const wallX=smooth(1-wx/(w*.23)), wallY=smooth(1-wy/(h*.23));
           wall=Math.max(Math.abs(gx)*wallX,Math.abs(gy)*wallY);
-          x+=gx*Math.sin(x/w*Math.PI)*w*.15; y+=gy*Math.sin(y/h*Math.PI)*h*.15;
         }
         const core=Math.max(body*(1-gravity*.28), pull*.97, wall*.90);
-        if (point.seed > .055+core*.77*(.38+.62*Math.max(ends,pull,wall))) continue;
         let energy=0;
         for(const ripple of landingRipples) {
           const age=tSec-ripple.time, distance=Math.hypot(x-ripple.x,y-ripple.y);
           if(age<0||age>1.75||distance<1) continue;
           const front=age*(mobile?185:255), width=mobile?32:48;
           const ring=Math.exp(-Math.pow((distance-front)/width,2));
-          const displacement=Math.sin((distance-front)*.083)*ring*(1-age/1.75)*24;
-          x+=(x-ripple.x)/distance*displacement; y+=(y-ripple.y)/distance*displacement;
-          energy=Math.max(energy,ring*(1-age/1.75));
+          const crest=.58+.42*Math.cos((distance-front)*.11);
+          energy=Math.max(energy,ring*crest*(1-age/1.75));
         }
-        const glyphPhase=Math.floor(tSec*(1.2+point.speed*.9)+point.glyph*0.73);
-        const isCore=core>.47 && point.seed<.83;
+        if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull,wall))+energy*.42) continue;
+        const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5);
+        const isCore=(core>.42 || energy>.30) && point.seed<.83;
         const glyph=isCore?landingSymbols[(glyphPhase+point.glyph)%landingSymbols.length]:landingLetters[(glyphPhase+point.glyph)%4];
         // Only the marks are attenuated behind the centered content; no glows or blur.
         const behind=Math.pow((x-w/2)/(w*(mobile?.47:.36)),2)+Math.pow((y-h/2)/(h*.23),2);
         const clear=.28+.72*smooth(behind*.83);
-        const alpha=(.065+core*.35+energy*.23+stretch*.004*pull)*clear;
+        const alpha=(.065+core*.35+energy*.23+stretch*.07*pull)*clear;
         context.globalAlpha=Math.min(.68,alpha);
         context.fillText(glyph,x,y);
       }
