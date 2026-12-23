@@ -1079,6 +1079,14 @@
     .course-card .code { color: var(--sky-deep); font-size: .7rem; letter-spacing: .06em; }
     .course-card .credits { flex: none; color: var(--muted); font-size: .7rem; }
     .course-path { margin-top: 5px; color: var(--sky-deep); font-size: .67rem; line-height: 1.35; }
+    .density-options { display:inline-flex; align-items:center; gap:1px; border:1px solid currentColor; border-radius:999px; padding:1px; }
+    .schedule-board .schedule-size .density-options button { min-width:0; width:auto; padding-inline:.42rem; white-space:nowrap; }
+    @media (max-width: 580px) {
+      .schedule-board .board-tools { flex-wrap:wrap; min-width:0; }
+      .schedule-board .schedule-size { flex-wrap:wrap; min-width:0; }
+    }
+    .course-time-list { display:grid; gap:.2rem; }
+    .course-restriction { border-inline-start:2px solid currentColor; padding-inline-start:.45rem; overflow-wrap:anywhere; }
     .course-line { margin-top: 7px; color: var(--muted); font-size: .72rem; line-height: 1.45; }
     .course-note { margin-top: 6px; color: #979797; font-size: .69rem; line-height: 1.5; }
     .course-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
@@ -1761,11 +1769,11 @@ SOFTWARE
               </div>
               <div class="schedule-size" aria-label="課表大小">
                 <button type="button" class="night-toggle" id="nightToggle" aria-pressed="false" title="顯示至第15節">顯示晚間課程</button><span class="schedule-size-label">大小</span>
-                <button type="button" data-schedule-scale="1" aria-label="課表大小 1">1</button>
-                <button type="button" data-schedule-scale="2" aria-label="課表大小 2">2</button>
-                <button type="button" data-schedule-scale="3" aria-label="課表大小 3">3</button>
-                <button type="button" data-schedule-scale="4" aria-label="課表大小 4">4</button>
-                <button type="button" data-schedule-scale="5" aria-label="課表大小 5">5</button>
+                <div class="density-options" role="group" aria-label="課表顯示大小">
+                  <button type="button" data-schedule-scale="1" aria-pressed="false">緊湊</button>
+                  <button type="button" data-schedule-scale="3" aria-pressed="true">標準</button>
+                  <button type="button" data-schedule-scale="5" aria-pressed="false">放大</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2011,13 +2019,16 @@ SOFTWARE
     const undoBoard = document.getElementById("undoBoard");
     const dragStatus = document.getElementById("dragStatus");
 
+    function normalizedScheduleScale(value) {
+      const n = Number(value);
+      return n===1 ? 1 : (n===4 || n===5 ? 5 : 3);
+    }
     function readScheduleScale() {
-      const saved = Number(readStore(scheduleScaleKey));
-      return Number.isInteger(saved) && saved >= 1 && saved <= 5 ? saved : 3;
+      return normalizedScheduleScale(readStore(scheduleScaleKey));
     }
 
     function applyScheduleScale(nextScale) {
-      scheduleScale = Math.max(1, Math.min(5, Number(nextScale) || 3));
+      scheduleScale = normalizedScheduleScale(nextScale);
       if (scheduleBoard) {
         scheduleBoard.classList.remove("schedule-scale-1", "schedule-scale-2", "schedule-scale-3", "schedule-scale-4", "schedule-scale-5");
         scheduleBoard.classList.add("schedule-scale-" + scheduleScale);
@@ -2199,7 +2210,7 @@ SOFTWARE
       cells.forEach(function(courses, key) {
         if (courses.length > 1) {
           conflictKeys.add(key);
-          conflictGroups.push(courses);
+          conflictGroups.push({key,courses});
           courses.forEach(function(course) { conflictCourseIds.add(course.id); });
         }
       });
@@ -2212,24 +2223,16 @@ SOFTWARE
       const free = selected.filter(function(course) { return courseTier(course) === "free"; });
       const errors = [];
       const warnings = [];
-      if (conflictKeys.size) {
-        const names = [];
-        const seen = new Set();
-        conflictGroups.forEach(function(courses) {
-          courses.forEach(function(course) {
-            const label = course.code + " " + course.name;
-            if (!seen.has(label)) {
-              seen.add(label);
-              names.push(label);
-            }
-          });
-        });
-        errors.push("衝堂：" + names.join("、"));
-      }
+      const dayRank = key => dayNames.indexOf(key.split("-")[0])*100 + Number(key.split("-")[1]);
+      conflictGroups.sort((a,b)=>dayRank(a.key)-dayRank(b.key)).forEach(({key,courses})=>{
+        const [day, period] = key.split("-");
+        errors.push("衝堂：週"+day+"第"+period+"節 · "+courses.map(course=>course.code+" "+course.name).join("、"));
+      });
+      const unknownTime = selected.filter(course=>!course.slotKeys.length);
       const duplicates=new Map();selected.forEach(c=>{if(!duplicates.has(c.name))duplicates.set(c.name,[]);duplicates.get(c.name).push(c.code);});duplicates.forEach((codes,name)=>{if(codes.length>1)warnings.push(name+"（"+codes.join("、")+"）：可能為同一課程的不同班次，請核對。");});
       if (labor.length > 1) warnings.push("已試排多門勞作教育，請依個人修課條件保留所需班次。");
       if (selected.reduce(function(total, course) { return total + course.credits; }, 0) > 25) warnings.push("試排總學分超過日間部一般上限 25，請確認適用規定。");
-      selected.filter(course=>!course.slotKeys.length).forEach(course=>warnings.push(course.code+"：時段待公布，無法確認衝堂。"));
+      unknownTime.forEach(course=>warnings.push(course.code+"：時段待公布，無法確認衝堂。"));
       selected.filter(function(course) { return course.restricted; }).forEach(function(course) {
         warnings.push(course.code + " " + course.name + "：有選課資格限制，請看課程詳情");
       });
@@ -2244,6 +2247,7 @@ SOFTWARE
         department: department,
         errors: errors,
         warnings: warnings,
+        unknownTime,
         conflictKeys: conflictKeys,
         conflictCourseIds: conflictCourseIds,
         currentCredits: current.reduce(function(total, course) { return total + course.credits; }, 0),
@@ -2396,9 +2400,9 @@ SOFTWARE
     }
 
     function courseMatches(course) {
-      const query = searchQuery.trim().toLowerCase();
+      const query = searchQuery.trim().normalize("NFKC").toLowerCase();
       if (!query) return true;
-      return [course.code, course.name, course.teacher, course.day, course.language, course.note, course.category, course.department, course.className].join(" ").toLowerCase().indexOf(query) !== -1;
+      return [course.code, course.name, course.teacher, course.day, course.language, course.note, course.category, course.department, course.className].join(" ").normalize("NFKC").toLowerCase().indexOf(query) !== -1;
     }
 
     function courseTier(course) {
@@ -2440,14 +2444,33 @@ SOFTWARE
 
     function coursePathWithClass(course){const parts=coursePathLabel(course).split(" · ");if(course.className&&!course.department&&!parts.includes(course.className))parts.push(course.className);return [...new Set(parts)].join(" · ");}
 
+    function courseMeetingRows(course) {
+      if (!course.meetings.length) return "<span>時段待公布</span>";
+      return course.meetings.map(m => {
+        const p = [...new Set(m.periods)].sort((a,b)=>a-b);
+        const start = periodTimes[p[0]], end = periodTimes[p[p.length-1]];
+        const contiguous = p.every((period,index)=>index===0 || period===p[index-1]+1);
+        const time = contiguous && start && end ? " · " + start[0] + "–" + end[1] : "";
+        const where = m.location && m.location!=="校內教室" ? " · " + m.location : "";
+        return "<span>" + escapeHtml("週"+m.day+" · 第"+String(m.period).split(" ")[0]+"節"+time+where) + "</span>";
+      }).join("");
+    }
+    function courseRestrictionText(course) {
+      if (!course.restricted) return "";
+      const note = String(course.note || "").trim();
+      const specific = /僅限|加退選限|初選限|限本|限.{1,14}(年級|[系班生])|不得選讀|不得修習|不開放選課|方可選讀/.test(note);
+      return specific ? note : "選課條件待確認";
+    }
     function courseCard(course) {
       const selected = selectedIds.has(course.id);
       const badge = course.closed ? '<span class="course-badge warn">目前不開放選課</span>' : course.restricted ? '<span class="course-badge warn">選課資格限制</span>' : "";
       const action = course.closed ? '<button class="course-action inspect" type="button" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + '">查看詳情</button>' : '<button class="course-action ' + (selected ? "remove" : "") + '" type="button" data-action="toggle" data-id="' + course.id + '" aria-label="' + (selected ? "移除 " : "加入 ") + escapeHtml(course.code+" "+course.name) + '">' + (selected ? "移除課程" : "加入課表") + "</button>";
       return '<article class="course-card ' + (selected ? "is-selected " : "") + (course.closed ? "is-closed" : "") + '" draggable="' + (!course.closed && !touchInput) + '" data-course-id="' + course.id + '">' +
-        '<div class="course-card-head"><div><div class="code">' + escapeHtml(course.code) + "</div><h3>" + escapeHtml(course.name) + '</h3></div><span class="credits">' + course.credits + " 學分</span></div>" +
+        '<div class="course-card-head"><div><h3>' + escapeHtml(course.name) + '</h3><div class="code">' + escapeHtml(course.code) + '</div></div><span class="credits">' + course.credits + " 學分</span></div>" +
         '<div class="course-path">' + escapeHtml(coursePathLabel(course)+(course.selection?" · "+course.selection:"")) + "</div>" +
-        '<div class="course-line">' + escapeHtml(meetingLabel(course,true)) + "　" + escapeHtml(course.teacher) + "</div>" +
+        '<div class="course-line course-time-list">' + courseMeetingRows(course) + "</div>" +
+        (course.teacher ? '<div class="course-line">' + escapeHtml(course.teacher) + "</div>" : "") +
+        (course.restricted ? '<div class="course-line course-restriction">' + escapeHtml(courseRestrictionText(course)) + '</div>' : "") +
         '<div class="course-card-foot">' + badge + '<button type="button" class="minor-action" data-action="preview-course" data-id="' + course.id + '" aria-label="比對 '+escapeHtml(course.name)+' 時段">預覽時段</button>' + (course.closed?"":'<button type="button" class="minor-action" data-action="detail" data-id="' + course.id + '" aria-label="查看 ' + escapeHtml(course.code+" "+course.name) + ' 詳細資料">課程詳情</button>') + action + "</div></article>";
     }
 
@@ -2571,10 +2594,15 @@ SOFTWARE
       const coursesRaw = allCourses.filter(function(course) { return (globalSearch || courseBelongsToStage(course, activeStage)) && courseMatches(course) && (globalSearch || activeStage!=="department" || matchesDepartmentFilters(course)); });
       const courses = globalSearch ? Array.from(new Map(coursesRaw.map(c=>[c.code,byId.get(c.id)||c])).values()) : coursesRaw;
       document.getElementById("courseResultCount").textContent = courses.length + " 筆";
+      document.getElementById("courseSearchScope").textContent = globalSearch ? "全部分類" : ({core:"核心通識",basic:"基礎通識",department:"設計學院課程",free:"校定自由選修"})[activeStage];
+      const q = searchQuery.trim().normalize("NFKC").toLowerCase();
+      const exact = q ? courses.find(c=>String(c.code).toLowerCase()===q) : null;
       const groups = globalSearch ? ["core","basic","department","free"].map(function(stage) {
         return {key: stage, title: ({core:"核心通識",basic:"基礎通識",department:"設計學院",free:"校定選修"})[stage], subtitle: "", courses: courses.filter(function(c){return courseBelongsToStage(c,stage);})};
       }).filter(function(g){return g.courses.length;}) : courseGroupsForStage(courses);
-       list.innerHTML = courses.length ? groups.map(renderCourseGroup).join("") : '<div class="empty-state">找不到符合條件的課程</div>';
+      list.innerHTML = courses.length ? (exact ? '<p class="course-line">課號完全符合</p>'+courseCard(exact) : "") +
+        groups.map(group=>({...group,courses:group.courses.filter(course=>course!==exact)})).filter(group=>group.courses.length).map(renderCourseGroup).join("") :
+        '<div class="empty-state">找不到符合條件的課程 <button type="button" class="minor-action" data-action="clear-course-search">清除條件</button></div>';
       clearTimeout(listMotionTimer);list.classList.remove("is-refreshing");
       if(motion&&!motionPreference.matches){void list.offsetWidth;list.classList.add("is-refreshing");listMotionTimer=setTimeout(()=>list.classList.remove("is-refreshing"),260);}
       restoreCourseListView(view);
@@ -2597,7 +2625,7 @@ SOFTWARE
           '<button class="stage-tab" type="button" data-action="stage" data-stage="department" aria-pressed="' + (activeStage === "department") + '"><strong>設計學院課程</strong><small>四系及院共同 · ' + departmentCount + " 門</small></button>" +
           '<button class="stage-tab" type="button" data-action="stage" data-stage="free" aria-pressed="' + (activeStage === "free") + '"><strong>校定自由選修</strong><small>自由選修 · ' + freeCount + " 門</small></button>" +
         "</div>" + departmentFiltersMarkup() +
-        '<div class="list-meta"><span>符合 <strong id="courseResultCount" aria-live="polite">—</strong></span></div>' +
+        '<div class="list-meta"><span>範圍：<strong id="courseSearchScope"></strong> · 符合 <strong id="courseResultCount" aria-live="polite">—</strong></span></div>' +
         '<div class="course-list" id="courseList"></div>';
     }
 
@@ -2606,7 +2634,11 @@ SOFTWARE
       const messages = [];
       const conflictMessages = result.errors.filter(function(message) { return message.indexOf("衝堂：") === 0; });
       conflictMessages.forEach(function(message) { messages.push('<div class="audit-message error">需要處理：' + escapeHtml(message) + "</div>"); });
-      if (!conflictMessages.length) messages.push('<div class="audit-message ok">' + (result.selected.length ? "無衝堂" : "請先加入課程") + "</div>");
+      if (!conflictMessages.length) {
+        if (!result.selected.length) messages.push('<div class="audit-message">請先加入課程</div>');
+        else if (result.unknownTime.length) messages.push('<div class="audit-message">' + (result.selected.length > result.unknownTime.length ? "已公布時段未見衝堂，另有 " : "尚無可比對的時段，共 ") + result.unknownTime.length + " 門待確認</div>");
+        else messages.push('<div class="audit-message ok">無衝堂</div>');
+      }
       result.errors.filter(function(m){return m.indexOf("衝堂：")!==0;}).forEach(function(m){messages.push('<div class="audit-message error">'+escapeHtml(m)+'</div>');});
       result.warnings.forEach(function(m){messages.push('<div class="audit-message">'+escapeHtml(m)+'</div>');});
       return '<div class="panel-head"><div><h2>課表檢查</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>' +
@@ -2624,7 +2656,7 @@ SOFTWARE
         '<div class="detail-card"><div class="detail-code">' + escapeHtml(course.code) + "・" + escapeHtml(stageLabel(course)) + '</div><h3>' + escapeHtml(course.name) + '</h3><dl class="detail-list">' +
         (course.category || course.department || course.className ? "<div><dt>課程分類與班級</dt><dd>" + escapeHtml(coursePathWithClass(course)) + "</dd></div>" : "") +
         "<div><dt>時間</dt><dd>" + escapeHtml(meetingLabel(course,true)) + "</dd></div>" +
-        "<div><dt>開課人數上限</dt><dd>" + escapeHtml(course.limit || "待公告") + " 人（課程上限，非即時名額）</dd></div>" +
+        "<div><dt>開課人數上限</dt><dd>" + escapeHtml(course.limit ? course.limit + " 人（非即時名額）" : "待公告") + "</dd></div>" +
         "<div><dt>教師</dt><dd>" + escapeHtml(course.teacher) + "</dd></div>" +
         "<div><dt>學分</dt><dd>" + course.credits + " 學分</dd></div>" +
         "<div><dt>選課別</dt><dd>" + escapeHtml(course.selection || (course.stage === "labor" ? "校訂必修" : "選修")) + "</dd></div>" +
@@ -2679,7 +2711,7 @@ SOFTWARE
       const dark=document.documentElement.dataset.theme==="dark";
       const nav=(key,icon,title,desc)=>'<button type="button" class="drawer-nav-item" data-panel="'+key+'" aria-controls="panelFrame"><span class="drawer-nav-icon" aria-hidden="true">'+icon+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="drawer-chevron" aria-hidden="true">›</span></button>';
       return '<div class="panel-head"><div><h2>選單</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>'+
-      '<nav class="drawer-navigation" aria-label="課表規劃"><h3 class="drawer-section-label">課表規劃</h3>'+nav("library","⌕","瀏覽課程","依分類、系所及年級查詢")+nav("check","✓","檢查課表","已排課程、學分與衝堂")+'</nav>'+
+      '<nav class="drawer-navigation" aria-label="課表規劃"><h3 class="drawer-section-label">課表規劃</h3>'+nav("library","⌕","瀏覽課程","依分類、系所及年級查詢")+'</nav>'+
       '<nav class="drawer-navigation drawer-school" aria-label="校務"><h3 class="drawer-section-label">校務</h3>'+nav("dates","▤","選課時程","初選與加退選日期")+'<a class="drawer-nav-item" href="https://class.cyut.edu.tw/" target="_blank" rel="noopener"><span class="drawer-nav-icon" aria-hidden="true">↗</span><span><strong>正式選課系統</strong><small>儲存正式選課志願</small></span><span class="drawer-chevron" aria-hidden="true">↗</span></a><a class="drawer-school-source" href="https://cts.cyut.edu.tw/CTS0006" target="_blank" rel="noopener">官方課程資料 <span aria-hidden="true">↗</span></a></nav>'+
       '<div class="drawer-settings"><h3 class="drawer-section-label">外觀設定</h3><button type="button" class="appearance-toggle" data-action="drawer-theme" aria-pressed="'+dark+'"><span aria-hidden="true">'+(dark?'☾':'☼')+'</span><span>深色模式</span><span class="appearance-state">'+(dark?'開啟':'關閉')+'</span></button></div>';
     }
@@ -2966,6 +2998,13 @@ SOFTWARE
         if (event.detail > 0) button.blur();
         toggleCourse(id);
         if(restoreFocus){const next=panelContent.querySelector('button[data-action="toggle"][data-id="'+id+'"]');if(next)next.focus({preventScroll:true});}
+      }
+      if (action === "clear-course-search") {
+        searchQuery = "";
+        departmentFilter = gradeFilter = classFilter = courseTypeFilter = "";
+        renderPanel();
+        document.getElementById("courseSearch")?.focus({preventScroll:true});
+        return;
       }
       if (action === "detail") setPanel("detail", button.dataset.id);
       if (action === "preview-course") {focusCourseDistribution(byId.get(button.dataset.id));}
