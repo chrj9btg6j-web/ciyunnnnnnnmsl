@@ -10,7 +10,7 @@
     gtag('config', 'G-P5YMPMD9T5');
   </script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f8fb">
   <meta name="description" content="朝陽科技大學選課與課表規劃工具，整理 115-2 設計學院課程、上課時段與衝堂檢查，協助學生安排朝陽課表。資料僅供參考，請以校方公告與選課系統為準。">
   <meta name="robots" content="index, follow">
@@ -1453,7 +1453,7 @@
     .panel-frame {overflow:clip;transition:opacity 180ms ease,transform 240ms var(--ease),visibility 240ms}
     .glass-control,.stage-tab,.course-action,.quick-course-search button,.minor-action {transition:transform 140ms var(--ease),background-color 160ms ease,border-color 160ms ease}
     .glass-control:active,.stage-tab:active,.course-action:active,.quick-course-search button:active,.minor-action:active{transform:scale(.97)}
-    .panel-inner.is-refreshing,.course-list.is-refreshing {animation:none}
+    /* State-specific motion below. */
     @media(pointer:coarse){.panel-frame,.panel-inner,.panel-inner button,.panel-inner input,.panel-inner summary,.panel-inner a,.panel-inner .course-card{touch-action:pan-y}.calendar-scroll,.calendar-scroll button{touch-action:pan-x pan-y}}
     @media(prefers-reduced-motion:reduce){.panel-frame,.glass-control,.stage-tab,.course-action,.quick-course-search button,.minor-action{transition:none!important}}
     button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {outline:3px solid #616161;outline-offset:2px}
@@ -1502,9 +1502,9 @@
     :root[data-theme="dark"] .audit-message.error{background:#4d3232;color:#ffccc6;border-color:#b6756f}
     :root[data-theme="dark"] .detail-code,:root[data-theme="dark"] .detail-list dt,:root[data-theme="dark"] .detail-list dd,:root[data-theme="dark"] .focus-panel-code,:root[data-theme="dark"] .focus-panel-meta,:root[data-theme="dark"] .focus-panel-options-label,:root[data-theme="dark"] .focus-panel-foot,:root[data-theme="dark"] .schedule-focus-status{color:#d9d9d9}
     @keyframes precise-in{from{opacity:.4;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
-    .slot.is-entering,.course-card.is-entering,.slot.is-snapping{animation:precise-in 220ms var(--ease) both}
+    /* Distinct course entry and snap below. */
     .glass-control:focus-visible,.quick-course-search button:focus-visible,.stage-tab:focus-visible{transform:none}
-    @media(max-width:620px){.panel-frame:not(.is-open){transform:translateY(20px);}.top-actions .glass-control{padding:6px 5px;font-size:.86rem}.course-card-foot .minor-action{margin-left:auto}}
+    @media(max-width:620px){.top-actions .glass-control{padding:6px 5px;font-size:.86rem}.course-card-foot .minor-action{margin-left:auto}}
     @media(prefers-reduced-motion:reduce){.slot.is-entering,.course-card.is-entering,.slot.is-snapping{animation:none!important}}
 
   
@@ -1681,6 +1681,92 @@
     .slot .slot-category{font-weight:650;margin-top:2px;font-size:var(--slot-meta-size);line-height:1.2}.slot.conflict .slot-category{font-weight:750}.legend{flex-wrap:wrap;gap:8px}.legend span::before{display:none}.legend span:not(.legend-conflict):not(.legend-labor){border-left:2px solid #888;padding-left:5px}.legend .legend-conflict::before,.legend .legend-labor::before{display:inline-block}
     .course-card-foot{flex-wrap:wrap}.course-card-foot .minor-action,.course-card-foot .course-action{white-space:normal;min-height:44px}.swap-option button,.quick-action,.toast-action{white-space:normal;line-height:1.25}.schedule-size .night-toggle{white-space:normal;max-width:100px}.slot.conflict .slot-category{color:#8c352e}:root[data-theme=dark] .slot.conflict .slot-category{color:#ffc3bb}
     @media(max-width:620px){.top-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}.top-actions .data-status{grid-column:1/-1}.top-actions .glass-control{font-size:.81rem;min-height:44px;white-space:normal;line-height:1.2;text-align:center;padding:5px 2px}.brand .semester-label{font-size:.76rem}.quick-course-search .quick-action{min-width:76px;max-width:90px;padding:6px}.course-card-foot .minor-action{margin-left:0}.stage-tab strong{font-size:.88rem}.schedule-size .night-toggle{max-width:88px;font-size:.70rem;min-height:44px}.metric small{white-space:normal}.slot .slot-category{font-size:max(.54rem,var(--slot-meta-size))}.official-entry{min-height:40px}.panel-head h2{white-space:normal}.toast-action{max-width:116px}}
+
+/* Stateful glass workspace. Motion is native CSS; no runtime CDN dependency. */
+:root{--drawer-size:clamp(360px,32vw,446px);--drawer-ease:cubic-bezier(.2,.84,.2,1);--drawer-time:400ms}
+.brand-block{display:flex;align-items:center;gap:12px;min-width:0;flex:none}.brand-block .brand{min-width:0}
+.drawer-toggle,.panel-menu{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:6px 8px;color:var(--ink);border:0;border-radius:8px;background:transparent;box-shadow:none;font-size:.76rem;font-weight:650;transition:background 180ms ease,transform 180ms var(--ease)}
+.drawer-toggle:hover,.panel-menu:hover{background:#84848416}.drawer-toggle:active,.panel-menu:active{transform:scale(.93)}.drawer-toggle[aria-expanded=true]{background:#8b8b8b22}.drawer-toggle svg,.panel-menu svg{flex:none}
+.topbar .quick-course-search{flex:1 1 220px;min-width:170px}
+.drawer-navigation,.drawer-settings{display:grid;gap:0;padding:10px 0}.drawer-nav-item{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:66px;padding:10px 5px;border:0;border-bottom:1px solid #8c8c8c33;background:transparent;text-align:left;color:var(--ink);transition:background 180ms ease,transform 210ms var(--ease)}
+.drawer-nav-item:hover{background:#8b8b8b16}.drawer-nav-item:active{transform:translateX(3px)}.drawer-nav-item>span:nth-child(2){display:grid;gap:5px;min-width:0}.drawer-nav-item strong{font-size:1rem;font-weight:690}.drawer-nav-item small{font-size:.75rem;color:var(--muted)}.drawer-nav-icon{font-size:1.55rem;font-weight:500;text-align:center;line-height:1;color:var(--muted)}.drawer-chevron{font-size:1.5rem;text-align:right;color:var(--muted)}
+.drawer-settings{margin-top:24px;border-top:1px solid #8c8c8c4a}.drawer-settings>a{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:8px 5px;border-bottom:1px solid #8c8c8c25;color:var(--muted);font-size:.87rem;text-decoration:none}.drawer-settings>a:hover{color:var(--ink)}
+.panel-frame{--drawer-drag:0px;overflow:hidden!important;opacity:0;transform:translate3d(44px,0,0);visibility:hidden;transition:transform var(--drawer-time) var(--drawer-ease),opacity 300ms ease,visibility 0s linear var(--drawer-time)}
+.panel-frame.is-open{opacity:1;transform:translate3d(var(--drawer-drag),0,0);visibility:visible;transition:transform var(--drawer-time) var(--drawer-ease),opacity 250ms ease,visibility 0s}
+.panel-frame.is-dragging{transition:none!important}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;touch-action:pan-y;border-radius:0;margin:0 -12px;padding:10px 12px!important}
+.panel-head h2{font-size:1.15rem;font-weight:740}.panel-head p{margin:4px 0 0;line-height:1.35}
+.panel-nav{gap:3px;display:flex;align-items:center;flex-wrap:wrap;margin-left:auto}.panel-menu,.panel-close,.panel-back{min-height:44px}.panel-menu{padding:4px;min-width:44px}.panel-back{font-weight:650}
+.panel-inner[data-route-motion]>:not(.panel-head){animation:drawer-route-in 330ms var(--drawer-ease) both}
+.panel-inner[data-route-motion="back"]>:not(.panel-head){animation:drawer-route-back 310ms var(--drawer-ease) both}
+.panel-inner[data-route-motion="stage"]>.course-list{animation:drawer-route-in 260ms var(--drawer-ease) both}
+.panel-inner[data-route-motion="stage"]>:not(.panel-head):not(.course-list){animation:none}
+.panel-inner[data-route-motion="forward"]>.drawer-navigation{animation-delay:35ms}
+.panel-inner[data-route-motion="forward"]>.drawer-settings{animation-delay:70ms}
+.course-list.is-refreshing{animation:drawer-filter-in 240ms var(--drawer-ease) both}
+.quick-results:not([hidden]){animation:drawer-filter-in 220ms var(--drawer-ease) both;transform-origin:top}
+.slot.is-entering,.course-card.is-entering{animation:course-place 420ms var(--drawer-ease) both}
+.slot.is-snapping{animation:course-snap-in 460ms var(--drawer-ease) both}
+.course-exit-ghost{position:fixed!important;z-index:23;min-height:0;max-height:none;margin:0!important;pointer-events:none!important;transform-origin:center;animation:course-fade-out 280ms cubic-bezier(.4,0,.7,1) both;overflow:hidden}
+@keyframes drawer-route-in{from{opacity:0;transform:translate3d(14px,5px,0)}to{opacity:1;transform:none}}
+@keyframes drawer-route-back{from{opacity:0;transform:translate3d(-12px,3px,0)}to{opacity:1;transform:none}}
+@keyframes drawer-filter-in{from{opacity:.25;transform:translate3d(0,-4px,0)}to{opacity:1;transform:none}}
+@keyframes course-place{0%{opacity:0;transform:translate3d(0,11px,0) scale(.89)}62%{opacity:1;transform:translate3d(0,-2px,0) scale(1.025)}100%{opacity:1;transform:none}}
+@keyframes course-snap-in{0%{opacity:0;transform:translate3d(10px,12px,0) scale(.86)}55%{opacity:1;transform:translate3d(-2px,-3px,0) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes course-fade-out{0%{opacity:1;transform:none}100%{opacity:0;transform:translate3d(8px,4px,0) scale(.92)}}
+.toast{transition:opacity 180ms ease,transform 300ms var(--drawer-ease)}.toast.is-visible{transform:translate3d(0,0,0)}
+.landing-center>.landing-meta,.landing-center>.landing-wordmark,.landing-center>.landing-enter,.landing-center>.landing-disclaimer{animation:landing-arrival 720ms var(--drawer-ease) both}
+.landing-center>.landing-wordmark{animation-delay:70ms}.landing-center>.landing-enter{animation-delay:150ms}.landing-center>.landing-disclaimer{animation-delay:210ms}
+@keyframes landing-arrival{from{opacity:0;transform:translate3d(0,15px,0)}to{opacity:1;transform:none}}
+.landing-orb{filter:blur(18px)}.landing-ambient{opacity:1}.landing-wordmark span{will-change:auto}.landing-disclaimer{color:#666}
+.schedule-board .slot{transition:background 170ms ease,transform 180ms var(--ease),border-color 170ms ease}.schedule-board .slot:active{transform:scale(.975)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.panel-frame{background:linear-gradient(145deg,rgba(251,251,251,.70),rgba(233,233,233,.57));backdrop-filter:blur(26px) saturate(1.08);-webkit-backdrop-filter:blur(26px) saturate(1.08);border:1px solid #ffffff95;box-shadow:0 18px 65px #20202035,inset 0 1px 1px #fff9,inset 0 -1px 0 #8882}
+.panel-head{background:rgba(248,248,248,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root[data-theme=dark] .panel-frame{background:linear-gradient(145deg,rgba(44,44,44,.73),rgba(24,24,24,.62));backdrop-filter:blur(28px) saturate(1.05);-webkit-backdrop-filter:blur(28px) saturate(1.05);border:1px solid #d9d9d94b;box-shadow:0 18px 64px #0009,inset 0 1px 1px #fff2}
+:root[data-theme=dark] .panel-head{background:rgba(35,35,35,.82)}
+}
+@media(min-width:1024px){
+.app-shell{grid-template-columns:minmax(0,1fr) 0;transition:grid-template-columns var(--drawer-time) var(--drawer-ease)}.app-shell.panel-open{grid-template-columns:minmax(0,1fr) var(--drawer-size)}
+.app-shell .panel-frame,.app-shell:not(.panel-open) .panel-frame{position:fixed;z-index:21;width:calc(var(--drawer-size) - 16px);height:calc(100dvh - 32px);top:16px;bottom:16px;right:max(16px,calc((100vw - 1580px)/2 + 16px));margin:0}
+.app-shell.panel-open .topbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.72fr);grid-template-areas:"brand search" "actions actions";gap:7px 12px;min-height:auto}
+.app-shell.panel-open .topbar .brand-block{grid-area:brand}.app-shell.panel-open .topbar .quick-course-search{grid-area:search;max-width:none;width:100%;min-width:0}
+.app-shell.panel-open .topbar .top-actions{grid-area:actions;justify-content:flex-start;flex-wrap:wrap}.app-shell.panel-open .topbar .brand h1{white-space:nowrap}
+}
+@media(max-width:1023px){
+.app-shell,.app-shell.panel-open{grid-template-columns:minmax(0,1fr)}
+.panel-backdrop{display:block;position:fixed;inset:0;z-index:24;opacity:0;visibility:hidden;background:#1b1b1b38;pointer-events:none;transition:opacity 300ms ease,visibility 0s linear var(--drawer-time)}
+body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 260ms ease,visibility 0s}
+.panel-frame,.panel-frame:not(.is-open){position:fixed;z-index:25;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) auto;width:min(430px,calc(100vw - 30px));max-width:calc(100vw - 30px);height:auto;max-height:none;margin:0;border-radius:24px;opacity:1;transform:translate3d(calc(100% + 24px),0,0);visibility:hidden;transition:transform var(--drawer-time) var(--drawer-ease),visibility 0s linear var(--drawer-time)}
+.panel-frame.is-open{opacity:1;visibility:visible;transform:translate3d(var(--drawer-drag),0,0);transition:transform var(--drawer-time) var(--drawer-ease),visibility 0s}.panel-frame.is-dragging{transition:none!important}
+.panel-inner{height:100%;min-height:0;padding:15px 14px 24px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.panel-head{margin:0 -8px;padding:8px!important}.panel-head h2{font-size:1.08rem}
+.panel-open .schedule-board{transform:scale(.98);filter:brightness(.96)}.topbar{flex-wrap:wrap}
+.panel-head::before{position:absolute;content:"";height:3px;width:35px;top:0;left:50%;transform:translateX(-50%);border-radius:2px;background:#8e8e8e44;pointer-events:none}
+.panel-close,.panel-back{padding:7px 6px;min-height:44px}.panel-nav{gap:2px}
+}
+@media(max-width:620px){
+.topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 11px}
+.brand-block{gap:8px;flex:1 1 100%;min-width:0}.brand-block .brand{flex:1}
+.drawer-toggle{flex:none;flex-direction:column;gap:1px;min-height:48px;font-size:.67rem;padding:4px}
+.topbar .brand h1{font-size:1.15rem;line-height:1.25}.topbar .brand .semester-label{margin-top:1px}
+.topbar .quick-course-search{grid-column:1;max-width:none;min-width:0;width:100%;position:static}
+.topbar .top-actions{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.topbar .data-status{font-size:.76rem;margin-bottom:2px;color:var(--muted)}.topbar .official-entry{min-height:30px}
+.panel-frame,.panel-frame:not(.is-open){width:calc(100vw - 30px)}
+.panel-inner{padding:14px 12px 26px}.panel-head{gap:4px}.panel-head h2{font-size:1.06rem}.panel-nav{margin-left:0}.panel-back{font-size:.75rem}.panel-menu{min-width:44px}
+}
+@media(prefers-reduced-motion:reduce){
+.panel-frame,.panel-frame.is-open,.panel-frame:not(.is-open),.panel-backdrop,.app-shell,.drawer-toggle,.panel-menu,.drawer-nav-item,.toast{transition:none!important}
+.panel-inner[data-route-motion]>*,.course-list.is-refreshing,.quick-results:not([hidden]),.course-exit-ghost,.slot.is-entering,.course-card.is-entering,.slot.is-snapping,.landing-center>*{animation:none!important}
+.landing-screen.is-leaving{transform:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+.panel-frame,.panel-head{background:#fafafa!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-theme=dark] .panel-frame,:root[data-theme=dark] .panel-head{background:#2b2b2b!important}
+}
+
+@media(min-width:1024px) and (max-width:1240px){.app-shell:not(.panel-open) .topbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.8fr);grid-template-areas:"brand search" "actions actions";gap:7px 12px}.app-shell:not(.panel-open) .brand-block{grid-area:brand}.app-shell:not(.panel-open) .quick-course-search{grid-area:search;width:100%;max-width:none;min-width:0}.app-shell:not(.panel-open) .top-actions{grid-area:actions;justify-content:flex-start;flex-wrap:wrap}}
 </style>
 </head>
 <body class="landing-active">
@@ -1727,9 +1813,9 @@ SOFTWARE
   <div class="app-shell" id="appShell">
     <div class="content-column">
       <header class="topbar">
-        <div class="brand">
+        <div class="brand-block"><button type="button" class="drawer-toggle" id="drawerToggle" data-panel="menu" aria-controls="panelFrame" aria-expanded="false" aria-label="開啟功能選單"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.25"/><path d="M9 4v16M5.8 8h.8m-.8 3h.8"/></svg><span>選單</span></button><div class="brand">
           <h1>朝陽課表規劃</h1><p class="semester-label">115-2 · 僅供試排，不會送出正式選課</p><a class="official-entry" href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">前往正式選課 ↗</a>
-        </div>
+        </div></div>
         <form class="quick-course-search" id="quickCourseSearch" role="search">
           <label class="sr-only" for="quickCourseInput">直接搜尋課程</label><input id="quickCourseInput" type="search" placeholder="課號、課名或教師" autocomplete="off" aria-controls="quickResults"><button type="submit" aria-label="搜尋全部課程">搜尋</button><div class="quick-results" id="quickResults" aria-label="快速搜尋結果" hidden></div>
         </form>
@@ -1800,7 +1886,7 @@ SOFTWARE
     </div>
 
     <div class="panel-backdrop" id="panelBackdrop" aria-hidden="true"></div>
-    <aside class="panel-frame" id="panelFrame" aria-hidden="true">
+    <aside class="panel-frame" id="panelFrame" aria-hidden="true" inert>
       <div class="panel-inner" id="panelContent"></div>
     </aside>
   </div>
@@ -1810,6 +1896,10 @@ SOFTWARE
     "use strict";
     const projectBasePath = location.hostname.endsWith("github.io") ? "/ciyunnnnnnnmsl/" : "./";
     const touchInput = window.matchMedia("(pointer: coarse)").matches;
+    const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+    function isDrawerViewport(){return window.innerWidth<1024;}
+    function readStore(key){try{return localStorage.getItem(key);}catch(_){return null;}}
+    function writeStore(key,value){try{localStorage.setItem(key,value);return true;}catch(_){return false;}}
     const colorPreference = window.matchMedia("(prefers-color-scheme: dark)");
     function readTheme(){try{return localStorage.getItem("cyut-planner-theme");}catch(_){return null;}}
     function applyTheme(theme){
@@ -1883,7 +1973,7 @@ SOFTWARE
     }
 
     function saveSelected() {
-      localStorage.setItem(storageKey, JSON.stringify(Array.from(selectedIds)));
+      writeStore(storageKey, JSON.stringify(Array.from(selectedIds)));
     }
 
     function escapeHtml(value) {
@@ -2004,7 +2094,7 @@ SOFTWARE
     const dragStatus = document.getElementById("dragStatus");
 
     function readScheduleScale() {
-      const saved = Number(localStorage.getItem(scheduleScaleKey));
+      const saved = Number(readStore(scheduleScaleKey));
       return Number.isInteger(saved) && saved >= 1 && saved <= 5 ? saved : 3;
     }
 
@@ -2019,7 +2109,7 @@ SOFTWARE
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));
       });
-      localStorage.setItem(scheduleScaleKey, String(scheduleScale));
+      writeStore(scheduleScaleKey, String(scheduleScale));
     }
 
     function selectedCourses() {return Array.from(selectedIds).map(id=>byId.get(id)).filter(Boolean);}
@@ -2551,7 +2641,8 @@ SOFTWARE
       }
     }
 
-    function renderCourseList() {
+    let listMotionTimer=0;
+    function renderCourseList(motion) {
       const list = document.getElementById("courseList");
       if (!list) return;
       const view = captureCourseListView();
@@ -2564,10 +2655,8 @@ SOFTWARE
         return {key: stage, title: ({core:"核心通識",basic:"基礎通識",department:"設計學院",free:"校定選修"})[stage], subtitle: "", courses: courses.filter(function(c){return courseBelongsToStage(c,stage);})};
       }).filter(function(g){return g.courses.length;}) : courseGroupsForStage(courses);
        list.innerHTML = courses.length ? groups.map(renderCourseGroup).join("") : '<div class="empty-state">找不到符合條件的課程</div>';
-      list.classList.remove("is-refreshing");
-      void list.offsetWidth;
-      list.classList.add("is-refreshing");
-      window.setTimeout(function() { list.classList.remove("is-refreshing"); }, 230);
+      clearTimeout(listMotionTimer);list.classList.remove("is-refreshing");
+      if(motion&&!motionPreference.matches){void list.offsetWidth;list.classList.add("is-refreshing");listMotionTimer=setTimeout(()=>list.classList.remove("is-refreshing"),260);}
       const selectedList = document.getElementById("selectedMini");
       if (selectedList) {
         const selected = selectedCourses();
@@ -2674,55 +2763,76 @@ SOFTWARE
     refreshDeadline();
     window.setInterval(refreshDeadline, 60000);
 
-    function renderPanel() {
-      const hasPanel = Boolean(activePanel);
-      appShell.classList.toggle("panel-open", hasPanel);
-      document.body.classList.toggle("panel-open", hasPanel);
-      panelFrame.classList.toggle("is-open", hasPanel);
-      panelFrame.setAttribute("aria-hidden", String(!hasPanel));
-      document.querySelectorAll("button[data-panel]").forEach(function(button){button.setAttribute("aria-expanded",String(activePanel===button.dataset.panel));});
-      syncPanelAccessibility();
+    // Retain outgoing DOM during exit; course data is independent of animation.
+    let panelCloseTimer=0,panelMotionTimer=0,panelEpoch=0,lastPanelRoute=null;
+    function menuMarkup(){
+      const dark=document.documentElement.dataset.theme==="dark";
+      const nav=(key,icon,title,desc)=>'<button type="button" class="drawer-nav-item" data-panel="'+key+'" aria-controls="panelFrame"><span class="drawer-nav-icon" aria-hidden="true">'+icon+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="drawer-chevron" aria-hidden="true">›</span></button>';
+      return '<div class="panel-head"><div><h2>選單</h2><p>115-2 · 朝陽課表規劃</p></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>'+
+      '<nav class="drawer-navigation" aria-label="課表功能">'+nav("library","⌕","查詢課程","課號、分類、系所及年級")+nav("dates","▤","選課時程","初選、加退選及特殊加選")+nav("check","✓","檢查課表","學分、衝堂及替代班次")+'</nav>'+
+      '<div class="drawer-settings"><button type="button" class="drawer-nav-item" data-action="drawer-theme"><span class="drawer-nav-icon" aria-hidden="true">'+(dark?'☀':'☾')+'</span><span><strong>'+(dark?'切換淺色模式':'切換深色模式')+'</strong><small>灰階顯示</small></span><span class="drawer-chevron" aria-hidden="true">›</span></button><a href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">前往正式選課 <span aria-hidden="true">↗</span></a><a href="https://cts.cyut.edu.tw/CTS0006" target="_blank" rel="noopener">官方課程查詢 <span aria-hidden="true">↗</span></a></div>';
+    }
+    function updateDrawerTriggers(){
+      document.querySelectorAll("button[data-panel]").forEach(button=>button.setAttribute("aria-expanded",String(activePanel===button.dataset.panel)));
+      const toggle=document.getElementById("drawerToggle");if(toggle)toggle.setAttribute("aria-label",activePanel==="menu"?"關閉功能選單":"開啟功能選單");
+    }
+    function renderPanel(motion) {
+      const hasPanel=Boolean(activePanel),epoch=++panelEpoch;
+      clearTimeout(panelCloseTimer);clearTimeout(panelMotionTimer);
       panelFrame.scrollTop=0;
-      if (!hasPanel) {
-        panelContent.innerHTML = "";
+      if(!hasPanel){
+        appShell.classList.remove("panel-open");document.body.classList.remove("panel-open");
+        panelFrame.classList.remove("is-open","is-dragging");panelFrame.style.removeProperty("--drawer-drag");
+        panelFrame.inert=true;panelFrame.setAttribute("aria-hidden","true");
+        syncPanelAccessibility();updateDrawerTriggers();
+        const clear=()=>{if(epoch===panelEpoch&&!activePanel){panelContent.innerHTML="";panelContent.removeAttribute("data-route-motion");lastPanelRoute=null;}};
+        if(motionPreference.matches)clear();else panelCloseTimer=setTimeout(clear,440);
         return;
       }
-      if (activePanel === "library") panelContent.innerHTML = libraryMarkup();
-      if (activePanel === "check") panelContent.innerHTML = auditMarkup();
-      if (activePanel === "dates") panelContent.innerHTML = datesMarkup();
-      if (activePanel === "detail") panelContent.innerHTML = detailMarkup(byId.get(detailId));
-      if (activePanel === "focus") panelContent.innerHTML = focusMarkup(byId.get(detailId));
-      if (["detail","focus"].includes(activePanel)) {
-        const close = panelContent.querySelector('.panel-close');
-        if(close){const wrap=document.createElement('div');wrap.className='panel-nav';close.before(wrap);wrap.append(close);const back=document.createElement('button');back.type='button';back.className='panel-back';back.dataset.action='back-panel';back.textContent=returnPanel==="library"?"返回課程清單":"上一步";if(returnPanel)wrap.prepend(back);}
+      const route=activePanel+(detailId?":"+detailId:""),routeChanged=lastPanelRoute!==route;
+      if(activePanel==="menu")panelContent.innerHTML=menuMarkup();
+      if(activePanel==="library")panelContent.innerHTML=libraryMarkup();
+      if(activePanel==="check")panelContent.innerHTML=auditMarkup();
+      if(activePanel==="dates")panelContent.innerHTML=datesMarkup();
+      if(activePanel==="detail")panelContent.innerHTML=detailMarkup(byId.get(detailId));
+      if(activePanel==="focus")panelContent.innerHTML=focusMarkup(byId.get(detailId));
+      const head=panelContent.querySelector(".panel-head"),close=panelContent.querySelector(".panel-close");
+      if(close&&head){
+        const wrap=document.createElement("div");wrap.className="panel-nav";close.before(wrap);wrap.append(close);
+        if(activePanel!=="menu"){
+          const menu=document.createElement("button");menu.type="button";menu.className="panel-menu";menu.dataset.panel="menu";menu.setAttribute("aria-label","開啟功能選單");menu.setAttribute("aria-controls","panelFrame");menu.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.25"/><path d="M9 4v16"/></svg>';wrap.prepend(menu);
+        }
+        if(["detail","focus"].includes(activePanel)&&returnPanel){
+          const back=document.createElement("button");back.type="button";back.className="panel-back";back.dataset.action="back-panel";back.textContent=returnPanel==="library"?"返回課程清單":"上一步";wrap.prepend(back);
+        }
+        const undo=document.createElement("button");undo.className="undo-in-panel";undo.type="button";undo.dataset.action="undo-plan";undo.textContent="↶ 復原操作";undo.setAttribute("aria-label","復原上一次移除或更換課程");undo.hidden=!pendingUndo;head.append(undo);
       }
-      panelContent.classList.remove("is-refreshing");
-      void panelContent.offsetWidth;
-      panelContent.classList.add("is-refreshing");
-      window.setTimeout(function() { panelContent.classList.remove("is-refreshing"); }, 250);
-      const head=panelContent.querySelector(".panel-head");
-      if(head){const undo=document.createElement("button");undo.className="undo-in-panel";undo.type="button";undo.dataset.action="undo-plan";undo.textContent="↶ 復原操作";undo.setAttribute("aria-label","復原上一次移除或更換課程");undo.hidden=!pendingUndo;head.append(undo);}
-      if (activePanel === "library") renderCourseList();
+      panelFrame.inert=false;panelFrame.setAttribute("aria-hidden","false");appShell.classList.add("panel-open");document.body.classList.add("panel-open");panelFrame.classList.add("is-open");
+      syncPanelAccessibility();updateDrawerTriggers();
+      if(activePanel==="library")renderCourseList();
+      panelContent.removeAttribute("data-route-motion");
+      if((routeChanged||motion==="stage")&&!motionPreference.matches){void panelContent.offsetWidth;panelContent.dataset.routeMotion=motion==="back"?"back":motion==="stage"?"stage":"forward";panelMotionTimer=setTimeout(()=>panelContent.removeAttribute("data-route-motion"),430);}
+      lastPanelRoute=route;
     }
-
     function syncPanelAccessibility(){
-      const modal = Boolean(activePanel && window.innerWidth<=620);
-      const main=document.querySelector(".content-column");if(main) main.inert=modal;
+      const modal=Boolean(activePanel&&isDrawerViewport());
+      const main=document.querySelector(".content-column");if(main)main.inert=modal;
       if(modal){panelFrame.setAttribute("role","dialog");panelFrame.setAttribute("aria-modal","true");panelFrame.setAttribute("aria-label","課表工具");}
       else{panelFrame.removeAttribute("role");panelFrame.removeAttribute("aria-modal");panelFrame.removeAttribute("aria-label");}
     }
     window.addEventListener("resize",syncPanelAccessibility,{passive:true});
-    function setPanel(panel, id) {
-      if (!activePanel && panel) {previousPanelTrigger = document.activeElement;returnPanel=null;}
-      if (panel) hideQuickResults();
-      if (["detail","focus"].includes(panel) && activePanel && !["detail","focus"].includes(activePanel)) {returnPanel=activePanel;if(activePanel==="library")libraryViewBeforeDetail=captureCourseListView();}
-      const changed = activePanel !== panel || detailId !== (id || null);
-      activePanel = panel;
-      detailId = id || null;
-      renderPanel();
-      if(changed){panelFrame.scrollTop=0;panelContent.scrollTop=0;}
-      if (panel) {const target=panelContent.querySelector(".panel-close");if(target)target.focus({preventScroll:true});}
-      if (!panel && previousPanelTrigger instanceof HTMLElement) {const trigger=previousPanelTrigger; const fallback=trigger.dataset.detail?scheduleBody.querySelector('[data-detail="'+trigger.dataset.detail+'"]'):null; (trigger.isConnected?trigger:fallback||quickInput).focus({preventScroll:true});previousPanelTrigger=null;}
+    function setPanel(panel,id,motion){
+      if(!activePanel&&panel){previousPanelTrigger=document.activeElement;returnPanel=null;}
+      if(panel)hideQuickResults();
+      if(["detail","focus"].includes(panel)&&activePanel&&!["detail","focus"].includes(activePanel)){returnPanel=activePanel;if(activePanel==="library")libraryViewBeforeDetail=captureCourseListView();}
+      const changed=activePanel!==panel||detailId!==(id||null);activePanel=panel;detailId=id||null;
+      if(!panel){
+        const main=document.querySelector(".content-column");if(main)main.inert=false;
+        if(previousPanelTrigger instanceof HTMLElement){const trigger=previousPanelTrigger;const fallback=trigger.dataset.detail?scheduleBody.querySelector('[data-detail="'+trigger.dataset.detail+'"]'):null;(trigger.isConnected?trigger:fallback||quickInput).focus({preventScroll:true});}
+        else if(panelFrame.contains(document.activeElement))document.getElementById("drawerToggle")?.focus({preventScroll:true});previousPanelTrigger=null;
+      }
+      renderPanel(motion);if(changed&&panel){panelFrame.scrollTop=0;panelContent.scrollTop=0;}
+      if(panel)panelContent.querySelector(".panel-close")?.focus({preventScroll:true});
     }
 
     document.getElementById("quickCourseSearch").addEventListener("submit", function(event) {
@@ -2737,7 +2847,7 @@ SOFTWARE
     function focusCourseDistribution(course) {
       if (!course) return;
       scheduleFocusId = course.id;
-      if (window.innerWidth <= 620 && activePanel && activePanel!=="focus") setPanel(null);
+      if (isDrawerViewport() && activePanel && activePanel!=="focus") setPanel(null);
       renderBoard();
     }
 
@@ -2797,9 +2907,16 @@ SOFTWARE
       showToast(settings.message || (course.code + (conflicts.length?" 已加入課表 · 衝堂":" 已加入課表")),conflicts.length?"review-conflict":null);
     }
 
+    function playCourseExit(id){
+      if(motionPreference.matches)return;
+      courseElements(id).filter(el=>el.classList.contains("slot")).forEach(el=>{const r=el.getBoundingClientRect(),v=calendarScroll.getBoundingClientRect();if(r.width<1||r.height<1||r.right<=v.left||r.left>=v.right||r.bottom<=v.top||r.top>=v.bottom)return;
+        const ghost=el.cloneNode(true);ghost.classList.remove("is-entering","is-snapping","is-returning");ghost.classList.add("course-exit-ghost");ghost.removeAttribute("data-detail");ghost.removeAttribute("aria-label");ghost.setAttribute("aria-hidden","true");ghost.inert=true;ghost.tabIndex=-1;Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,fontSize:getComputedStyle(el).fontSize});document.body.append(ghost);setTimeout(()=>ghost.remove(),320);
+      });
+    }
     function removeCourseWithMotion(course) {
       rememberUndo([course.id],[]);
       stopCourseMotion(course.id);
+      playCourseExit(course.id);
       const focused = byId.get(scheduleFocusId);
       if (focused && (focused.id === course.id || sameCourseFamily(focused,course))) scheduleFocusId = null;
       selectedIds.delete(course.id);
@@ -2865,7 +2982,7 @@ SOFTWARE
       let reports = [];
       try { reports = JSON.parse(localStorage.getItem(reportKey) || "[]"); } catch (error) { reports = []; }
       reports.push({text: field.value.trim(), createdAt: new Date().toISOString()});
-      localStorage.setItem(reportKey, JSON.stringify(reports));
+      writeStore(reportKey, JSON.stringify(reports));
       field.value = "";
       if (status) status.textContent = "已儲存於本裝置，共 " + reports.length + " 筆";
     }
@@ -2878,6 +2995,7 @@ SOFTWARE
         applyScheduleScale(button.dataset.scheduleScale);
         return;
       }
+      if(button.id==="drawerToggle"&&activePanel==="menu"){setPanel(null);return;}
       if (button.dataset.panel) {
         setPanel(button.dataset.panel);
         return;
@@ -2905,13 +3023,14 @@ SOFTWARE
         return;
       }
       const action = button.dataset.action;
+      if(action==="drawer-theme"){const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";writeStore("cyut-planner-theme",theme);applyTheme(theme);renderPanel();panelContent.querySelector("[data-action=drawer-theme]")?.focus({preventScroll:true});return;}
       if(action==="undo-plan"){undoPlan();return;}
       if(action==="review-conflict"){setPanel("check");return;}
       if(action==="replace-course"){replaceCourse(button.dataset.from,button.dataset.to);return;}
       if(action==="quick-detail"){searchQuery=quickInput.value.trim();searchAll=true;libraryViewBeforeDetail=null;setPanel("detail",button.dataset.id);returnPanel="library";renderPanel();panelContent.querySelector(".panel-close")?.focus({preventScroll:true});return;}
       if(action==="quick-toggle"){const id=button.dataset.id;const keyboard=event.detail===0;toggleCourse(id);if(keyboard){const next=quickResults.querySelector('button[data-action="quick-toggle"][data-id="'+id+'"]');if(next)next.focus();}return;}
       if (action === "close") setPanel(null);
-      if (action === "back-panel") {const target=returnPanel;setPanel(target||null);if(target==="library"&&libraryViewBeforeDetail){restoreCourseListView(libraryViewBeforeDetail);libraryViewBeforeDetail=null;}}
+      if (action === "back-panel") {const target=returnPanel;setPanel(target||null,null,"back");if(target==="library"&&libraryViewBeforeDetail){restoreCourseListView(libraryViewBeforeDetail);libraryViewBeforeDetail=null;}}
       if (action === "clear-focus") {
         clearCourseDistribution();
         if (activePanel === "focus") setPanel(null);
@@ -2928,7 +3047,7 @@ SOFTWARE
       if (action === "stage") {
         activeStage = button.dataset.stage;
         searchQuery = "";
-        renderPanel();
+        renderPanel("stage");
       }
       if (action === "stage-and-library") {
         activeStage = button.dataset.stage;
@@ -2956,6 +3075,12 @@ SOFTWARE
     document.addEventListener("pointerdown",event=>{if(event.target instanceof Element&&!event.target.closest("#quickCourseSearch"))hideQuickResults();},{passive:true});
     document.addEventListener("focusin",event=>{if(event.target instanceof Element&&!event.target.closest("#quickCourseSearch"))hideQuickResults();});
     document.getElementById("panelBackdrop").addEventListener("click",()=>{if(activePanel)setPanel(null);});
+    // Header-only horizontal swipe; normal vertical scrolling stays native.
+    let drawerSwipe=null;
+    panelFrame.addEventListener("pointerdown",e=>{if(!activePanel||!isDrawerViewport()||e.pointerType!=="touch"||!(e.target instanceof Element)||!e.target.closest(".panel-head")||e.target.closest("button,a,input,select,textarea,summary"))return;drawerSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),dx:0,active:false};},{passive:true});
+    panelFrame.addEventListener("pointermove",e=>{if(!drawerSwipe||e.pointerId!==drawerSwipe.id)return;const dx=e.clientX-drawerSwipe.x,dy=e.clientY-drawerSwipe.y;if(!drawerSwipe.active){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drawerSwipe=null;return;}if(dx<10||Math.abs(dy)>dx*.75)return;drawerSwipe.active=true;panelFrame.classList.add("is-dragging");try{panelFrame.setPointerCapture(e.pointerId);}catch(_){}}drawerSwipe.dx=Math.max(0,dx);panelFrame.style.setProperty("--drawer-drag",drawerSwipe.dx+"px");},{passive:true});
+    function finishDrawerSwipe(e){if(!drawerSwipe||e.pointerId!==drawerSwipe.id)return;const g=drawerSwipe;drawerSwipe=null;const close=e.type==="pointerup"&&g.active&&(g.dx>Math.min(104,panelFrame.clientWidth*.26)||(g.dx>42&&g.dx/Math.max(1,performance.now()-g.start)>.65));panelFrame.classList.remove("is-dragging");panelFrame.style.removeProperty("--drawer-drag");if(close)setPanel(null);}
+    panelFrame.addEventListener("pointerup",finishDrawerSwipe,{passive:true});panelFrame.addEventListener("pointercancel",finishDrawerSwipe,{passive:true});
     function cancelLongPress(){if(longPress){window.clearTimeout(longPress.timer);longPress=null;}}
     panelContent.addEventListener("pointerdown",event=>{
       if(event.pointerType!=="touch"||!(event.target instanceof Element)||event.target.closest("button,a,input,summary,textarea"))return;
@@ -3144,7 +3269,7 @@ SOFTWARE
     document.addEventListener("keydown", function(event) {
       if(event.key==="Escape"&&!quickResults.hidden){event.preventDefault();hideQuickResults();quickInput.focus({preventScroll:true});hideQuickResults();return;}
       if (event.key === "Escape" && activePanel) {event.preventDefault();setPanel(null);return;}
-      if(event.key === "Tab" && activePanel && window.innerWidth<=620){
+      if(event.key === "Tab" && activePanel && isDrawerViewport()){
         const items=Array.from(panelContent.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),textarea,summary,[tabindex="0"]')).filter(x=>x.getClientRects().length && !x.closest('[hidden]'));
         if(!toastAction.hidden&&toast.classList.contains("is-visible"))items.push(toastAction);
         if(items.length){const a=items[0],b=items[items.length-1];if(event.shiftKey && document.activeElement===a){event.preventDefault();b.focus();}else if(!event.shiftKey && document.activeElement===b){event.preventDefault();a.focus();}}
@@ -3269,7 +3394,7 @@ SOFTWARE
     }
 
     function updateLandingPointer(event) {
-      if (!landingIsActive || reduceLandingMotion || event.pointerType === "touch") return;
+      if (!landingIsActive || reduceLandingMotion) return;
       landingScreen.style.setProperty("--landing-x", event.clientX + "px");
       landingScreen.style.setProperty("--landing-y", event.clientY + "px");
       landingPointer.x = event.clientX;
@@ -3310,7 +3435,7 @@ SOFTWARE
       sizeLandingCanvas();
       window.addEventListener("resize", sizeLandingCanvas, {passive: true});
       if (!reduceLandingMotion) {
-        landingScreen.addEventListener("pointermove", updateLandingPointer, {passive: true});
+        landingScreen.addEventListener("pointerdown",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointermove",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointerup",resetLandingPointer,{passive:true});landingScreen.addEventListener("pointercancel",resetLandingPointer,{passive:true});
         landingScreen.addEventListener("pointerleave", resetLandingPointer, {passive: true});
       }
       enterPlanner.addEventListener("click", leaveLanding);
