@@ -1991,6 +1991,18 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     .appearance-toggle[aria-pressed="false"]>span:first-child{--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%202v2m0%2016v2M2%2012h2m16%200h2M5%205l1.5%201.5m11%2011L19%2019m0-14-1.5%201.5m-11%2011L5%2019%22%2F%3E%3C%2Fsvg%3E")}
     .appearance-toggle[aria-pressed="true"]>span:first-child{--ctl-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2014a8.5%208.5%200%200%201-10.5-10.5A8.5%208.5%200%201%200%2020.5%2014Z%22%2F%3E%3C%2Fsvg%3E")}
     :root[data-theme] body .drawer-chevron::before{width:17px;height:17px}
+
+    /* Narrow-view refinements from 390px QA; controls stay touch-sized. */
+    :root[data-theme][data-theme] body .deadline-inline {white-space:nowrap;min-height:44px}
+    :root[data-theme][data-theme] body :is(.field input:not([type=checkbox]),.field textarea,.search-field input:not([type=checkbox])) {border:1px solid var(--ctl-outline);border-radius:var(--ctl-radius);background:var(--ctl-surface);color:var(--ctl-text);font-family:inherit;font-size:var(--ctl-font)}
+    :root[data-theme][data-theme] body :is(.field input[type=checkbox],.search-field input[type=checkbox]) {accent-color:var(--ctl-primary)}
+    @media(max-width:620px),(pointer:coarse){
+      :root[data-theme][data-theme] body .schedule-size .density-options button {min-width:44px;min-height:44px}
+      :root[data-theme][data-theme] body .schedule-size .night-toggle {min-height:44px}
+    }
+    @media(forced-colors:active){
+      :root[data-theme] body :is(.drawer-nav-icon,.drawer-chevron,.appearance-toggle>span:first-child)::before {forced-color-adjust:none;background:ButtonText}
+    }
   </style>
 </head>
 <body class="landing-active">
