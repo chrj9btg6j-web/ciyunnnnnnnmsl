@@ -181,6 +181,13 @@
     }
     .landing-wordmark svg { display: block; width: 100%; height: auto; overflow: visible; }
     .landing-wordmark path { fill: none; stroke: currentColor; stroke-width: clamp(1.2px, .18vw, 2px); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+    .landing-tilt { position:absolute; z-index:2; top:max(16px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right)); width:44px;height:44px; display:grid;place-items:center; border:1px solid transparent; background:none;color:#696969;cursor:pointer; }
+    .landing-tilt[hidden] { display:none; }
+    .landing-tilt[aria-pressed="true"] { color:#303030;border-color:currentColor; }
+    .landing-tilt:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+    .landing-tilt svg { width:23px;height:23px; fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
+    :root[data-theme="dark"] .landing-tilt {color:#b9b9b9}
+    :root[data-theme="dark"] .landing-tilt[aria-pressed="true"] {color:#f0f0f0}
     .landing-frog {
       position: absolute;
       z-index: 2;
@@ -1686,6 +1693,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 <body class="landing-active">
   <section class="landing-screen" id="landingScreen" aria-label="入口">
     <canvas class="landing-canvas" id="landingCanvas" aria-hidden="true"></canvas>
+    <button class="landing-tilt" id="landingTilt" type="button" aria-label="傾斜背景效果" aria-pressed="false" title="傾斜背景效果" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-26 12 12)"/><path d="M2 11c-1 4 1 8 4 10M22 13c1-4-1-8-4-10"/></svg></button>
     <!-- Naiwa sticker from TarelX/Milk-Frog, Ti. Original file: assets/generated/young/blink-v2.png. Rendered in grayscale at reduced opacity.
 MIT License
 
@@ -3229,10 +3237,12 @@ SOFTWARE
     let landingDpr = 1, landingWidth = 0, landingHeight = 0;
     let landingLast = 0, landingTime = 0;
     const landingMatrix = [], landingRipples = [];
+    const landingTilt = {enabled:false,x:0,y:0,tx:0,ty:0};
+    const landingTiltButton=document.getElementById("landingTilt");
     const landingPointer = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false, strength: 0, vs: 0};
     const landingSymbols = ["{", "}", "[", "]", "<", ">", "/", "+", "*", "=", "#", ":", ";", ".", "-", "0", "1"];
     const landingLetters = "CYUT";
-    const landingLabels = ["CYUT", "朝陽科技大學", "115-2", "COURSE PLANNER", "課程查詢", "SELECT COURSE"];
+    const landingLabels = ["CYUT", "朝陽科技大學", "115-2", "COURSE PLANNER", "課程查詢", "0006 哲學概論", "2350", "SELECT COURSE"];
     const unit = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return v - Math.floor(v); };
     const clamp01 = (n) => Math.max(0, Math.min(1, n));
     const smooth = (n) => { n = clamp01(n); return n * n * (3 - 2*n); };
@@ -3272,6 +3282,7 @@ SOFTWARE
         p.x += p.vx*dt; p.y += p.vy*dt;
         p.vs += ((p.active?1:0)-p.strength)*75*dt; p.vs *= Math.exp(-9*dt);
         p.strength += p.vs*dt;
+        const tiltBlend=1-Math.exp(-5*dt); landingTilt.x+=(landingTilt.tx-landingTilt.x)*tiltBlend; landingTilt.y+=(landingTilt.ty-landingTilt.y)*tiltBlend;
       }
       context.clearRect(0,0,w,h);
       context.textAlign="center"; context.textBaseline="middle";
@@ -3294,8 +3305,17 @@ SOFTWARE
         let d=Math.hypot(dx,dy), pull=smooth(1-d/radius)*strength;
         const stretch=Math.min(14, Math.hypot(p.vx,p.vy)*.022);
         x+=dx*pull*.58-p.vx*.027*pull; y+=dy*pull*.58-p.vy*.027*pull;
-        const core=Math.max(body, pull*.97);
-        if (point.seed > .12+core*.83) continue;
+        const gravity=landingTilt.enabled?Math.min(1,Math.hypot(landingTilt.x,landingTilt.y)):0;
+        let wall=0;
+        if(gravity>.02) {
+          const gx=landingTilt.x, gy=landingTilt.y;
+          const wx=gx>=0?w-x:x, wy=gy>=0?h-y:y;
+          const wallX=smooth(1-wx/(w*.23)), wallY=smooth(1-wy/(h*.23));
+          wall=Math.max(Math.abs(gx)*wallX,Math.abs(gy)*wallY);
+          x+=gx*Math.sin(x/w*Math.PI)*w*.15; y+=gy*Math.sin(y/h*Math.PI)*h*.15;
+        }
+        const core=Math.max(body*(1-gravity*.28), pull*.97, wall*.90);
+        if (point.seed > .055+core*.77*(.38+.62*Math.max(ends,pull,wall))) continue;
         let energy=0;
         for(const ripple of landingRipples) {
           const age=tSec-ripple.time, distance=Math.hypot(x-ripple.x,y-ripple.y);
@@ -3374,6 +3394,32 @@ SOFTWARE
       requestLandingMatrixPaint();
     }
     function resetLandingPointer() { landingPointer.active=false; }
+    function orientLanding(event) {
+      if(!landingTilt.enabled || !landingIsActive || reduceLandingMotion || event.gamma==null || event.beta==null) return;
+      const gamma=Math.max(-65,Math.min(65,event.gamma))*Math.PI/180;
+      const beta=Math.max(-65,Math.min(65,event.beta))*Math.PI/180;
+      const angle=((screen.orientation && screen.orientation.angle)||window.orientation||0)*Math.PI/180;
+      const gx=Math.sin(gamma), gy=Math.sin(beta);
+      landingTilt.tx=gx*Math.cos(angle)+gy*Math.sin(angle);
+      landingTilt.ty=gy*Math.cos(angle)-gx*Math.sin(angle);
+    }
+    async function enableLandingTilt() {
+      if(!landingIsActive || reduceLandingMotion || !landingTiltButton || !window.DeviceOrientationEvent) return;
+      if(landingTilt.enabled) {
+        landingTilt.enabled=false; landingTilt.tx=landingTilt.ty=0;
+        window.removeEventListener("deviceorientation",orientLanding); landingTiltButton.setAttribute("aria-pressed","false");return;
+      }
+      try {
+        if(typeof window.DeviceOrientationEvent.requestPermission==="function") {
+          const permission=await window.DeviceOrientationEvent.requestPermission();
+          if(permission!=="granted"){landingTiltButton.setAttribute("aria-label","未獲傾斜感應權限");return;}
+        }
+        if(!landingIsActive) return;
+        landingTilt.enabled=true; landingTiltButton.setAttribute("aria-pressed","true");
+        landingTiltButton.setAttribute("aria-label","傾斜背景效果");
+        window.addEventListener("deviceorientation",orientLanding,{passive:true});
+      } catch(_) {landingTiltButton.setAttribute("aria-label","傾斜感應無法啟用");}
+    }
     function visibilityLanding() {
       if(document.hidden && landingFrame) { window.cancelAnimationFrame(landingFrame); landingFrame=0; landingLast=0; }
       else requestLandingMatrixPaint();
@@ -3384,6 +3430,7 @@ SOFTWARE
       if (!landingIsActive) return;
       landingIsActive = false;
       if (landingFrame) window.cancelAnimationFrame(landingFrame);
+      window.removeEventListener("deviceorientation",orientLanding); landingTilt.enabled=false;
       document.removeEventListener("visibilitychange", visibilityLanding); window.removeEventListener("resize", sizeLandingCanvas);
       enterPlanner.setAttribute("aria-disabled", "true");
       enterPlanner.tabIndex = -1;
@@ -3404,6 +3451,7 @@ SOFTWARE
         landingScreen.addEventListener("pointerdown",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointermove",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointerup",resetLandingPointer,{passive:true});landingScreen.addEventListener("pointercancel",resetLandingPointer,{passive:true});
         landingScreen.addEventListener("pointerleave", resetLandingPointer, {passive: true});
       }
+      if(landingTiltButton && !reduceLandingMotion && window.DeviceOrientationEvent && window.matchMedia("(pointer: coarse)").matches) {landingTiltButton.hidden=false; landingTiltButton.addEventListener("click",enableLandingTilt);}
       document.addEventListener("visibilitychange", visibilityLanding);
       requestLandingMatrixPaint();
       enterPlanner.addEventListener("click", leaveLanding);
