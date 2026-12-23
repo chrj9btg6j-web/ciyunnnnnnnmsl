@@ -1582,7 +1582,80 @@
     @media(prefers-reduced-motion:reduce){.panel-frame,.panel-backdrop,.toast{transition:none!important}}
     @media(prefers-reduced-transparency:reduce){.panel-frame,.panel-head{background:#f8fafb!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}:root[data-theme=dark] .panel-frame,:root[data-theme=dark] .panel-head{background:#292b30!important}}
 
-  </style>
+  
+    /* Layout hierarchy: a single glass shell, open rows, rules and restrained action surfaces. */
+    .topbar,.schedule-board{border-radius:18px}
+    .topbar .glass-control:not(.primary){border-color:transparent;background:transparent;box-shadow:none;border-radius:5px}
+    .topbar .glass-control:not(.primary)::before,.topbar .glass-control:not(.primary)::after{opacity:0!important}
+    .topbar .glass-control[aria-expanded=true]:not(.primary){background:#d8e6eb;border-color:transparent}
+    :root[data-theme=dark] .topbar .glass-control:not(.primary){background:transparent;border-color:transparent;box-shadow:none}
+    :root[data-theme=dark] .topbar .glass-control[aria-expanded=true]:not(.primary),:root[data-theme=dark] .topbar .theme-toggle[aria-pressed=true]{background:#ffffff12}
+    .topbar .glass-control.primary,.quick-course-search>button,.quick-course-search input{border-radius:7px}
+    .board-metrics{gap:0}
+    .metric,.app-shell.panel-open .metric,.app-shell:not(.panel-open) .metric{border:0;border-right:1px solid #c5d5dc;border-radius:0;background:transparent;box-shadow:none;padding:4px 12px;min-width:0}
+    .metric:last-child{border-right:0}
+    :root[data-theme=dark] .metric,:root[data-theme=dark] .app-shell.panel-open .metric,:root[data-theme=dark] .app-shell:not(.panel-open) .metric{background:transparent;border-color:#51545b}
+    .deadline-inline{border:0;border-radius:4px}
+    .schedule-size button,.app-shell.panel-open .schedule-size button,.app-shell:not(.panel-open) .schedule-size button{border:0;border-radius:4px;box-shadow:none}
+    .slot,.app-shell.panel-open .slot,.app-shell:not(.panel-open) .slot{border-radius:4px;border:0;border-left:3px solid #54778a;box-shadow:none}
+    :root[data-theme=dark] .slot{border:0;border-left:3px solid #8e9ba7;box-shadow:none}
+    .slot.conflict,:root[data-theme=dark] .slot.conflict{border-left-color:#d4867e}
+    .panel-note{padding:7px 0!important;border:0!important;background:transparent!important;border-radius:0;box-shadow:none;margin:8px 0!important}
+    .stage-tabs{gap:0;margin:12px 0 16px;border-bottom:1px solid #acbec7}
+    .stage-tab,.app-shell.panel-open .stage-tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;text-align:left;min-height:53px!important;padding:8px 9px!important}
+    .stage-tab[aria-pressed=true]{border:0;border-bottom:2px solid #3e6a83;background:#5b8faa14;padding:8px 9px!important}
+    :root[data-theme=dark] .stage-tabs{border-color:#777f892f}
+    :root[data-theme=dark] .stage-tab{background:transparent;border:0;border-bottom:2px solid transparent}
+    :root[data-theme=dark] .stage-tab[aria-pressed=true]{background:#ffffff0b;border:0;border-bottom:2px solid #dce2e9;color:#fff}
+    .course-list,.course-group-list,.course-subgroup .course-group-list{gap:0;padding:0;background:transparent;box-shadow:none}
+    .course-group,.course-subgroup{border:0;border-bottom:1px solid #acbec770;border-radius:0;background:transparent;box-shadow:none}
+    .course-subgroup{margin:0 0 0 10px}
+    .course-group>summary,.course-subgroup>summary{padding:12px 5px!important;border-radius:0}
+    .course-card,.course-card.is-selected,.course-card.is-closed{border:0;border-bottom:1px solid #aabdca70;border-radius:0;box-shadow:none;background:transparent;padding:13px 6px;transform:none}
+    .course-card:hover{border-bottom-color:#8ca6b5;box-shadow:none;transform:none;background:#ffffff35}
+    .course-card.is-selected{border-left:3px solid #498875;padding-left:10px}
+    .course-badge{border:0;border-radius:0;background:transparent;color:#526b78;padding:0}
+    .course-card-foot .minor-action,.minor-action,.selected-mini-row .minor-action{border:0;box-shadow:none;background:transparent;color:#315f77;border-radius:4px}
+    .course-action,.course-action.remove{border:0;border-radius:5px;box-shadow:none}
+    .course-action.remove{background:#687b8212;color:#913f38}
+    .selected-zone{border-top:1px solid #adbec8!important}
+    .selected-mini{gap:0}
+    .selected-mini-row{border:0;border-bottom:1px solid #b9c8d280;border-radius:0;background:transparent;padding:9px 2px}
+    .audit-summary{gap:0;border-bottom:1px solid #adbec890}
+    .audit-stat{border:0;border-bottom:1px solid #adbec870;border-radius:0;background:transparent;padding:11px 8px}
+    .audit-stat:nth-child(odd){border-right:1px solid #adbec870}
+    .audit-message{border:0;border-left:3px solid #9aaeb7;border-radius:0;background:transparent;box-shadow:none}
+    .audit-message.error{border-left-color:#ac6c64;background:#e9c6bd3b}
+    .audit-message.ok{border-left-color:#588b76;background:#b7ddca35}
+    .audit-block,.detail-card,.focus-panel-card,.swap-card{border:0;border-top:1px solid #b7c8d0a0;border-radius:0;box-shadow:none;background:transparent;padding:14px 4px}
+    .focus-variant-option,.date-row{border:0;border-bottom:1px solid #adbec880;border-radius:0;background:transparent;box-shadow:none}
+    .date-row.open{border-left:3px solid #3f8a62;background:#d0e9db3d;border-radius:0}
+    .official-links a{border:0;border-bottom:1px solid #bed0da;border-radius:0;background:transparent;padding:12px 3px}
+    .official-links a:first-child{border-radius:5px;padding:12px 10px}
+    .quick-result{border-bottom:1px solid #b7c8d080;border-radius:0}
+    .quick-course-search .quick-action,.swap-option button,.undo-board,.undo-in-panel{border-radius:5px}
+    .swap-option{border-radius:0;border-left:3px solid #56886d}
+    :root[data-theme=dark] .course-group,:root[data-theme=dark] .course-subgroup,:root[data-theme=dark] .course-group-list,
+    :root[data-theme=dark] .course-card,:root[data-theme=dark] .course-card.is-selected,:root[data-theme=dark] .course-card.is-closed,
+    :root[data-theme=dark] .selected-mini-row,:root[data-theme=dark] .audit-stat,:root[data-theme=dark] .audit-block,
+    :root[data-theme=dark] .detail-card,:root[data-theme=dark] .focus-panel-card,:root[data-theme=dark] .swap-card,
+    :root[data-theme=dark] .focus-variant-option,:root[data-theme=dark] .date-row,:root[data-theme=dark] .official-links a{background:transparent;border-color:#868e9840;box-shadow:none}
+    :root[data-theme=dark] .course-card.is-selected{border-left-color:#8bc8a6}
+    :root[data-theme=dark] .course-badge{background:transparent;border:0;color:#c1c6cd}
+    :root[data-theme=dark] .minor-action,:root[data-theme=dark] .selected-mini-row .minor-action{border:0;background:transparent;color:#d5dbe3}
+    :root[data-theme=dark] .minor-action.primary{background:#d0d5db;color:#24272b;border-radius:5px}
+    :root[data-theme=dark] .course-action.remove{border:0;background:#ffffff09;color:#f6bebb}
+    :root[data-theme=dark] .course-card:hover,:root[data-theme=dark] .course-group>summary:hover{background:#ffffff0b}
+    :root[data-theme=dark] .audit-summary{border-color:#868e9840}
+    :root[data-theme=dark] .audit-message{border:0;border-left:3px solid #858c97;background:transparent;border-radius:0}
+    :root[data-theme=dark] .audit-message.error{border-left-color:#d98e87;background:#ad615323}
+    :root[data-theme=dark] .audit-message.ok,:root[data-theme=dark] .date-row.open{border-left:3px solid #8ab29a;background:#68b18113;border-radius:0}
+    :root[data-theme=dark] .official-links a:first-child{background:#d4d7dc;color:#1f2124;border:0}
+    :root[data-theme=dark] .quick-result{border-color:#ffffff1c}
+    :root[data-theme=dark] .swap-option{border-left-color:#a0c2ad;background:#6ba1831b}
+    @media(max-width:620px){.metric,.app-shell.panel-open .metric,.app-shell:not(.panel-open) .metric{padding:5px 9px}.topbar{border-radius:15px}.schedule-board{border-radius:12px}.stage-tabs{gap:0}.stage-tab{min-height:52px!important}}
+
+</style>
 </head>
 <body class="landing-active">
   <section class="landing-screen" id="landingScreen" aria-label="入口">
