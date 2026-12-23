@@ -1767,6 +1767,11 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 }
 
 @media(min-width:1024px) and (max-width:1240px){.app-shell:not(.panel-open) .topbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.8fr);grid-template-areas:"brand search" "actions actions";gap:7px 12px}.app-shell:not(.panel-open) .brand-block{grid-area:brand}.app-shell:not(.panel-open) .quick-course-search{grid-area:search;width:100%;max-width:none;min-width:0}.app-shell:not(.panel-open) .top-actions{grid-area:actions;justify-content:flex-start;flex-wrap:wrap}}
+
+/* Sticky header must cover the entire top edge while the list scrolls. */
+.app-shell.panel-open .panel-inner,.panel-inner{padding-top:0!important}
+.panel-inner .panel-head{padding-top:17px!important;padding-bottom:11px!important}
+@media(max-width:1023px){.panel-head::before{top:5px}}
 </style>
 </head>
 <body class="landing-active">
