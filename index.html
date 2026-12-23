@@ -1772,6 +1772,12 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 .app-shell.panel-open .panel-inner,.panel-inner{padding-top:0!important}
 .panel-inner .panel-head{padding-top:17px!important;padding-bottom:11px!important}
 @media(max-width:1023px){.panel-head::before{top:5px}}
+
+.drawer-row-exit{position:fixed!important;z-index:26!important;pointer-events:none!important;animation:drawer-remove 230ms cubic-bezier(.4,0,.7,1) both;margin:0!important;overflow:hidden}
+.course-card.is-released{animation:drawer-release 240ms var(--ease) both}
+@keyframes drawer-remove{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(18px,0,0) scale(.98)}}
+@keyframes drawer-release{0%{transform:scale(.985);background:#8882}100%{transform:none;background:transparent}}
+@media(prefers-reduced-motion:reduce){.drawer-row-exit,.course-card.is-released{animation:none!important}}
 </style>
 </head>
 <body class="landing-active">
@@ -2918,16 +2924,30 @@ SOFTWARE
         const ghost=el.cloneNode(true);ghost.classList.remove("is-entering","is-snapping","is-returning");ghost.classList.add("course-exit-ghost");ghost.removeAttribute("data-detail");ghost.removeAttribute("aria-label");ghost.setAttribute("aria-hidden","true");ghost.inert=true;ghost.tabIndex=-1;Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,fontSize:getComputedStyle(el).fontSize});document.body.append(ghost);setTimeout(()=>ghost.remove(),320);
       });
     }
+    // A removed course also gives feedback where the student actually interacted:
+    // keep the real schedule update synchronous, paint only an inert copy of a visible drawer row.
+    function playDrawerRowExit(id){
+      if(motionPreference.matches||!activePanel)return;
+      const row=Array.from(panelContent.querySelectorAll(".selected-mini-row")).find(el=>el.querySelector('[data-action="toggle"][data-id="'+id+'"]'));
+      if(!row)return;
+      const rect=row.getBoundingClientRect(),frame=panelContent.getBoundingClientRect(),head=panelContent.querySelector(".panel-head")?.getBoundingClientRect();
+      if(rect.width<1||rect.height<1||rect.bottom<=Math.max(frame.top,head?.bottom||0)||rect.top>=frame.bottom)return;
+      const ghost=row.cloneNode(true);ghost.classList.add("drawer-row-exit");ghost.setAttribute("aria-hidden","true");ghost.inert=true;
+      ghost.querySelectorAll("[data-action]").forEach(e=>{e.removeAttribute("data-action");e.removeAttribute("data-id");e.tabIndex=-1;});
+      Object.assign(ghost.style,{left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",background:document.documentElement.dataset.theme==="dark"?"#373737":"#f6f6f6",color:getComputedStyle(row).color});
+      document.body.append(ghost);setTimeout(()=>ghost.remove(),250);
+    }
     function removeCourseWithMotion(course) {
       rememberUndo([course.id],[]);
       stopCourseMotion(course.id);
-      playCourseExit(course.id);
+      playCourseExit(course.id);playDrawerRowExit(course.id);
       const focused = byId.get(scheduleFocusId);
       if (focused && (focused.id === course.id || sameCourseFamily(focused,course))) scheduleFocusId = null;
       selectedIds.delete(course.id);
       saveSelected();
       if (activePanel === "focus" && !scheduleFocusId) { scheduleFocusId=course.id; detailId=course.id; }
       refreshAfterSelectionChange();
+      if(!motionPreference.matches){const card=panelContent.querySelector('.course-card[data-course-id="'+course.id+'"]');if(card){card.classList.add("is-released");setTimeout(()=>card.classList.remove("is-released"),250);}}
       showToast(course.code + " 已從課表移除","undo-plan");
     }
 
