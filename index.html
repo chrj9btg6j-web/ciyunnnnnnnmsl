@@ -298,14 +298,14 @@
       bottom: max(18px, env(safe-area-inset-bottom));
       width: clamp(36px, 4.3vw, 52px);
       height: auto;
-      opacity: .36;
-      color: #62707b;
+      opacity: .32;
+      filter: grayscale(1) brightness(0) invert(.48);
       pointer-events: none;
       user-select: none;
     }
     :root[data-theme="dark"] .landing-frog {
-      color: #e4e6e8;
-      opacity: .31;
+      filter: grayscale(1) brightness(0) invert(.9);
+      opacity: .30;
     }
     .landing-enter {
       display: inline-flex;
@@ -1517,20 +1517,7 @@
       <span class="landing-orb landing-orb-b"></span>
       <span class="landing-orb landing-orb-c"></span>
     </div>
-    <svg class="landing-frog" viewBox="0 0 100 76" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-      <!-- A tiny milk frog: pale body, irregular gray bands and rounded tree-frog toes. -->
-      <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path fill="#dce0e2" d="M23 49C10 42 8 53 13 62l-7 4q-3 3 3 3h16l14-12M77 49c13-7 15 4 10 13l7 4q3 3-3 3H75L61 57"/>
-        <path fill="#f1f2f2" d="M27 37Q10 53 32 64q18 8 36 0 22-11 5-27Z"/>
-        <path fill="#a1a7ab" stroke="none" d="M28 40c6 4 12 5 17 1l6 9-7 9-11-2-11-7Zm44 0c-6 4-12 5-17 1l-6 9 7 9 11-2 11-7Z"/>
-        <path fill="#f1f2f2" d="M18 31c0-6 3-11 10-15-3-9 3-15 11-13 5 1 8 4 8 9h6c0-5 3-8 8-9 8-2 14 4 11 13 7 4 10 9 10 15 0 14-15 23-32 23S18 45 18 31Z"/>
-        <path fill="#a1a7ab" stroke="none" d="M19 25q5-8 11-9l7 8-4 9-12 2Zm62 0q-5-8-11-9l-7 8 4 9 12 2Z"/>
-        <circle fill="#f7f7f7" cx="35" cy="15" r="7.2"/><circle fill="#f7f7f7" cx="65" cy="15" r="7.2"/>
-        <circle fill="currentColor" stroke="none" cx="36" cy="15" r="3.2"/><circle fill="currentColor" stroke="none" cx="64" cy="15" r="3.2"/>
-        <path fill="none" d="M39 38q11 5 22 0"/>
-        <path fill="#f1f2f2" d="M34 49q-7 6-7 14l-4 5h10l3-4 3 4h9l-2-7-3-10M66 49q7 6 7 14l4 5H67l-3-4-3 4h-9l2-7 3-10"/>
-      </g>
-    </svg>
+    <img class="landing-frog" src="https://images.phylopic.org/images/5d4291f2-9dae-43c8-b17b-5fb97f3a3a0e/raster/512x316.png" alt="" aria-hidden="true" width="512" height="316" decoding="async">
     <div class="landing-center">
       <div class="landing-meta">115 學年度 · 第 2 學期</div>
       <div class="landing-wordmark" aria-label="CYUT"><span>C</span><span>Y</span><span>U</span><span>T</span></div>
@@ -1610,7 +1597,7 @@
       </main>
       <footer class="site-disclaimer" role="contentinfo">
         <strong>資料來源</strong>
-        <span>本工具僅供課表試排。115-2 課表資料更新：2026/12/23。<a href="https://cts.cyut.edu.tw/CTS0006" target="_blank" rel="noopener">官方課程查詢</a> · <a href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">正式選課</a></span>
+        <span>本工具僅供課表試排。115-2 課表資料更新：2026/12/23。<a href="https://cts.cyut.edu.tw/CTS0006" target="_blank" rel="noopener">官方課程查詢</a> · <a href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">正式選課</a> · <a href="https://www.phylopic.org/images/5d4291f2-9dae-43c8-b17b-5fb97f3a3a0e/trachycephalus-resinifictrix" target="_blank" rel="noopener">奶蛙圖像：Lauren McLean</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，灰階半透明）</span>
       </footer>
     </div>
 
