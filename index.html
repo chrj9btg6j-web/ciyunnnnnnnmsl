@@ -2054,6 +2054,14 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       .topbar.header-instant{transition:none!important}
       @media(prefers-reduced-motion:reduce){.topbar{transition:none!important}}
     }
+    /* iOS focus zoom triggers below 16px. Keep actual text at least 16px on touch
+       or narrow screens without disabling the user's pinch-to-zoom. */
+    @media(max-width:1023px),(pointer:coarse),(any-pointer:coarse){
+      :root[data-theme][data-theme] body :is(#quickCourseInput,#courseSearch){
+        font-size:16px;
+        font-size:max(16px,1rem);
+      }
+    }
 </style>
 </head>
 <body class="landing-active">
