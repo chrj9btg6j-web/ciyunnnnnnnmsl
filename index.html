@@ -2221,6 +2221,7 @@ SOFTWARE
     const dayIndex = new Map(dayNames.map(function(day, index) { return [day, index]; }));
     const allCourses = [];
     const byId = new Map();
+    const courseSearchCache = new WeakMap();
     let activePanel = null;
     let activeStage = "free";
     let gradeFilter = "", departmentFilter = "", classFilter = "", courseTypeFilter = "";
@@ -2446,11 +2447,12 @@ SOFTWARE
     function rankQuickCourses(query) {
       const q=String(query||"").trim().toLowerCase();
       if(!q)return [];
-      const ranked=Array.from(byId.values()).map(course=>{
-        const code=course.code.toLowerCase(),name=course.name.toLowerCase(),teacher=String(course.teacher||"").toLowerCase(),context=[course.department,course.className,course.category].join(" ").toLowerCase();
+      const ranked=[];
+      for(const course of byId.values()){
+        const {code,name,teacher,context}=courseSearchTokens(course);
         const rank=code===q?0:name===q?1:code.startsWith(q)?2:name.startsWith(q)?3:name.includes(q)?4:teacher.includes(q)?5:context.includes(q)?6:99;
-        return {course,rank};
-      }).filter(x=>x.rank<99);
+        if(rank<99)ranked.push({course,rank});
+      }
       ranked.sort((a,b)=>a.rank-b.rank||Number(a.course.closed)-Number(b.course.closed)||a.course.code.localeCompare(b.course.code));
       return ranked.map(x=>x.course);
     }
@@ -2795,10 +2797,22 @@ SOFTWARE
       document.getElementById("metricConflicts").textContent = result.conflictKeys.size;
     }
 
-    function courseMatches(course) {
-      const query = searchQuery.trim().normalize("NFKC").toLowerCase();
+    // Course records are immutable after loading; WeakMap caches normalized text
+    // for the same record, including when a new consolidated class record replaces one.
+    function courseSearchTokens(course) {
+      let tokens=courseSearchCache.get(course);
+      if(!tokens){
+        tokens={code:course.code.toLowerCase(),name:course.name.toLowerCase(),
+          teacher:String(course.teacher||"").toLowerCase(),
+          context:[course.department,course.className,course.category].join(" ").toLowerCase(),
+          all:[course.code,course.name,course.teacher,course.day,course.language,course.note,course.category,course.department,course.className].join(" ").normalize("NFKC").toLowerCase()};
+        courseSearchCache.set(course,tokens);
+      }
+      return tokens;
+    }
+    function courseMatches(course,query) {
       if (!query) return true;
-      return [course.code, course.name, course.teacher, course.day, course.language, course.note, course.category, course.department, course.className].join(" ").normalize("NFKC").toLowerCase().indexOf(query) !== -1;
+      return courseSearchTokens(course).all.indexOf(query) !== -1;
     }
 
     function courseTier(course) {
@@ -2988,11 +3002,11 @@ SOFTWARE
       const view = captureCourseListView();
       const globalSearch = searchAll && Boolean(searchQuery.trim());const filters=panelContent.querySelector(".department-filters");if(filters)filters.hidden=globalSearch||activeStage!=="department";
       panelContent.querySelectorAll("[data-action=stage]").forEach(btn=>btn.setAttribute("aria-pressed",String(!globalSearch && btn.dataset.stage===activeStage)));
-      const coursesRaw = allCourses.filter(function(course) { return (globalSearch || courseBelongsToStage(course, activeStage)) && courseMatches(course) && (globalSearch || activeStage!=="department" || matchesDepartmentFilters(course)); });
+      const q = searchQuery.trim().normalize("NFKC").toLowerCase();
+      const coursesRaw = allCourses.filter(function(course) { return (globalSearch || courseBelongsToStage(course, activeStage)) && courseMatches(course,q) && (globalSearch || activeStage!=="department" || matchesDepartmentFilters(course)); });
       const courses = globalSearch ? Array.from(new Map(coursesRaw.map(c=>[c.code,byId.get(c.id)||c])).values()) : coursesRaw;
       document.getElementById("courseResultCount").textContent = courses.length + " 筆";
       document.getElementById("courseSearchScope").textContent = globalSearch ? "全部分類" : ({core:"核心通識",basic:"基礎通識",department:"設計學院課程",free:"校定自由選修"})[activeStage];
-      const q = searchQuery.trim().normalize("NFKC").toLowerCase();
       const exact = q ? courses.find(c=>String(c.code).toLowerCase()===q) : null;
       const groups = globalSearch ? ["core","basic","department","free"].map(function(stage) {
         return {key: stage, title: ({core:"核心通識",basic:"基礎通識",department:"設計學院",free:"校定選修"})[stage], subtitle: "", courses: courses.filter(function(c){return courseBelongsToStage(c,stage);})};
