@@ -2066,6 +2066,40 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
         font-size:max(16px,1rem);
       }
     }
+    /* Wide desktop course browser: timetable, categories, then independent results. */
+    .course-library-primary{display:contents}
+    .app-shell:not(.has-course-category) .panel-inner[data-route-motion="forward"]>.course-library-primary>:not(.panel-head){animation:drawer-route-in 330ms var(--drawer-ease) both}
+    .app-shell:not(.has-course-category) .panel-inner[data-route-motion="back"]>.course-library-primary>:not(.panel-head){animation:drawer-route-back 310ms var(--drawer-ease) both}
+    .app-shell:not(.has-course-category) .panel-inner[data-route-motion="stage"]>.course-library-primary>.course-list{animation:drawer-route-in 260ms var(--drawer-ease) both}
+    @media(prefers-reduced-motion:reduce){.panel-inner[data-route-motion]>.course-library-primary>*{animation:none!important}}
+    .course-category-results[hidden]{display:none!important}
+    .course-category-button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:none;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:12px 5px;font-weight:650;min-height:44px}
+    .course-category-button>span:first-child{min-width:0;flex:1;display:grid;gap:3px}
+    .course-category-button strong{font-size:.84rem}
+    .course-category-button small{color:var(--muted);font-size:.69rem;font-weight:500}
+    .course-category-button .category-arrow{flex:none;color:var(--muted);font-size:1.15rem;line-height:1}
+    .course-category-button[aria-expanded=true]{background:var(--ctl-hover);box-shadow:inset 3px 0 0 var(--ctl-primary);padding-left:10px}
+    .course-category-button[aria-expanded=true] .category-arrow{color:var(--ink)}
+    .course-category-button:hover{background:var(--ctl-hover)}
+    @media(min-width:1360px) and (hover:hover) and (pointer:fine){
+      .app-shell.has-course-category{--category-width:clamp(275px,21vw,400px);--result-width:clamp(330px,23vw,430px);--category-drawer:calc(var(--category-width) + var(--result-width) + 16px);max-width:1800px;grid-template-columns:minmax(0,1fr) var(--category-drawer)}
+      .app-shell.has-course-category .panel-frame{width:calc(var(--category-drawer) - 16px);right:max(16px,calc((100vw - 1800px)/2 + 16px));background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:width var(--drawer-time) var(--drawer-ease),transform var(--drawer-time) var(--drawer-ease),right var(--drawer-time) var(--drawer-ease)}
+      .app-shell.has-course-category .panel-frame::before,.app-shell.has-course-category .panel-frame::after{display:none}
+      .app-shell.has-course-category .panel-inner{display:grid;grid-template-columns:minmax(0,var(--category-width)) minmax(0,1fr);gap:10px;height:100%;max-width:none;padding:0!important;overflow:hidden}
+      .app-shell.has-course-category .course-library-primary,.app-shell.has-course-category .course-category-results{display:block;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #0001}
+      .app-shell.has-course-category .course-library-primary>.panel-head,.app-shell.has-course-category .category-results-head{position:sticky;top:0;z-index:3;margin:0 -14px 12px;padding:12px 14px;background:var(--paper);border-bottom:1px solid var(--line);backdrop-filter:none}
+      .category-results-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .category-results-head h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+      .category-results-head small{display:block;margin-top:3px;color:var(--muted);font-size:.7rem}
+      .category-results-close{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--ink);font-size:1.35rem;line-height:1}
+      .app-shell.has-course-category .course-category-results .course-group-list{border-top:0}
+      .app-shell.has-course-category .schedule-board{--schedule-min-width:0px!important;transform:none}
+      .app-shell.has-course-category .schedule{min-width:0!important;table-layout:fixed}
+      .app-shell.has-course-category .slot{min-width:0;overflow:hidden}
+      .app-shell.has-course-category .topbar{min-width:0}
+      .app-shell.has-course-category .panel-head h2{font-size:.95rem}
+      @media(prefers-reduced-motion:reduce){.app-shell.has-course-category,.app-shell.has-course-category .panel-frame{transition:none!important}}
+    }
 </style>
 </head>
 <body class="landing-active">
@@ -2934,10 +2968,7 @@ SOFTWARE
       return groups;
     }
 
-    function renderCourseGroup(group, index) {
-      const openBySearch = Boolean(searchQuery.trim());
-      const openGroup = openBySearch || (activeStage==="department" && Boolean(departmentFilter||gradeFilter||classFilter||courseTypeFilter));
-      const credits = group.courses.reduce(function(total, course) { return total + course.credits; }, 0);
+    function courseGroupBody(group,openGroup) {
       let body = "";
       if (activeStage === "department" && !(searchAll && searchQuery.trim())) {
         const subgroups = [];
@@ -2954,16 +2985,53 @@ SOFTWARE
       } else {
         body = '<div class="course-group-list">' + group.courses.map(courseCard).join("") + "</div>";
       }
-      const subtitle = group.subtitle ? '<small>' + escapeHtml(group.subtitle) + '</small>' : "";
-      return '<details class="course-group" ' + (openGroup ? "open" : "") + '><summary><span><strong>' + escapeHtml(group.title) + '</strong>' + subtitle + '</span><em>' + group.courses.length + ' 門 · ' + credits + ' 學分</em></summary>' + body + "</details>";
+      return body;
     }
+    function renderCourseGroup(group, index) {
+      const openBySearch = Boolean(searchQuery.trim());
+      const openGroup = openBySearch || (activeStage==="department" && Boolean(departmentFilter||gradeFilter||classFilter||courseTypeFilter));
+      const credits = group.courses.reduce(function(total, course) { return total + course.credits; }, 0);
+      const subtitle = group.subtitle ? '<small>' + escapeHtml(group.subtitle) + '</small>' : "";
+      return '<details class="course-group" ' + (openGroup ? "open" : "") + '><summary><span><strong>' + escapeHtml(group.title) + '</strong>' + subtitle + '</span><em>' + group.courses.length + ' 門 · ' + credits + ' 學分</em></summary>' + courseGroupBody(group,openGroup) + "</details>";
+    }
+    const desktopCategoryMedia=window.matchMedia("(min-width:1360px) and (hover:hover) and (pointer:fine)");
+    let libraryGroupKey=null,libraryGroups=[],libraryGroupScope="";
+    function categoryScope(){return (searchAll&&searchQuery.trim()?"all":activeStage);}
+    function renderCategoryButton(group){
+      const credits=group.courses.reduce((sum,c)=>sum+c.credits,0);
+      return '<button type="button" class="course-category-button" data-action="open-course-category" data-group="'+escapeHtml(group.key)+'" aria-controls="courseCategoryResults" aria-expanded="'+(libraryGroupKey===group.key)+'"><span><strong>'+escapeHtml(group.title)+'</strong><small>'+group.courses.length+' 門 · '+credits+' 學分</small></span><span class="category-arrow" aria-hidden="true">›</span></button>';
+    }
+    function renderCategoryPane(scrollTop=0){
+      const pane=document.getElementById("courseCategoryResults");if(!pane)return;
+      const group=desktopCategoryMedia.matches?libraryGroups.find(g=>g.key===libraryGroupKey):null;
+      const open=Boolean(group&&activePanel==="library");
+      appShell.classList.toggle("has-course-category",open);pane.hidden=!open;
+      panelContent.querySelectorAll(".course-category-button").forEach(b=>b.setAttribute("aria-expanded",String(open&&b.dataset.group===libraryGroupKey)));
+      if(!open){pane.innerHTML="";return;}
+      pane.innerHTML='<div class="category-results-head"><div><h3>'+escapeHtml(group.title)+'</h3><small>'+group.courses.length+' 門課程</small></div><button type="button" class="category-results-close" data-action="close-course-category" aria-label="關閉課程清單">×</button></div>'+courseGroupBody(group,true);
+      pane.scrollTop=scrollTop;
+    }
+    const onDesktopCategoryChange=()=>{if(activePanel==="library")renderCourseList();};
+    if(desktopCategoryMedia.addEventListener)desktopCategoryMedia.addEventListener("change",onDesktopCategoryChange);else desktopCategoryMedia.addListener(onDesktopCategoryChange);
+    function openLibraryCategory(key,keyboard=false){
+      if(!desktopCategoryMedia.matches||!libraryGroups.some(g=>g.key===key))return;
+      libraryGroupKey=key;renderCategoryPane();
+      if(keyboard)document.querySelector("#courseCategoryResults .category-results-close")?.focus({preventScroll:true});
+    }
+    function closeLibraryCategory(){
+      const key=libraryGroupKey;libraryGroupKey=null;renderCategoryPane();
+      Array.from(panelContent.querySelectorAll(".course-category-button")).find(b=>b.dataset.group===key)?.focus({preventScroll:true});
+    }
+
 
     function captureCourseListView() {
       const list = document.getElementById("courseList");
       if (!list) return null;
       return {
         hasDetails: Boolean(list.querySelector("details.course-group")),
-        scrollTop: panelContent ? panelContent.scrollTop : 0,
+        scrollTop: appShell.classList.contains("has-course-category")?(panelContent.querySelector(".course-library-primary")?.scrollTop||0):(panelContent?.scrollTop||0),
+        categoryKey:libraryGroupKey,categoryScope:libraryGroupScope,
+        categoryScroll:document.getElementById("courseCategoryResults")?.scrollTop||0,
         openGroups: Array.from(list.querySelectorAll("details.course-group")).map(function(details, index) { return details.open ? index : -1; }).filter(function(index) { return index >= 0; }),
         openSubgroups: Array.from(list.querySelectorAll("details.course-subgroup")).map(function(details, index) { return details.open ? index : -1; }).filter(function(index) { return index >= 0; })
       };
@@ -2973,6 +3041,10 @@ SOFTWARE
       if (!view) return;
       const list = document.getElementById("courseList");
       if (!list) return;
+      if(desktopCategoryMedia.matches&&view.categoryScope===libraryGroupScope&&libraryGroups.some(g=>g.key===view.categoryKey)){
+        if(libraryGroupKey!==view.categoryKey){libraryGroupKey=view.categoryKey;renderCategoryPane(view.categoryScroll||0);}
+        const pane=document.getElementById("courseCategoryResults");if(pane&&!pane.hidden)pane.scrollTop=view.categoryScroll||0;
+      }
       const openGroups = new Set(view.openGroups || []);
       const openSubgroups = new Set(view.openSubgroups || []);
       list.querySelectorAll("details.course-group").forEach(function(details, index) {
@@ -2983,7 +3055,11 @@ SOFTWARE
       });
       if (panelContent) {
         const restoreScroll = function() {
-          if (activePanel === "library") panelContent.scrollTo({top: view.scrollTop || 0, behavior: "auto"});
+          if(activePanel==="library"){
+            const split=appShell.classList.contains("has-course-category");
+            (split?panelContent.querySelector(".course-library-primary"):panelContent)?.scrollTo({top:view.scrollTop||0,behavior:"auto"});
+            if(split&&view.categoryScope===libraryGroupScope&&view.categoryKey===libraryGroupKey)document.getElementById("courseCategoryResults")?.scrollTo({top:view.categoryScroll||0,behavior:"auto"});
+          }
         };
         restoreScroll();
         window.requestAnimationFrame(function() {
@@ -3009,9 +3085,14 @@ SOFTWARE
       const groups = globalSearch ? ["core","basic","department","free"].map(function(stage) {
         return {key: stage, title: ({core:"核心通識",basic:"基礎通識",department:"設計學院",free:"校定選修"})[stage], subtitle: "", courses: courses.filter(function(c){return courseBelongsToStage(c,stage);})};
       }).filter(function(g){return g.courses.length;}) : courseGroupsForStage(courses);
+      const scope=categoryScope();
+      if(scope!==libraryGroupScope){libraryGroupKey=null;libraryGroupScope=scope;}
+      libraryGroups=groups.map(group=>({...group,courses:group.courses.filter(course=>course!==exact)})).filter(group=>group.courses.length);
+      if(!libraryGroups.some(g=>g.key===libraryGroupKey))libraryGroupKey=null;
       list.innerHTML = courses.length ? (exact ? '<p class="course-line">課號完全符合</p>'+courseCard(exact) : "") +
-        groups.map(group=>({...group,courses:group.courses.filter(course=>course!==exact)})).filter(group=>group.courses.length).map(renderCourseGroup).join("") :
+        libraryGroups.map(desktopCategoryMedia.matches?renderCategoryButton:renderCourseGroup).join("") :
         '<div class="empty-state">找不到符合條件的課程 <button type="button" class="minor-action" data-action="clear-course-search">清除條件</button></div>';
+      renderCategoryPane(view?.categoryKey===libraryGroupKey?view.categoryScroll||0:0);
       clearTimeout(listMotionTimer);list.classList.remove("is-refreshing");
       if(motion&&!motionPreference.matches){void list.offsetWidth;list.classList.add("is-refreshing");listMotionTimer=setTimeout(()=>list.classList.remove("is-refreshing"),260);}
       restoreCourseListView(view);
@@ -3026,7 +3107,7 @@ SOFTWARE
       const currentCount = allCourses.filter(function(course) { return course.stage === "current"; }).length;
       const laborCount = allCourses.filter(function(course) { return course.stage === "labor"; }).length;
       const freeCount = currentCount;
-      return '<div class="panel-head"><div><h2>查詢課程</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>' +
+      return '<div class="course-library-primary"><div class="panel-head"><div><h2>查詢課程</h2></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>' +
         '<div class="field search-field"><label for="courseSearch">搜尋課程</label><input id="courseSearch" type="search" value="' + escapeHtml(searchQuery) + '" placeholder="課號／課名／教師／系所"><label class="scope-switch"><input id="searchAll" type="checkbox" ' + (searchAll ? "checked" : "") + '> 全部分類搜尋</label></div>' +
         '<div class="stage-tabs" role="group" aria-label="課程分類">' +
           '<button class="stage-tab" type="button" data-action="stage" data-stage="core" aria-pressed="' + (activeStage === "core") + '"><strong>核心通識</strong><small>' + coreCount + " 門</small></button>" +
@@ -3035,7 +3116,7 @@ SOFTWARE
           '<button class="stage-tab" type="button" data-action="stage" data-stage="free" aria-pressed="' + (activeStage === "free") + '"><strong>校定自由選修</strong><small>自由選修 · ' + freeCount + " 門</small></button>" +
         "</div>" + departmentFiltersMarkup() +
         '<div class="list-meta"><span>範圍：<strong id="courseSearchScope"></strong> · 符合 <strong id="courseResultCount" aria-live="polite">—</strong></span></div>' +
-        '<div class="course-list" id="courseList"></div>';
+        '<div class="course-list" id="courseList"></div></div><section class="course-category-results" id="courseCategoryResults" aria-label="分類課程清單" hidden></section>';
     }
 
     function auditMarkup() {
@@ -3230,6 +3311,7 @@ SOFTWARE
       clearTimeout(panelCloseTimer);clearTimeout(panelMotionTimer);
       if(drawerSwipe)resetDrawerSwipe();
       panelFrame.scrollTop=0;
+      if(activePanel!=="library")appShell.classList.remove("has-course-category");
       if(!hasPanel){
         appShell.classList.remove("panel-open");document.body.classList.remove("panel-open");
         panelFrame.classList.remove("is-open","is-dragging");panelFrame.style.removeProperty("--drawer-drag");
@@ -3279,6 +3361,7 @@ SOFTWARE
       if(exitingFocus){resetCoursePreview();renderBoard();}
       const changed=activePanel!==panel||detailId!==(id||null);activePanel=panel;detailId=id||null;
       if(!panel){
+        libraryGroupKey=null;
         const main=document.querySelector(".content-column");if(main)main.inert=false;
         if(previousPanelTrigger instanceof HTMLElement){const trigger=previousPanelTrigger;const fallback=trigger.dataset.detail?scheduleBody.querySelector('[data-detail="'+trigger.dataset.detail+'"]'):null;(trigger.isConnected?trigger:fallback||quickInput).focus({preventScroll:true});}
         else if(panelFrame.contains(document.activeElement))document.getElementById("drawerToggle")?.focus({preventScroll:true});previousPanelTrigger=null;
@@ -3718,6 +3801,8 @@ SOFTWARE
         return;
       }
       const action = button.dataset.action;
+      if(action==="open-course-category"){openLibraryCategory(button.dataset.group,event.detail===0);return;}
+      if(action==="close-course-category"){closeLibraryCategory();return;}
       if(action==="avoid-mode"){beginAvoidMode();return;}
       if(action==="avoid-done"){finishAvoidMode(true);return;}
 
@@ -3756,12 +3841,12 @@ SOFTWARE
       if (action === "preview-course") {focusCourseDistribution(byId.get(button.dataset.id));}
       if (action === "stage") {
         activeStage = button.dataset.stage;
-        searchQuery = "";
+        searchQuery = "";libraryGroupKey=null;
         renderPanel("stage");
       }
       if (action === "stage-and-library") {
         activeStage = button.dataset.stage;
-        searchQuery = "";
+        searchQuery = "";libraryGroupKey=null;
         setPanel("library");
       }
       if (action === "save-report") saveReport();
