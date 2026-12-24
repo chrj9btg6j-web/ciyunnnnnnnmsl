@@ -1740,6 +1740,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     .course-context-menu{position:fixed;z-index:80;display:flex;flex-direction:column;gap:8px;min-width:150px;max-width:calc(100vw - 16px);padding:4px;pointer-events:none;color:var(--ink)}
     .course-context-menu button{background:transparent;border:0;padding:0 0 0 4px;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:auto;color:inherit;outline-offset:4px;border-radius:24px;transform-origin:right center;animation:slot-context-enter 220ms cubic-bezier(.18,1.12,.35,1) both}
     .course-context-menu button:nth-child(2){animation-delay:40ms;margin-right:9px}
+    .course-context-menu button:nth-child(3){animation-delay:80ms}
     .course-context-menu[data-side="right"] button{flex-direction:row-reverse;justify-content:flex-end;transform-origin:left center;padding:0 4px 0 0}
     .course-context-menu[data-side="right"] button:nth-child(2){margin-right:0;margin-left:9px}
     .course-context-menu .context-circle{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:#f8f8f8;border:1px solid #cfcfcf;border-radius:50%;box-shadow:0 3px 12px #0002;color:#444}
@@ -2148,7 +2149,7 @@ SOFTWARE
                 <div class="schedule-focus-options" id="scheduleFocusOptions" aria-label="其他時段" hidden></div>
               </div>
               <span class="drag-status" id="dragStatus" role="status" aria-live="polite"></span>
-              <span class="course-context-hint" id="courseContextHint" hidden><span class="context-hint-desktop">右鍵課程可刪除或更換時段</span><span class="context-hint-touch">長按課程可刪除或更換時段</span></span>
+              <span class="course-context-hint" id="courseContextHint" hidden><span class="context-hint-desktop">右鍵課程可開啟操作選單</span><span class="context-hint-touch">點按課程可開啟操作選單</span></span>
 <button type="button" class="season-frog-toggle app-frog-toggle" data-season-toggle aria-label="切換聖誕主題" aria-pressed="false" title="聖誕彩蛋"><img src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer"></button>
             </div>
           </div>
@@ -2166,8 +2167,9 @@ SOFTWARE
     </aside>
   </div>
   <div id="courseContextMenu" class="course-context-menu" role="menu" aria-label="課程操作" hidden>
-    <button type="button" role="menuitem" data-context-action="remove" aria-label="刪除整門課程"><span class="context-label">刪除</span><span class="context-circle context-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></span></button>
+    <button type="button" role="menuitem" data-context-action="remove" aria-label="移除整門課程"><span class="context-label">移除</span><span class="context-circle context-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></span></button>
     <button type="button" role="menuitem" data-context-action="swap" aria-label="選擇其他時段"><span class="context-label">選擇其他時段</span><span class="context-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12L15 14"/></svg></span></button>
+    <button type="button" role="menuitem" data-context-action="detail" aria-label="查看課程資料"><span class="context-label">查看課程資料</span><span class="context-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.5h.01"/></svg></span></button>
   </div>
   <div class="toast" id="toast"><span id="toastMessage" role="status" aria-live="polite"></span><button type="button" id="toastAction" class="toast-action" hidden></button></div>
 
@@ -3044,7 +3046,7 @@ SOFTWARE
         '<p class="audit-scope">本學期試排學分，不含歷年已修學分；實際認列及畢業資格以學生資訊系統為準。</p><div class="audit-summary"><div class="audit-stat"><small>核心通識</small><strong>' + result.coreCredits + " 學分</strong></div><div class=\"audit-stat\"><small>基礎通識</small><strong>" + result.basicCredits + " 學分</strong></div><div class=\"audit-stat\"><small>系所課程</small><strong>" + result.departmentCredits + " 學分</strong></div><div class=\"audit-stat\"><small>校定自由選修</small><strong>" + result.freeCredits + " 學分</strong></div><div class=\"audit-stat\"><small>試排課程</small><strong>" + result.selected.length + " 門</strong></div><div class=\"audit-stat\"><small>衝堂節次</small><strong>" + result.conflictKeys.size + " 節</strong></div></div>" +
         '<div class="audit-list">' + messages.join("") + "</div>" + conflictAlternativesMarkup(result) +
         '<div class="audit-block"><h3>已排課程</h3><div class="selected-mini">'+(result.selected.length?result.selected.map(function(course){return '<div class="selected-mini-row"><span><strong>'+escapeHtml(course.code)+'</strong> '+escapeHtml(course.name)+'</span><button class="minor-action" type="button" data-action="toggle" data-id="'+course.id+'">移除課程</button></div>';}).join(""):'<div class="empty-state">尚未加入課程</div>')+'</div><button class="minor-action" type="button" data-panel="library">瀏覽其他課程</button></div>'+
-        '<div class="audit-block"><h3>課表管理</h3><div class="button-row"><button class="minor-action" type="button" data-action="export-plan">下載課表資料（JSON）</button><button class="minor-action clear-plan-link" type="button" data-action="clear-plan">清空課表</button></div></div>' +
+        '<div class="audit-block"><h3>課表管理</h3><div class="button-row"><button class="minor-action primary" type="button" data-action="export-image">輸出課表圖片</button><button class="minor-action" type="button" data-action="export-plan">下載課表資料（JSON）</button><button class="minor-action clear-plan-link" type="button" data-action="clear-plan">清空課表</button></div></div>' +
         '<div class="audit-block"><h3>本機備忘錄</h3><div class="field"><label for="reportText">資料差異</label><textarea id="reportText" placeholder="課號與需確認的資料"></textarea></div><button class="minor-action primary" type="button" data-action="save-report">儲存本機備忘</button><div class="report-status" id="reportStatus"></div></div>';
     }
 
@@ -3422,6 +3424,132 @@ SOFTWARE
       toastTimer = window.setTimeout(function() { toast.classList.remove("is-visible");toastAction.hidden=true; },action?9000:2600);
     }
 
+    // Layout-only canvas export; committed classes and avoid slots, not the screen or a course preview.
+    function buildTimetableImage() {
+      const result = audit(), selected = result.selected;
+      const keys = new Map();
+      for (const course of selected) for (const key of new Set(course.slotKeys)) {
+        if (!keys.has(key)) keys.set(key, []);
+        keys.get(key).push(course);
+      }
+      const activeKeys = [...keys.keys(), ...avoidSlots];
+      const weekend = activeKeys.some(k => /^(六|日)-/.test(k));
+      const days = weekend ? dayNames : dayNames.slice(0,5);
+      const last = showNight || activeKeys.some(k => Number(k.split("-")[1])>10) ? 15 : 10;
+      const W = 1360, pad = 48, gx=pad, gy=190, gW=W-pad*2, timeW=112, colW=(gW-timeW)/days.length, headerH=54;
+      const font = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+      const c=document.createElement("canvas"), m=c.getContext("2d");
+      if (!m) throw new Error("canvas unavailable");
+      function wrap(str,maxWidth,size,weight=600) {
+        m.font=weight+" "+size+"px "+font;
+        const lines=[];let line="";
+        for(const char of (String(str||"").match(/\s*[（(][^）)]*[）)]|[^]/gu)||[])){
+          if(line && m.measureText(line+char).width>maxWidth){lines.push(line);line=char;}
+          else line+=char;
+        }
+        if(line)lines.push(line);return lines.length?lines:[""];
+      }
+      const rowH=[], cards=new Map(), rowY=[];
+      for(let p=1;p<=last;p++){
+        let tallest=72;
+        for(const day of days){
+          const key=day+"-"+p, list=(keys.get(key)||[]).map(course=>{
+            const names=wrap(course.name,colW-30,22,650);
+            const meeting=meetingAt(course,day,p);
+            const status=[result.conflictKeys.has(key)?"衝堂":"",avoidSlots.has(key)?"避開重疊":""].filter(Boolean).join(" · ");
+            const meta=course.code+(meeting&&meeting.location!=="校內教室"?" · "+meeting.location:"")+(status?" · "+status:"");
+            const metas=wrap(meta,colW-30,15,500);
+            const h=18+names.length*27+metas.length*19;
+            return {course,names,metas,h};
+          });
+          cards.set(key,list);
+          tallest=Math.max(tallest,12+list.reduce((a,b)=>a+b.h+6,0));
+        }
+        rowH.push(tallest);
+      }
+      const unknown=result.unknownTime.flatMap(course=>wrap(course.code+"  "+course.name,gW-20,21,500));
+      const gridBottom=gy+headerH+rowH.reduce((a,b)=>a+b,0);
+      const H=gridBottom+100+(unknown.length?48+unknown.length*28:0)+58;
+      const scale=Math.min(2,4096/W,4096/H,Math.sqrt(14000000/(W*H)));
+      c.width=Math.round(W*scale);c.height=Math.round(H*scale);
+      m.setTransform(c.width/W,0,0,c.height/H,0,0);
+      m.textBaseline="top";
+      const bg="#f6f5f2", ink="#202424", slate="#65706d", line="#d3d7d2", sage="#dbe4df", danger="#a54039";
+      const box=(x,y,w,h,fill)=>{m.fillStyle=fill;m.fillRect(x,y,w,h)};
+      const text=(t,x,y,size=20,weight=500,color=ink,align="left")=>{
+        m.font=weight+" "+size+"px "+font;m.fillStyle=color;m.textAlign=align;m.fillText(String(t),x,y);
+      };
+      box(0,0,W,H,bg);
+      box(pad,42,42,4,ink);
+      text("CYUT  /  115–2",pad,58,19,650,slate);
+      text("我的課表",pad,89,48,750);
+      const stamp=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      text("試排參考 · "+stamp,W-pad,58,19,600,slate,"right");
+      text(selected.length+" 門  /  "+selected.reduce((sum,c)=>sum+c.credits,0)+" 學分  /  "+result.conflictKeys.size+" 衝堂節次",W-pad,104,23,650,ink,"right");
+      box(gx,gy,gW,headerH,"#303a37");
+      text("節次 / 時間",gx+timeW/2,gy+17,18,650,"#fff","center");
+      days.forEach((day,i)=>text("星期"+day,gx+timeW+(i+.5)*colW,gy+15,22,650,"#fff","center"));
+      let y=gy+headerH;
+      for(let p=1;p<=last;p++){
+        const h=rowH[p-1], tm=periodTimes[p];
+        box(gx,y,gW,h,p%2===1?"#fcfbf8":"#f0efec");
+        box(gx,y,timeW,h,"#e6e8e3");
+        text(String(p).padStart(2,"0"),gx+12,y+9,25,700);
+        text(tm[0]+"–"+tm[1],gx+12,y+40,15,500,slate);
+        days.forEach((day,i)=>{
+          const key=day+"-"+p, x=gx+timeW+i*colW, list=cards.get(key);
+          const avoid=avoidSlots.has(key), conflict=result.conflictKeys.has(key);
+          if(avoid){
+            box(x,y,colW,h,"#efe5d3");
+            m.save();m.beginPath();m.rect(x,y,colW,h);m.clip();m.strokeStyle="#d4c5a6";m.lineWidth=1;
+            for(let z=-h;z<colW;z+=15){m.beginPath();m.moveTo(x+z,y+h);m.lineTo(x+z+h,y);m.stroke();}m.restore();
+            if(!list.length)text("避開時段",x+colW/2,y+h/2-10,18,650,"#77653f","center");
+          }
+          let cy=y+6;
+          list.forEach(({course,names,metas,h:ch})=>{
+            const warn=conflict||avoid, cellFill=warn?"#f8e2dd":sage, accent=warn?danger:"#72877d";
+            box(x+5,cy,colW-10,ch,cellFill);box(x+5,cy,4,ch,accent);
+            let ty=cy+9;
+            for(const n of names){text(n,x+15,ty,22,650);ty+=27;}
+            for(const n of metas){text(n,x+15,ty,15,500,slate);ty+=19;}
+            cy+=ch+6;
+          });
+          m.strokeStyle=line;m.lineWidth=.8;m.beginPath();m.moveTo(x,y);m.lineTo(x,y+h);m.stroke();
+          if(conflict){box(x,y,3,h,danger);}
+        });
+        m.strokeStyle=line;m.lineWidth=.8;m.strokeRect(gx,y,gW,h);
+        y+=h;
+      }
+      const ly=gridBottom+24;
+      [[sage,"已排課程"],["#f8e2dd","衝堂 / 與避開時段重疊"],["#efe5d3","避開時段"]].reduce((x,[color,label])=>{box(x,ly,24,21,color);m.strokeStyle=line;m.strokeRect(x,ly,24,21);text(label,x+34,ly,18,600,slate);m.font="600 18px "+font;return x+34+m.measureText(label).width+30;},pad);
+      let fy=gridBottom+66;
+      if(unknown.length){
+        text("時段待公布",pad,fy,20,700);fy+=34;
+        for(const name of unknown){text(name,pad+4,fy,21,500);fy+=28;}
+        fy+=14;
+      }
+      text("僅供選課規劃，正式課程與結果請以學校公告為準。",pad,fy+10,17,500,slate);
+      return c;
+    }
+
+    async function exportTimetableImage() {
+      try {
+        const c=buildTimetableImage();
+        // Synchronous file creation permits a native iOS/Android share sheet directly from the button's user gesture.
+        const data=c.toDataURL("image/png"), binary=atob(data.slice(data.indexOf(",")+1));
+        const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        const filename="CYUT-115-2-課表.png", file=new File([bytes],filename,{type:"image/png"});
+        if (matchMedia("(pointer:coarse)").matches && navigator.share && navigator.canShare) {
+          try {if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"115–2 課表"});return;}}
+          catch(error){if(error&&error.name==="AbortError")return;}
+        }
+        const url=URL.createObjectURL(file),link=document.createElement("a");
+        link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+        showToast("已輸出課表圖片。");
+      } catch(error) {showToast("無法輸出圖片，請稍後再試。");}
+    }
+
     function exportPlan() {
       const payload = {
         semester: "115-2",
@@ -3536,6 +3664,7 @@ SOFTWARE
         setPanel("library");
       }
       if (action === "save-report") saveReport();
+      if (action === "export-image") exportTimetableImage();
       if (action === "export-plan") exportPlan();
       if (action === "clear-plan") {
         const ids = Array.from(selectedIds);
@@ -3622,7 +3751,7 @@ SOFTWARE
     function beginAvoidMode(){
       setHeaderCompact(false,true);
       if(avoidMode){finishAvoidMode(false);return;}
-      closeCourseContext();cancelSlotHold(true);if(activePanel==='focus')setPanel(null);resetCoursePreview();
+      closeCourseContext();if(activePanel==='focus')setPanel(null);resetCoursePreview();
       avoidMode=true;avoidDraft=new Set(avoidSlots);avoidKeyboardKey="一-1";
       renderBoard();
     }
@@ -3702,7 +3831,7 @@ SOFTWARE
       const next=scheduleBody.querySelector('td[data-day="'+day+'"][data-period="'+period+'"]');if(!next)return;
       cell.tabIndex=-1;next.tabIndex=0;avoidKeyboardKey=keyForAvoidCell(next);next.focus();
     });
-    let contextAnchor=null, contextCourseId=null, slotHold=null;
+    let contextAnchor=null, contextCourseId=null;
     function closeCourseContext(restoreFocus=false){
       if(courseContextMenu.hidden)return;
       const anchor=contextAnchor,id=contextCourseId;
@@ -3737,40 +3866,11 @@ SOFTWARE
       if(keyboard)courseContextMenu.querySelector('[data-context-action="remove"]').focus({preventScroll:true});
       return true;
     }
-    function cancelSlotHold(close=false){
-      if(!slotHold)return;
-      clearTimeout(slotHold.timer);
-      if(close&&slotHold.opened)closeCourseContext();
-      slotHold=null;
-    }
-    scheduleBody.addEventListener("pointerdown",event=>{
-      if(avoidMode||event.pointerType!=="touch"&&event.pointerType!=="pen")return;
-      const slot=event.target.closest(".slot[data-detail]");
-      if(!slot)return;
-      cancelSlotHold();
-      const press={id:event.pointerId,slot,x:event.clientX,y:event.clientY,opened:false,timer:0};
-      slotHold=press;press.timer=setTimeout(()=>{
-        if(slotHold!==press||!slot.isConnected)return;
-        press.opened=openCourseContext(slot);
-        if(press.opened)suppressScheduleClickUntil=Date.now()+800;
-      },480);
-    },{passive:true});
-    document.addEventListener("pointermove",event=>{
-      if(slotHold&&event.pointerId===slotHold.id&&Math.hypot(event.clientX-slotHold.x,event.clientY-slotHold.y)>10)cancelSlotHold(true);
-    },{passive:true});
-    ["pointerup","pointercancel"].forEach(type=>document.addEventListener(type,event=>{
-      if(!slotHold||event.pointerId!==slotHold.id)return;
-      if(slotHold.opened)suppressScheduleClickUntil=Date.now()+700;
-      cancelSlotHold(type==="pointercancel");
-    },{passive:true}));
     scheduleBody.addEventListener("contextmenu",event=>{
       const slot=event.target.closest(".slot[data-detail]");
       if(!slot)return;
       event.preventDefault();
-      if(event.pointerType==="touch"||event.pointerType==="pen"){
-        if(slotHold&&!slotHold.opened){slotHold.opened=openCourseContext(slot);suppressScheduleClickUntil=Date.now()+800;}
-        return;
-      }
+      if(event.pointerType==="touch"||event.pointerType==="pen"||(!event.pointerType&&window.matchMedia("(pointer:coarse)").matches))return;
       suppressScheduleClickUntil=Date.now()+350;
       openCourseContext(slot);
     });
@@ -3790,7 +3890,8 @@ SOFTWARE
       if(button.dataset.contextAction==="remove"){
         removeCourseWithMotion(course,anchor);
         if(event.detail===0)(scheduleBody.querySelector("[data-detail]")||quickInput)?.focus({preventScroll:true});
-      }else beginCourseSwap(id);
+      }else if(button.dataset.contextAction==="swap")beginCourseSwap(id);
+      else if(button.dataset.contextAction==="detail"){if(scheduleFocusId)clearCourseDistribution();setPanel("detail",id);}
     });
     courseContextMenu.addEventListener("keydown",event=>{
       const items=Array.from(courseContextMenu.querySelectorAll("button:not(:disabled)"));
@@ -3804,8 +3905,8 @@ SOFTWARE
     document.addEventListener("pointerdown",event=>{
       if(!courseContextMenu.hidden&&!courseContextMenu.contains(event.target))closeCourseContext();
     },{capture:true,passive:true});
-    window.addEventListener("scroll",()=>{cancelSlotHold(true);closeCourseContext();},{capture:true,passive:true});
-    window.addEventListener("resize",()=>{cancelSlotHold(true);closeCourseContext();},{passive:true});
+    window.addEventListener("scroll",()=>{closeCourseContext();},{capture:true,passive:true});
+    window.addEventListener("resize",()=>{closeCourseContext();},{passive:true});
     document.addEventListener("keydown",event=>{
       if(event.key==="Escape"&&!courseContextMenu.hidden){
         event.preventDefault();event.stopImmediatePropagation();closeCourseContext(true);
@@ -3819,6 +3920,9 @@ SOFTWARE
       event.stopPropagation();
       const course = byId.get(slot.dataset.detail);
       if (!course) return;
+      // Touch taps open the action menu; preview selection, mouse and keyboard retain their original handlers.
+      const isTouchTap=event.pointerType==="touch"||event.pointerType==="pen"||(!event.pointerType&&event.detail>0&&window.matchMedia("(pointer:coarse)").matches);
+      if(isTouchTap&&!avoidMode&&!scheduleFocusId&&selectedIds.has(course.id)){event.preventDefault();openCourseContext(slot);return;}
       if(scheduleFocusId){clearCourseDistribution();scheduleBody.querySelector('[data-detail="'+course.id+'"]')?.focus({preventScroll:true});}
       setPanel("detail",course.id);
     });
@@ -4386,7 +4490,7 @@ SOFTWARE
 
     const tourKey="cyut-planner-guide-v2",tour=document.getElementById("firstUseTour");
     const guide=[{target:"#quickCourseInput",title:"選課輸入",text:"輸入課號、課名或老師姓名，可直接搜尋並預覽各班次。"},
-      {target:".calendar-scroll",title:"新增／刪除課程",text:"搜尋後選擇時段並確認加入；已排課程用右鍵（手機長按）即可刪除或更換。",crop:true},
+      {target:".calendar-scroll",title:"新增／刪除課程",text:"搜尋後選擇時段並確認加入；已排課程用右鍵（手機點按），即可移除、更換時段或查看資料。",crop:true},
       {target:"#avoidModeButton",title:"避開時段自訂",text:"框選或點選不想上課的時段，與課程重疊時會提醒。"},
       {target:'[data-panel="check"]',title:"學分與衝堂",text:"查看已試排學分、時間衝堂與避開時段。"}];
     let tourIndex=0,tourPrevious=null,tourBeforeScroll=0,tourPending=0;
