@@ -2005,7 +2005,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     }
       /* Touch drawers: keep one native scrolling surface and a stationary glass shell.
        No per-frame touch lighting or nested sticky backdrop filter. */
-    @media (pointer:coarse) and (max-width:1023px) {
+    @media (max-width:1023px) {
       .panel-frame,.panel-frame:not(.is-open){overflow:clip!important;touch-action:pan-y;overscroll-behavior:none}
       .panel-inner{box-sizing:border-box;height:100%;max-height:100%;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;scroll-snap-type:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
       .panel-frame::before{mix-blend-mode:normal;opacity:.45}
@@ -2014,7 +2014,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       :root[data-theme=dark] .panel-head{background:#292929}
       :root[data-season=christmas] .panel-head{background:#fbf8f1}
       :root[data-theme=dark][data-season=christmas] .panel-head{background:#27382e}
-      .panel-inner[data-route-motion]>:not(.panel-head){animation:none}
+      .panel-inner[data-route-motion]>.date-list{animation:none}
       :root[data-theme] .panel-frame{backdrop-filter:blur(14px) saturate(1.08);-webkit-backdrop-filter:blur(14px) saturate(1.08)}
     }
     @media (prefers-reduced-transparency:reduce) {
