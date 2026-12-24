@@ -2221,6 +2221,7 @@ SOFTWARE
     const dayIndex = new Map(dayNames.map(function(day, index) { return [day, index]; }));
     const allCourses = [];
     const byId = new Map();
+    const courseSearchCache = new WeakMap();
     let activePanel = null;
     let activeStage = "free";
     let gradeFilter = "", departmentFilter = "", classFilter = "", courseTypeFilter = "";
@@ -2446,11 +2447,12 @@ SOFTWARE
     function rankQuickCourses(query) {
       const q=String(query||"").trim().toLowerCase();
       if(!q)return [];
-      const ranked=Array.from(byId.values()).map(course=>{
-        const code=course.code.toLowerCase(),name=course.name.toLowerCase(),teacher=String(course.teacher||"").toLowerCase(),context=[course.department,course.className,course.category].join(" ").toLowerCase();
+      const ranked=[];
+      for(const course of byId.values()){
+        const {code,name,teacher,context}=courseSearchTokens(course);
         const rank=code===q?0:name===q?1:code.startsWith(q)?2:name.startsWith(q)?3:name.includes(q)?4:teacher.includes(q)?5:context.includes(q)?6:99;
-        return {course,rank};
-      }).filter(x=>x.rank<99);
+        if(rank<99)ranked.push({course,rank});
+      }
       ranked.sort((a,b)=>a.rank-b.rank||Number(a.course.closed)-Number(b.course.closed)||a.course.code.localeCompare(b.course.code));
       return ranked.map(x=>x.course);
     }
@@ -2795,10 +2797,22 @@ SOFTWARE
       document.getElementById("metricConflicts").textContent = result.conflictKeys.size;
     }
 
-    function courseMatches(course) {
-      const query = searchQuery.trim().normalize("NFKC").toLowerCase();
+    // Course records are immutable after loading; WeakMap caches normalized text
+    // for the same record, including when a new consolidated class record replaces one.
+    function courseSearchTokens(course) {
+      let tokens=courseSearchCache.get(course);
+      if(!tokens){
+        tokens={code:course.code.toLowerCase(),name:course.name.toLowerCase(),
+          teacher:String(course.teacher||"").toLowerCase(),
+          context:[course.department,course.className,course.category].join(" ").toLowerCase(),
+          all:[course.code,course.name,course.teacher,course.day,course.language,course.note,course.category,course.department,course.className].join(" ").normalize("NFKC").toLowerCase()};
+        courseSearchCache.set(course,tokens);
+      }
+      return tokens;
+    }
+    function courseMatches(course,query) {
       if (!query) return true;
-      return [course.code, course.name, course.teacher, course.day, course.language, course.note, course.category, course.department, course.className].join(" ").normalize("NFKC").toLowerCase().indexOf(query) !== -1;
+      return courseSearchTokens(course).all.indexOf(query) !== -1;
     }
 
     function courseTier(course) {
@@ -2988,11 +3002,11 @@ SOFTWARE
       const view = captureCourseListView();
       const globalSearch = searchAll && Boolean(searchQuery.trim());const filters=panelContent.querySelector(".department-filters");if(filters)filters.hidden=globalSearch||activeStage!=="department";
       panelContent.querySelectorAll("[data-action=stage]").forEach(btn=>btn.setAttribute("aria-pressed",String(!globalSearch && btn.dataset.stage===activeStage)));
-      const coursesRaw = allCourses.filter(function(course) { return (globalSearch || courseBelongsToStage(course, activeStage)) && courseMatches(course) && (globalSearch || activeStage!=="department" || matchesDepartmentFilters(course)); });
+      const q = searchQuery.trim().normalize("NFKC").toLowerCase();
+      const coursesRaw = allCourses.filter(function(course) { return (globalSearch || courseBelongsToStage(course, activeStage)) && courseMatches(course,q) && (globalSearch || activeStage!=="department" || matchesDepartmentFilters(course)); });
       const courses = globalSearch ? Array.from(new Map(coursesRaw.map(c=>[c.code,byId.get(c.id)||c])).values()) : coursesRaw;
       document.getElementById("courseResultCount").textContent = courses.length + " 筆";
       document.getElementById("courseSearchScope").textContent = globalSearch ? "全部分類" : ({core:"核心通識",basic:"基礎通識",department:"設計學院課程",free:"校定自由選修"})[activeStage];
-      const q = searchQuery.trim().normalize("NFKC").toLowerCase();
       const exact = q ? courses.find(c=>String(c.code).toLowerCase()===q) : null;
       const groups = globalSearch ? ["core","basic","department","free"].map(function(stage) {
         return {key: stage, title: ({core:"核心通識",basic:"基礎通識",department:"設計學院",free:"校定選修"})[stage], subtitle: "", courses: courses.filter(function(c){return courseBelongsToStage(c,stage);})};
@@ -3048,7 +3062,7 @@ SOFTWARE
         '<p class="audit-scope">本學期試排學分，不含歷年已修學分；實際認列及畢業資格以學生資訊系統為準。</p><div class="audit-summary"><div class="audit-stat"><small>核心通識</small><strong>' + result.coreCredits + " 學分</strong></div><div class=\"audit-stat\"><small>基礎通識</small><strong>" + result.basicCredits + " 學分</strong></div><div class=\"audit-stat\"><small>系所課程</small><strong>" + result.departmentCredits + " 學分</strong></div><div class=\"audit-stat\"><small>校定自由選修</small><strong>" + result.freeCredits + " 學分</strong></div><div class=\"audit-stat\"><small>試排課程</small><strong>" + result.selected.length + " 門</strong></div><div class=\"audit-stat\"><small>衝堂節次</small><strong>" + result.conflictKeys.size + " 節</strong></div></div>" +
         '<div class="audit-list">' + messages.join("") + "</div>" + conflictAlternativesMarkup(result) +
         '<div class="audit-block"><h3>已排課程</h3><div class="selected-mini">'+(result.selected.length?result.selected.map(function(course){return '<div class="selected-mini-row"><span><strong>'+escapeHtml(course.code)+'</strong> '+escapeHtml(course.name)+'</span><button class="minor-action" type="button" data-action="toggle" data-id="'+course.id+'">移除課程</button></div>';}).join(""):'<div class="empty-state">尚未加入課程</div>')+'</div><button class="minor-action" type="button" data-panel="library">瀏覽其他課程</button></div>'+
-        '<div class="audit-block"><h3>課表管理</h3><div class="button-row"><button class="minor-action primary" type="button" data-action="export-image">輸出課表圖片</button><button class="minor-action" type="button" data-action="export-plan">下載課表資料（JSON）</button><button class="minor-action clear-plan-link" type="button" data-action="clear-plan">清空課表</button></div></div>' +
+        '<div class="audit-block"><h3>課表管理</h3><div class="button-row"><button class="minor-action primary" type="button" data-action="export-image">輸出課表圖片</button><button class="minor-action" type="button" data-action="export-class-calendar">匯出上課行事曆</button><button class="minor-action" type="button" data-action="export-plan">下載課表資料（JSON）</button><button class="minor-action clear-plan-link" type="button" data-action="clear-plan">清空課表</button></div><p class="audit-scope">行事曆匯入已排課程的公布時段（非正式選課）；開啟下載檔確認加入。建議匯入獨立行事曆，修改課表後先刪除舊行程。</p></div>' +
         '<div class="audit-block"><h3>本機備忘錄</h3><div class="field"><label for="reportText">資料差異</label><textarea id="reportText" placeholder="課號與需確認的資料"></textarea></div><button class="minor-action primary" type="button" data-action="save-report">儲存本機備忘</button><div class="report-status" id="reportStatus"></div></div>';
     }
 
@@ -3142,6 +3156,54 @@ SOFTWARE
       const select=document.getElementById("calendarStage");if(!select)return;
       const blob=new Blob([calendarIcs(select.value)],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
       a.href=url;a.download="CYUT-115-2-"+(select.value==="all"?"all":Number(select.value)+1)+".ics";a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+
+    // Official 115-2 academic calendar: published 2026-01-07; school announcements take precedence.
+    const classCalendarSource="https://acad.cyut.edu.tw/var/file/2/1002/img/240/684144617.pdf#page=2";
+    const classTerm={start:"2027-02-22",end:"2027-06-26",holidays:["2027-02-28","2027-03-01","2027-04-04","2027-04-05","2027-04-06","2027-04-07","2027-04-08","2027-04-30","2027-05-01","2027-06-09"]};
+    function classCalendarIcs(courses=selectedCourses()) {
+      const result=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CYUT Course Planner//115-2 timetable//ZH-TW","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+      const seen=new Set(), stamp=icsDate(Date.now()), until=icsDate(classTerm.end+"T23:59:59+08:00");
+      let count=0;
+      for(const course of courses){
+        // Merge only adjacent periods with the same classroom. Never export unconfirmed alternatives.
+        const byDay=new Map();
+        for(const meeting of course.meetings||[]){
+          if(!dayNames.includes(meeting.day))continue;
+          if(!byDay.has(meeting.day))byDay.set(meeting.day,new Map());
+          const periods=byDay.get(meeting.day);
+          for(const p of meeting.periods||[])if(periodTimes[p]&&!periods.has(p))periods.set(p,meeting.location||"");
+        }
+        for(const [day,periods] of byDay){
+          const sorted=[...periods.keys()].sort((a,b)=>a-b), groups=[];
+          for(const p of sorted){
+            const room=periods.get(p), group=groups[groups.length-1];
+            if(group&&group.end===p-1&&group.room===room)group.end=p;else groups.push({start:p,end:p,room});
+          }
+          for(const g of groups){
+            const key=course.code+"-"+dayNames.indexOf(day)+"-"+g.start+"-"+g.end;
+            if(seen.has(key))continue;seen.add(key);
+            const date=new Date(classTerm.start+"T00:00:00Z");date.setUTCDate(date.getUTCDate()+dayNames.indexOf(day));
+            const first=date.toISOString().slice(0,10), at=(d,t)=>icsDate(d+"T"+t+":00+08:00");
+            const start=periodTimes[g.start][0],end=periodTimes[g.end][1];
+            const except=classTerm.holidays.filter(d=>new Date(d+"T00:00:00Z").getUTCDay()===date.getUTCDay()).map(d=>at(d,start));
+            const title=course.code+" "+course.name, detail=["115-2 試排課程（非正式選課）",course.teacher?"教師："+course.teacher:"","上課節次："+g.start+(g.end===g.start?"":"–"+g.end),"課室、補課、個別停課以校方／教師公告為準。","學校行事曆："+classCalendarSource].filter(Boolean).join("\n");
+            result.push("BEGIN:VEVENT","UID:cyut-1152-class-"+key+"@cyut-planner","DTSTAMP:"+stamp,"DTSTART:"+at(first,start),"DTEND:"+at(first,end),"RRULE:FREQ=WEEKLY;UNTIL="+until);
+            if(except.length)result.push("EXDATE:"+except.join(","));
+            result.push("SUMMARY:"+icsText(title),"DESCRIPTION:"+icsText(detail));
+            if(g.room&&g.room!=="校內教室")result.push("LOCATION:"+icsText(g.room));
+            result.push("URL:"+classCalendarSource,"END:VEVENT");count++;
+          }
+        }
+      }
+      result.push("END:VCALENDAR");return {count,text:result.map(icsFold).join("\r\n")+"\r\n"};
+    }
+    function exportClassCalendar(){
+      const calendar=classCalendarIcs();
+      if(!calendar.count){showToast("請先加入有公布時段的課程。");return;}
+      const blob=new Blob([calendar.text],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download="CYUT-115-2-課程.ics";a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      showToast("已下載課程行事曆，請開啟檔案確認匯入。");
     }
 
     function datesMarkup() {
@@ -3451,7 +3513,8 @@ SOFTWARE
       const weekend = activeKeys.some(k => /^(六|日)-/.test(k));
       const days = weekend ? dayNames : dayNames.slice(0,5);
       const last = showNight || activeKeys.some(k => Number(k.split("-")[1])>10) ? 15 : 10;
-      const W = 1360, pad = 48, gx=pad, gy=190, gW=W-pad*2, timeW=112, colW=(gW-timeW)/days.length, headerH=54;
+      const themed=seasonOn && seasonExportImage?.complete && seasonExportImage.naturalWidth>0;
+      const W = 1360, pad = 48, gx=pad, gy=themed?264:190, gW=W-pad*2, timeW=112, colW=(gW-timeW)/days.length, headerH=54;
       const font = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
       const c=document.createElement("canvas"), m=c.getContext("2d");
       if (!m) throw new Error("canvas unavailable");
@@ -3489,16 +3552,21 @@ SOFTWARE
       c.width=Math.round(W*scale);c.height=Math.round(H*scale);
       m.setTransform(c.width/W,0,0,c.height/H,0,0);
       m.textBaseline="top";
-      const bg="#f6f5f2", ink="#202424", slate="#65706d", line="#d3d7d2", sage="#dbe4df", danger="#a54039";
+      const bg=themed?"#f1f1f1":"#f6f5f2", ink="#202424", slate=themed?"#626262":"#65706d", line=themed?"#d3d3d3":"#d3d7d2", sage=themed?"#e1e1e1":"#dbe4df", danger="#a54039";
       const box=(x,y,w,h,fill)=>{m.fillStyle=fill;m.fillRect(x,y,w,h)};
       const text=(t,x,y,size=20,weight=500,color=ink,align="left")=>{
         m.font=weight+" "+size+"px "+font;m.fillStyle=color;m.textAlign=align;m.fillText(String(t),x,y);
       };
       box(0,0,W,H,bg);
+      if(themed){
+        const image=seasonExportImage, x=615,y=22,w=W-pad-x,h=218,ratio=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+        m.save();m.beginPath();m.rect(x,y,w,h);m.clip();m.drawImage(image,x+(w-image.naturalWidth*ratio)/2,y+(h-image.naturalHeight*ratio)/2,image.naturalWidth*ratio,image.naturalHeight*ratio);m.restore();
+        text("奶蛙・聖誕主題",pad,194,18,600,slate);
+      }
       box(pad,42,42,4,ink);
       text("CYUT  /  115–2",pad,58,19,650,slate);
       text("我的課表",pad,89,48,750);
-      text(selected.length+" 門  /  "+selected.reduce((sum,c)=>sum+c.credits,0)+" 學分  /  "+result.conflictKeys.size+" 衝堂節次",W-pad,104,23,650,ink,"right");
+      text(selected.length+" 門  /  "+selected.reduce((sum,c)=>sum+c.credits,0)+" 學分  /  "+result.conflictKeys.size+" 衝堂節次",themed?pad:W-pad,themed?155:104,23,650,ink,themed?"left":"right");
       box(gx,gy,gW,headerH,"#303a37");
       text("節次 / 時間",gx+timeW/2,gy+17,18,650,"#fff","center");
       days.forEach((day,i)=>text("星期"+day,gx+timeW+(i+.5)*colW,gy+15,22,650,"#fff","center"));
@@ -3547,11 +3615,12 @@ SOFTWARE
 
     async function exportTimetableImage() {
       try {
+        if(seasonOn&&!seasonExportImage){showToast("奶蛙主題載入中，請稍後再試。");return;}
         const c=buildTimetableImage();
         // Synchronous file creation permits a native iOS/Android share sheet directly from the button's user gesture.
         const data=c.toDataURL("image/png"), binary=atob(data.slice(data.indexOf(",")+1));
         const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-        const filename="CYUT-115-2-課表.png", file=new File([bytes],filename,{type:"image/png"});
+        const filename=seasonOn?"CYUT-115-2-奶蛙課表.png":"CYUT-115-2-課表.png", file=new File([bytes],filename,{type:"image/png"});
         if (matchMedia("(pointer:coarse)").matches && navigator.share && navigator.canShare) {
           try {if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"115–2 課表"});return;}}
           catch(error){if(error&&error.name==="AbortError")return;}
@@ -3560,7 +3629,7 @@ SOFTWARE
         link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
         showToast("已輸出課表圖片。");
-      } catch(error) {showToast("無法輸出圖片，請稍後再試。");}
+      } catch(error) {console.warn("Timetable export",error);showToast("無法輸出圖片，請稍後再試。");}
     }
 
     function exportPlan() {
@@ -3678,6 +3747,7 @@ SOFTWARE
       }
       if (action === "save-report") saveReport();
       if (action === "export-image") exportTimetableImage();
+      if (action === "export-class-calendar") exportClassCalendar();
       if (action === "export-plan") exportPlan();
       if (action === "clear-plan") {
         const ids = Array.from(selectedIds);
@@ -4189,49 +4259,59 @@ SOFTWARE
         for(let i=0;i<width;i++)reserved.add(row+":"+(col+i));
         labels.push({chars,col,row,age,opacity:Math.min(1,age/.55,(3.65-age)/.85)*.50});
       }
+      // Cache frame-wide values; the same geometry is used by every fixed glyph cell.
+      // Exact original visual formula, with no idle pointer/trail distance calculations.
+      const speed=Math.hypot(p.vx,p.vy), axis=Math.atan2(p.vy,p.vx), stretch=Math.min(.54,speed*.00075);
+      const axisCos=Math.cos(axis),axisSin=Math.sin(axis);
+      const columns=new Map();
+      const segments=hasPointerField?landingTrail.map(segment=>{
+        const decay=smooth(1-(tSec-segment.time)/tailLife);
+        const sx=segment.bx-segment.ax,sy=segment.by-segment.ay,width=tailRadius*(.30+.70*decay);
+        return {...segment,decay,sx,sy,width,dist2:sx*sx+sy*sy||1};
+      }).filter(s=>s.decay>0):[];
+      const ripples=landingRipples.map(ripple=>({x:ripple.x,y:ripple.y,age:tSec-ripple.time})).filter(r=>r.age>=0&&r.age<=1.75).map(r=>({...r,front:r.age*(mobile?185:255),fade:1-r.age/1.75}));
       for(const point of landingMatrix) {
         // Fixed type grid; a moving density, glyph-phase and brightness field creates the current.
         const x=point.x, y=point.y;
         if(x>w || y>h || reserved.has(Math.floor(y/step)+":"+Math.floor(x/step))) continue;
-        const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
-        const center=h*(.68-u*.36)+wave;
+        let column=columns.get(x);
+        if(!column){const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
+          column={u,center:h*(.68-u*.36)+wave,ends:smooth(Math.min(u,1-u)*4.2)};columns.set(x,column);}
+        const {u,center,ends}=column;
         const band=Math.max(0,1-Math.abs(y-center)/(h*(mobile?.31:.27)));
-        const ends=smooth(Math.min(u,1-u)*4.2);
         const passage=.82+.18*Math.sin(u*17-tSec*2.1+point.y/h*2.4);
         const body=smooth(band)*(0.42+0.58*ends)*passage;
-        const speed=Math.hypot(p.vx,p.vy), axis=Math.atan2(p.vy,p.vx), stretch=Math.min(.54,speed*.00075);
-        const dx=p.x-x,dy=p.y-y;
-        const parallel=dx*Math.cos(axis)+dy*Math.sin(axis), across=-dx*Math.sin(axis)+dy*Math.cos(axis);
-        const d=Math.hypot(parallel/(1+stretch),across/(1-stretch*.32));
-        const pull=smooth(1-d/radius)*strength;
+        let pull=0;
+        if(strength){const dx=p.x-x,dy=p.y-y;
+          const parallel=dx*axisCos+dy*axisSin, across=-dx*axisSin+dy*axisCos;
+          const d=Math.hypot(parallel/(1+stretch),across/(1-stretch*.32));
+          pull=smooth(1-d/radius)*strength;}
         const core=Math.max(body,pull*.97);
         // Reserved grid positions emerge only around the actual pointer or its short history.
         // Segment density is evaluated in place, so even the meteor wake never moves a glyph.
         let reveal=0, trailDensity=0;
         if(hasPointerField) {
           const head=smooth(1-Math.hypot(x-p.tx,y-p.ty)/headRadius)*strength;
-          for(let k=landingTrail.length-1;k>=0;k--) {
-            const segment=landingTrail[k], age=tSec-segment.time;
-            const decay=smooth(1-age/tailLife);
-            if(decay<=0) continue;
-            const sx=segment.bx-segment.ax, sy=segment.by-segment.ay;
-            const projection=clamp01(((x-segment.ax)*sx+(y-segment.ay)*sy)/(sx*sx+sy*sy||1));
+          for(let k=segments.length-1;k>=0;k--) {
+            const segment=segments[k],{sx,sy,width,decay,dist2}=segment;
+            // A finite wake contributes exactly zero outside its bounding box.
+            if(x<Math.min(segment.ax,segment.bx)-width||x>Math.max(segment.ax,segment.bx)+width||
+               y<Math.min(segment.ay,segment.by)-width||y>Math.max(segment.ay,segment.by)+width)continue;
+            const projection=clamp01(((x-segment.ax)*sx+(y-segment.ay)*sy)/dist2);
             const dist=Math.hypot(x-(segment.ax+sx*projection),y-(segment.ay+sy*projection));
-            // Older portions get progressively thinner and fainter, like a meteor wake.
-            const width=tailRadius*(.30+.70*decay);
             const density=smooth(1-dist/width)*decay*(.55+.45*projection);
             trailDensity=Math.max(trailDensity,density);
           }
           reveal=Math.max(head,trailDensity*.90);
         }
         let energy=0;
-        for(const ripple of landingRipples) {
-          const age=tSec-ripple.time, distance=Math.hypot(x-ripple.x,y-ripple.y);
-          if(age<0||age>1.75||distance<1) continue;
-          const front=age*(mobile?185:255), width=mobile?32:48;
+        for(const ripple of ripples) {
+          const distance=Math.hypot(x-ripple.x,y-ripple.y);
+          if(distance<1) continue;
+          const {front,fade}=ripple,width=mobile?32:48;
           const ring=Math.exp(-Math.pow((distance-front)/width,2));
           const crest=.58+.42*Math.cos((distance-front)*.11);
-          energy=Math.max(energy,ring*crest*(1-age/1.75));
+          energy=Math.max(energy,ring*crest*fade);
         }
         if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull))+energy*.42+reveal*.66) continue;
         const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5+reveal*3);
@@ -4381,16 +4461,16 @@ SOFTWARE
 
     // Seasonal state is purely visual and independent from the saved planner light/dark preference.
     const seasonImages=[1,2,3,4,5,6,7,8];
-    let lastSeasonImage=0, seasonLoadId=0, seasonOn=false;
+    let lastSeasonImage=0, seasonLoadId=0, seasonOn=false, seasonExportImage=null;
     function setChristmasSeason(on) {
-      if(!on)for(const id of frogExitLayers.keys())clearFrogExit(id);      const root=document.documentElement;seasonOn=on;const loadId=++seasonLoadId;
+      if(!on)for(const id of frogExitLayers.keys())clearFrogExit(id);      const root=document.documentElement;seasonOn=on;seasonExportImage=null;const loadId=++seasonLoadId;
       if(on){root.dataset.season="christmas";root.style.setProperty("--christmas-image","none");
         const available=seasonImages.filter(id=>id!==lastSeasonImage); const candidates=available.length?available:seasonImages;
         const choice=candidates[Math.floor(Math.random()*candidates.length)];lastSeasonImage=choice;
         const path="assets/christmas/naiwa-"+String(choice).padStart(2,"0")+".png", picture=new Image();
-        picture.onload=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image",'url("'+path+'")');};
+        picture.onload=()=>{if(seasonOn&&loadId===seasonLoadId){seasonExportImage=picture;root.style.setProperty("--christmas-image",'url("'+path+'")');}};
         picture.onerror=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image","none");};
-        picture.src=path;
+        picture.crossOrigin="anonymous";picture.src=path;
       }else{delete root.dataset.season;root.style.removeProperty("--christmas-image");}
       for(const button of document.querySelectorAll("[data-season-toggle]")){
         button.setAttribute("aria-pressed",String(on));button.setAttribute("title",on?"恢復原本主題":"聖誕彩蛋");
