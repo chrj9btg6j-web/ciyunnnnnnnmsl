@@ -192,13 +192,6 @@
     }
     .landing-wordmark svg { display: block; width: 100%; height: auto; overflow: visible; }
     .landing-wordmark path { fill: none; stroke: currentColor; stroke-width: clamp(1.2px, .18vw, 2px); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-    .landing-tilt { position:absolute; z-index:2; top:max(16px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right)); width:44px;height:44px; display:grid;place-items:center; border:1px solid transparent; background:none;color:#696969;cursor:pointer; }
-    .landing-tilt[hidden] { display:none; }
-    .landing-tilt[aria-pressed="true"] { color:#303030;border-color:currentColor; }
-    .landing-tilt:focus-visible {outline:2px solid currentColor;outline-offset:2px}
-    .landing-tilt svg { width:23px;height:23px; fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
-    :root[data-theme="dark"] .landing-tilt {color:#b9b9b9}
-    :root[data-theme="dark"] .landing-tilt[aria-pressed="true"] {color:#f0f0f0}
     .season-frog-toggle {
       display:grid; place-items:center; width:clamp(46px,5vw,72px); height:clamp(46px,5vw,72px);
       min-width:44px; min-height:44px; padding:0; border:0; background:transparent; position:relative;
@@ -1897,7 +1890,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       --ctl-surface:#303030;--ctl-hover:#434343;--ctl-selected:#505050;
       --ctl-danger:#ffb5ae;--ctl-danger-bg:#543a37;--ctl-focus:#e0e0e0;
     }
-    :root[data-theme] body :is(.landing-enter,.glass-control,.quick-course-search>button,.quick-action,.quick-all,.quick-info,.course-action,.minor-action,.panel-close,.panel-back,.drawer-toggle,.panel-menu,.undo-board,.undo-in-panel,.toast-action,.avoid-controls button,.calendar-export-row button,.swap-option button,.tour-card button,.deadline-inline,.tour-help,.night-toggle,.density-options button,.stage-tab,.focus-variant-option,.drawer-nav-item,.appearance-toggle,.official-links a,.landing-tilt,.season-frog-toggle) {
+    :root[data-theme] body :is(.landing-enter,.glass-control,.quick-course-search>button,.quick-action,.quick-all,.quick-info,.course-action,.minor-action,.panel-close,.panel-back,.drawer-toggle,.panel-menu,.undo-board,.undo-in-panel,.toast-action,.avoid-controls button,.calendar-export-row button,.swap-option button,.tour-card button,.deadline-inline,.tour-help,.night-toggle,.density-options button,.stage-tab,.focus-variant-option,.drawer-nav-item,.appearance-toggle,.official-links a,.season-frog-toggle) {
       font-family:inherit;font-size:var(--ctl-font);font-weight:var(--ctl-weight);
       line-height:1.3;letter-spacing:0;box-shadow:none;text-shadow:none;
       -webkit-tap-highlight-color:transparent;
@@ -1926,12 +1919,12 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       padding:7px 11px;background:var(--ctl-surface);color:var(--ctl-text)
     }
     /* Tertiary: quiet text navigation, no unnecessary capsules or cards. */
-    :root[data-theme] body :is(.panel-close,.panel-back,.panel-menu,.drawer-toggle,.minor-action:not(.primary),.course-action.inspect,.quick-course-search .quick-all,.quick-course-search .quick-info,.toast-action,.avoid-edit-actions button:not(.avoid-done),.tour-card button:not(.tour-next),.tour-help,.deadline-inline,.night-toggle,.landing-tilt) {
+    :root[data-theme] body :is(.panel-close,.panel-back,.panel-menu,.drawer-toggle,.minor-action:not(.primary),.course-action.inspect,.quick-course-search .quick-all,.quick-course-search .quick-info,.toast-action,.avoid-edit-actions button:not(.avoid-done),.tour-card button:not(.tour-next),.tour-help,.deadline-inline,.night-toggle) {
       min-height:var(--ctl-h);min-width:0;padding:7px 10px;border:0;border-radius:var(--ctl-radius);
       background:transparent;color:var(--ctl-text);font-size:var(--ctl-small);
       box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
     }
-    :root[data-theme] body :is(.panel-menu,.drawer-toggle,.landing-tilt) {min-width:44px;width:44px;padding:0}
+    :root[data-theme] body :is(.panel-menu,.drawer-toggle) {min-width:44px;width:44px;padding:0}
     :root[data-theme] body :is(.tour-help,.deadline-inline) {padding-inline:4px;font-weight:var(--ctl-weight)}
     :root[data-theme] body .tour-help {color:var(--ctl-muted);text-decoration:underline;text-underline-offset:3px}
     :root[data-theme] body .deadline-inline {margin-top:0;min-height:36px;text-align:left;text-decoration:underline;text-underline-offset:3px}
@@ -1944,7 +1937,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     :root[data-theme] body .density-options {gap:2px;border:0;padding:2px;background:transparent}
     :root[data-theme] body .schedule-size :is(.night-toggle,.density-options button) {min-height:36px;min-width:0;width:auto;height:auto;padding:0 7px;border:0;border-radius:4px;background:transparent;color:var(--ctl-text);font-size:var(--ctl-small);font-weight:var(--ctl-weight)}
     :root[data-theme] body .schedule-size .night-toggle {min-height:44px;border-radius:var(--ctl-radius);max-width:none}
-    :root[data-theme] body :is(.avoid-mode-button,.night-toggle,.density-options button,.drawer-toggle,.landing-tilt)[aria-pressed="true"],
+    :root[data-theme] body :is(.avoid-mode-button,.night-toggle,.density-options button,.drawer-toggle)[aria-pressed="true"],
     :root[data-theme] body .drawer-toggle[aria-expanded="true"] {background:var(--ctl-selected);color:var(--ctl-text)}
     :root[data-theme] body .schedule-size .density-options button[aria-pressed="true"] {background:var(--ctl-primary);color:var(--ctl-on-primary)}
     :root[data-theme] body .stage-tab {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--ctl-text)}
@@ -1967,11 +1960,11 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     /* One feedback grammar. Respect the standalone mascot and its existing animation. */
     @media(hover:hover) {
       :root[data-theme] body :is(.landing-enter,.glass-control.primary,.quick-course-search>button,.quick-course-search .quick-action:not(.remove),.course-action:not(.remove):not(.inspect),.minor-action.primary:not(.danger),.avoid-controls .avoid-done,.calendar-export-row button,.swap-option button,.tour-card .tour-next,.official-links a:first-child):not(:disabled):hover {background:var(--ctl-primary-hover);color:var(--ctl-on-primary);filter:none;transform:none}
-      :root[data-theme] body :is(.panel-close,.panel-back,.panel-menu,.drawer-toggle,.minor-action:not(.primary),.course-action.inspect,.quick-course-search .quick-all,.quick-course-search .quick-info,.toast-action,.avoid-controls button:not(.avoid-done),.tour-card button:not(.tour-next),.tour-help,.deadline-inline,.night-toggle,.landing-tilt,.undo-board,.undo-in-panel,.drawer-nav-item,.appearance-toggle,.official-links a:not(:first-child),.stage-tab,.focus-variant-option,.density-options button:not([aria-pressed="true"])):not(:disabled):hover {background:var(--ctl-hover);color:var(--ctl-text);filter:none;transform:none}
+      :root[data-theme] body :is(.panel-close,.panel-back,.panel-menu,.drawer-toggle,.minor-action:not(.primary),.course-action.inspect,.quick-course-search .quick-all,.quick-course-search .quick-info,.toast-action,.avoid-controls button:not(.avoid-done),.tour-card button:not(.tour-next),.tour-help,.deadline-inline,.night-toggle,.undo-board,.undo-in-panel,.drawer-nav-item,.appearance-toggle,.official-links a:not(:first-child),.stage-tab,.focus-variant-option,.density-options button:not([aria-pressed="true"])):not(:disabled):hover {background:var(--ctl-hover);color:var(--ctl-text);filter:none;transform:none}
       :root[data-theme] body :is(.course-action.remove,.quick-course-search .quick-action.remove,.minor-action.danger,.selected-mini-row .minor-action,.clear-plan-link,.avoid-edit-actions [data-action="avoid-clear"],.focus-variant-option.is-conflict,.focus-variant-option.is-avoid):not(:disabled):hover {background:var(--ctl-danger-bg);color:var(--ctl-danger)!important;filter:none}
       :root[data-theme] body .course-context-menu button:hover .context-circle {background:var(--ctl-hover);border-color:var(--ctl-outline)}
     }
-    :root[data-theme] body :is(.landing-enter,.glass-control,.quick-course-search>button,.quick-action,.quick-all,.course-action,.minor-action,.panel-close,.panel-back,.drawer-toggle,.panel-menu,.undo-board,.undo-in-panel,.toast-action,.avoid-controls button,.calendar-export-row button,.swap-option button,.tour-card button,.deadline-inline,.tour-help,.night-toggle,.density-options button,.stage-tab,.focus-variant-option,.drawer-nav-item,.appearance-toggle,.official-links a,.landing-tilt):not(:disabled):active {transform:scale(.985);filter:none}
+    :root[data-theme] body :is(.landing-enter,.glass-control,.quick-course-search>button,.quick-action,.quick-all,.course-action,.minor-action,.panel-close,.panel-back,.drawer-toggle,.panel-menu,.undo-board,.undo-in-panel,.toast-action,.avoid-controls button,.calendar-export-row button,.swap-option button,.tour-card button,.deadline-inline,.tour-help,.night-toggle,.density-options button,.stage-tab,.focus-variant-option,.drawer-nav-item,.appearance-toggle,.official-links a):not(:disabled):active {transform:scale(.985);filter:none}
     :root[data-theme] body :is(button,a,input,select,summary):focus-visible {outline:2px solid var(--ctl-focus);outline-offset:3px;filter:none}
     :root[data-theme] body :is(button:disabled,button[aria-disabled="true"]) {opacity:.45;cursor:not-allowed;transform:none;filter:none}
     :root[data-theme] body :is(.drawer-toggle,.panel-menu) svg {width:22px;height:22px;stroke-width:1.8}
@@ -2042,7 +2035,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     :root[data-theme] body .top-tool-pair [data-panel="check"]{border:1px solid var(--ctl-outline);background:var(--ctl-surface);color:var(--ctl-text);min-height:44px;padding:7px 10px;white-space:nowrap}
     :root[data-theme] body .top-tool-pair .drawer-toggle{width:auto;min-width:74px;min-height:44px;gap:5px;flex-direction:row;padding:7px 10px;background:var(--ctl-primary);color:var(--ctl-on-primary);border:1px solid transparent}
     :root[data-theme] body .top-tool-pair .drawer-toggle[aria-expanded=true]{background:var(--ctl-primary-hover);color:var(--ctl-on-primary)}
-    @media(max-width:599px),(pointer:coarse){.landing-screen{touch-action:pinch-zoom}}
+    @media(max-width:599px),(pointer:coarse){.landing-screen{touch-action:pan-y pinch-zoom}}
     @media(max-width:620px){.topbar .top-actions{gap:6px}.top-tool-pair{gap:5px}.topbar .data-status{font-size:.72rem;white-space:normal;min-width:0}}
     .header-expand{display:none}
     @media(max-width:620px){
@@ -2060,7 +2053,6 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
 <body class="landing-active">
   <section class="landing-screen" id="landingScreen" aria-label="入口">
     <canvas class="landing-canvas" id="landingCanvas" aria-hidden="true"></canvas>
-    <button class="landing-tilt" id="landingTilt" type="button" aria-label="啟用傾斜液態互動" aria-pressed="false" title="啟用傾斜液態互動" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-26 12 12)"/><path d="M2 11c-1 4 1 8 4 10M22 13c1-4-1-8-4-10"/></svg></button>
     <!-- Naiwa sticker from TarelX/Milk-Frog, Ti. Original file: assets/generated/young/blink-v2.png. Rendered in grayscale at reduced opacity.
 MIT License
 
@@ -4121,10 +4113,7 @@ SOFTWARE
     let landingDpr = 1, landingWidth = 0, landingHeight = 0;
     let landingLast = 0, landingTime = 0;
     const landingMatrix = [], landingRipples = [], landingTrail = [];
-    const landingTilt = {enabled:false,x:0,y:0,tx:0,ty:0};
-    const landingFluid = {angle:0,velocity:0,pointerHeld:false};
     const isLandingMobile=(w,h)=>w<600||(window.matchMedia("(pointer:coarse)").matches&&Math.min(w,h)<600);
-    const landingTiltButton=document.getElementById("landingTilt");
     const landingPointer = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false, strength: 0, vs: 0};
     const landingSymbols = ["{", "}", "[", "]", "<", ">", "/", "+", "*", "=", "#", ":", ";", ".", "-", "0", "1"];
     const landingLetters = "CYUT";
@@ -4144,7 +4133,7 @@ SOFTWARE
       if (context) context.setTransform(landingDpr, 0, 0, landingDpr, 0, 0);
       landingPointer.x = landingPointer.tx = landingWidth * .24;
       landingPointer.y = landingPointer.ty = landingHeight * .58;
-      const step = isLandingMobile(landingWidth,landingHeight) ? 11 : 17;
+      const step = isLandingMobile(landingWidth,landingHeight) ? 14 : 17;
       const cols = Math.ceil(landingWidth / step) + 2, rows = Math.ceil(landingHeight / step) + 2;
       landingMatrix.length = 0; landingTrail.length=0;
       for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
@@ -4169,58 +4158,22 @@ SOFTWARE
         p.vs += ((p.active?1:0)-p.strength)*75*dt; p.vs *= Math.exp(-9*dt);
         p.strength += p.vs*dt;
         if(!p.active && Math.abs(p.strength)<.003 && Math.abs(p.vs)<.025) p.strength=p.vs=0;
-        const tiltBlend=1-Math.exp(-5*dt); landingTilt.x+=(landingTilt.tx-landingTilt.x)*tiltBlend; landingTilt.y+=(landingTilt.ty-landingTilt.y)*tiltBlend;
       }
       context.clearRect(0,0,w,h);
       context.textAlign="center"; context.textBaseline="middle";
-      context.font=(mobile?"600 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      context.font=(mobile?"500 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
       const dark=document.documentElement.dataset.theme==="dark";
       const seasonal=document.documentElement.dataset.season==="christmas";
       const mobileContrast=mobile&&!dark&&!seasonal;
       context.fillStyle=dark?"#babab9":mobileContrast?"#353535":"#575757";
       const tSec=t/1000, radius=Math.min(w,h)*(mobile?.35:.31);
-      // Mobile vessel: damped angular spring rotates gravity, not the fixed glyph grid.
-      // Concept reference: https://github.com/Azzy380/water-waves-simulation (MIT, wave grid;
-      // independent free-surface implementation here; no source or dependency imported).
-      let wetDepth=null;
-      if(mobile) {
-        const f=landingFluid, sensed=landingTilt.enabled&&Math.hypot(landingTilt.tx,landingTilt.ty)>.12;
-        const target=sensed?Math.atan2(landingTilt.tx,landingTilt.ty):
-          (f.pointerHeld&&!reduceLandingMotion?Math.max(-1.05,Math.min(1.05,(p.tx/w-.5)*2.1)):0);
-        if(dt&&!reduceLandingMotion) {
-          const error=Math.atan2(Math.sin(target-f.angle),Math.cos(target-f.angle));
-          f.velocity+=(error*25-f.velocity*6.0)*dt;
-          f.angle+=f.velocity*dt;
-        }
-        const a=reduceLandingMotion?0:f.angle,nx=Math.sin(a),ny=Math.cos(a),tx=ny,ty=-nx,cx=w*.5,cy=h*.5;
-        // The free surface is only an occupancy field. The canvas contains glyphs and
-        // transparent pixels: never paint a water body, outline, meniscus stroke or glow.
-        const moving=reduceLandingMotion?0:Math.min(1,Math.abs(f.velocity)*.72);
-        const calm=reduceLandingMotion?0:Math.min(w,h)*.037;
-        const slosh=reduceLandingMotion?0:Math.min(w,h)*.12*moving;
-        const wallSpan=Math.max(36,Math.abs(tx)*w*.5+Math.abs(ty)*h*.5);
-        const surface=s=>{
-          const k=s/wallSpan,wall=Math.min(1,Math.abs(k));
-          let displacement=calm*(Math.sin(k*2.8-tSec*2.2)+.32*Math.sin(k*6.2+tSec*1.3));
-          // Opposing wall crests and the trough follow angular momentum, not a translated grid.
-          displacement+=slosh*(.65*Math.sin(k*3.1-tSec*4.1)+.35*k*wall);
-          if(!reduceLandingMotion)for(const r of landingRipples){
-            const age=tSec-r.time;if(age<0||age>1.65)continue;
-            const impact=(r.x-cx)*tx+(r.y-cy)*ty;
-            const dist=Math.abs(s-impact),front=age*155;
-            displacement+=22*Math.exp(-age*2.1)*Math.exp(-Math.pow((dist-front)/42,2))*Math.sin((dist-front)*.10);
-          }
-          return displacement;
-        };
-        wetDepth=(x,y)=>{const dx=x-cx,dy=y-cy;return dx*nx+dy*ny-surface(dx*tx+dy*ty);};
-      }
       const strength=clamp01(p.strength);
       const tailLife=.72, headRadius=mobile?53:79, tailRadius=mobile?28:42;
       while(landingTrail.length && tSec-landingTrail[0].time>tailLife) landingTrail.shift();
       const hasPointerField=!reduceLandingMotion && (strength>.001 || landingTrail.length>0);
-      const step=mobile?11:17, labels=[], reserved=new Set();
+      const step=mobile?14:17, labels=[], reserved=new Set();
       // The animated label shares the particle grid. Reserve occupied cells for its whole typing cycle.
-      if(!mobile&&!reduceLandingMotion) for(let j=0;j<2;j++){
+      if(!reduceLandingMotion) for(let j=0;j<(mobile?1:2);j++){
         const period=7.7+j*.8,total=tSec+1.35+j*4.3,cycle=Math.floor(total/period),age=total%period;
         if(age<.13||age>3.65)continue;
         const id=cycle*17+j*7,label=landingLabels[Math.floor(unit(id+612)*landingLabels.length)],side=unit(id+425);
@@ -4236,8 +4189,6 @@ SOFTWARE
         // Fixed type grid; a moving density, glyph-phase and brightness field creates the current.
         const x=point.x, y=point.y;
         if(x>w || y>h || reserved.has(Math.floor(y/step)+":"+Math.floor(x/step))) continue;
-        const depth=wetDepth?wetDepth(x,y):null;
-        if(mobile&&depth<0)continue;
         const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
         const center=h*(.68-u*.36)+wave;
         const band=Math.max(0,1-Math.abs(y-center)/(h*(mobile?.31:.27)));
@@ -4249,16 +4200,7 @@ SOFTWARE
         const parallel=dx*Math.cos(axis)+dy*Math.sin(axis), across=-dx*Math.sin(axis)+dy*Math.cos(axis);
         const d=Math.hypot(parallel/(1+stretch),across/(1-stretch*.32));
         const pull=smooth(1-d/radius)*strength;
-        const gravity=landingTilt.enabled?Math.min(1,Math.hypot(landingTilt.x,landingTilt.y)):0;
-        let wall=0;
-        if(gravity>.02) {
-          const gx=landingTilt.x, gy=landingTilt.y;
-          const wx=gx>=0?w-x:x, wy=gy>=0?h-y:y;
-          const wallX=smooth(1-wx/(w*.23)), wallY=smooth(1-wy/(h*.23));
-          wall=Math.max(Math.abs(gx)*wallX,Math.abs(gy)*wallY);
-        }
-        const wet=depth===null?1:smooth((depth+1)/5);
-        const core=mobile?wet*(.76+.24*smooth(Math.max(0,depth)/(h*.18))):Math.max(body*(1-gravity*.28), pull*.97, wall*.90);
+        const core=Math.max(body,pull*.97);
         // Reserved grid positions emerge only around the actual pointer or its short history.
         // Segment density is evaluated in place, so even the meteor wake never moves a glyph.
         let reveal=0, trailDensity=0;
@@ -4287,26 +4229,21 @@ SOFTWARE
           const crest=.58+.42*Math.cos((distance-front)*.11);
           energy=Math.max(energy,ring*crest*(1-age/1.75));
         }
-        if(mobile) {
-          // Fully packed glyphs reveal the water mass and the moving crest; rare pores are code, not a painted fill.
-          const texture=.5+.5*Math.sin(depth*.083+Math.sin(x*.032+tSec*1.5)*1.2-tSec*3.1);
-          if(depth<0 || point.seed>(.89+.065*texture+.045*energy)*wet)continue;
-        } else if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull,wall))+energy*.42+reveal*.66) continue;
+        if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull))+energy*.42+reveal*.66) continue;
         const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5+reveal*3);
         const isCore=(core>.42 || energy>.30 || reveal>.15) && (point.seed<.83 || reveal>.40);
         const glyph=isCore?landingSymbols[(glyphPhase+point.glyph)%landingSymbols.length]:landingLetters[(glyphPhase+point.glyph)%4];
         // Only the marks are attenuated behind the centered content; no glows or blur.
         const behind=Math.pow((x-w/2)/(w*(mobile?.47:.36)),2)+Math.pow((y-h/2)/(h*.23),2);
         const clear=mobile?(.23+.77*smooth(behind*1.30)):(.28+.72*smooth(behind*.83));
-        const alpha=mobile?(.56+core*.36+energy*.11)*clear*wet:(.065+core*.35+energy*.23+stretch*.07*pull+reveal*.39)*clear;
-        context.globalAlpha=Math.min(mobile?.92:.68,alpha);
+        const alpha=(.065+core*.35+energy*.23+stretch*.07*pull+reveal*.39)*clear;
+        context.globalAlpha=Math.min(.68,alpha);
         context.fillText(glyph,x,y);
       }
       context.globalAlpha=1;
       for(const label of labels){
         const count=Math.min(label.chars.length,Math.floor(label.age/.115));
         const y=(label.row+.5)*step;
-        if(wetDepth&&wetDepth((label.col+2)*step,y)<10)continue;
         let column=label.col;
         context.globalAlpha=label.opacity;context.textAlign="center";context.font=(mobile?"500 10px ":"500 11px ")+"ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
         for(let i=0;i<count;i++){
@@ -4314,9 +4251,7 @@ SOFTWARE
           context.fillText(char,(column+width/2)*step,y);column+=width;
         }
         if(count<label.chars.length||Math.floor(label.age*2)%2===0)context.fillText("▏",(column+.5)*step,y);
-        if(!mobile){context.strokeStyle=dark?"#babab9":"#575757";
-        context.beginPath();context.moveTo(label.col*step+3,y+6);
-        context.lineTo(label.col*step+Math.min(36,count*4)+3,y+6);context.stroke();}
+        if(!mobile){context.strokeStyle=dark?"#babab9":"#575757";context.beginPath();context.moveTo(label.col*step+3,y+6);context.lineTo(label.col*step+Math.min(36,count*4)+3,y+6);context.stroke();}
         context.globalAlpha=1;
       }
       while(landingRipples.length && tSec-landingRipples[0].time>1.75) landingRipples.shift();
@@ -4358,39 +4293,12 @@ SOFTWARE
       landingPointer.tx=nx; landingPointer.ty=ny;
       landingPointer.active=true;
       if(event.type==="pointerdown") {
-        landingFluid.pointerHeld=true;
         landingRipples.push({x:landingPointer.tx,y:landingPointer.ty,time:landingTime/1000});
         if(landingRipples.length>4) landingRipples.shift();
       }
       requestLandingMatrixPaint();
     }
-    function resetLandingPointer(event) { landingFluid.pointerHeld=false;if(event && event.type==="pointerup" && event.pointerType==="mouse") return; landingPointer.active=false; }
-    function orientLanding(event) {
-      if(!landingTilt.enabled || !landingIsActive || reduceLandingMotion || event.gamma==null || event.beta==null) return;
-      const gamma=event.gamma*Math.PI/180;
-      const beta=event.beta*Math.PI/180;
-      const angle=((screen.orientation && screen.orientation.angle)||window.orientation||0)*Math.PI/180;
-      const gx=Math.sin(gamma)*Math.cos(beta), gy=Math.sin(beta);
-      landingTilt.tx=gx*Math.cos(angle)+gy*Math.sin(angle);
-      landingTilt.ty=gy*Math.cos(angle)-gx*Math.sin(angle);
-    }
-    async function enableLandingTilt() {
-      if(!landingIsActive || reduceLandingMotion || !landingTiltButton || !window.DeviceOrientationEvent) return;
-      if(landingTilt.enabled) {
-        landingTilt.enabled=false; landingTilt.tx=landingTilt.ty=0;
-        window.removeEventListener("deviceorientation",orientLanding); landingTiltButton.setAttribute("aria-pressed","false");landingTiltButton.setAttribute("aria-label","啟用傾斜液態互動");return;
-      }
-      try {
-        if(typeof window.DeviceOrientationEvent.requestPermission==="function") {
-          const permission=await window.DeviceOrientationEvent.requestPermission();
-          if(permission!=="granted"){landingTiltButton.setAttribute("aria-label","未獲傾斜感應權限");return;}
-        }
-        if(!landingIsActive) return;
-        landingTilt.enabled=true; landingTiltButton.setAttribute("aria-pressed","true");
-        landingTiltButton.setAttribute("aria-label","關閉傾斜液態互動");
-        window.addEventListener("deviceorientation",orientLanding,{passive:true});
-      } catch(_) {landingTiltButton.setAttribute("aria-label","傾斜感應無法啟用");}
-    }
+    function resetLandingPointer(event) {if(event && event.type==="pointerup" && event.pointerType==="mouse") return; landingPointer.active=false;}
     function visibilityLanding() {
       if(document.hidden && landingFrame) { window.cancelAnimationFrame(landingFrame); landingFrame=0; landingLast=0; landingPointer.active=false; landingPointer.strength=landingPointer.vs=0; landingTrail.length=0; }
       else requestLandingMatrixPaint();
@@ -4493,7 +4401,6 @@ SOFTWARE
       const logo=document.querySelector('.landing-wordmark'), logoRect=logo?logo.getBoundingClientRect():null;
       landingIsActive = false;
       if (landingFrame) window.cancelAnimationFrame(landingFrame);
-      window.removeEventListener("deviceorientation",orientLanding); landingTilt.enabled=false;
       document.removeEventListener("visibilitychange", visibilityLanding); window.removeEventListener("resize", sizeLandingCanvas);
       enterPlanner.setAttribute("aria-disabled", "true");
       enterPlanner.tabIndex = -1;
@@ -4514,7 +4421,6 @@ SOFTWARE
         landingScreen.addEventListener("pointerdown",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointermove",updateLandingPointer,{passive:true});landingScreen.addEventListener("pointerup",resetLandingPointer,{passive:true});landingScreen.addEventListener("pointercancel",resetLandingPointer,{passive:true});
         landingScreen.addEventListener("pointerleave", resetLandingPointer, {passive: true});
       }
-      if(landingTiltButton && !reduceLandingMotion && window.DeviceOrientationEvent && window.matchMedia("(pointer: coarse)").matches) {landingTiltButton.hidden=false; landingTiltButton.addEventListener("click",enableLandingTilt);}
       document.addEventListener("visibilitychange", visibilityLanding);
       requestLandingMatrixPaint();
       enterPlanner.addEventListener("click", leaveLanding);
