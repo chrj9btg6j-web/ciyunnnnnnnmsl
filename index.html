@@ -3422,7 +3422,7 @@ SOFTWARE
       function wrap(str,maxWidth,size,weight=600) {
         m.font=weight+" "+size+"px "+font;
         const lines=[];let line="";
-        for(const char of Array.from(String(str||""))){
+        for(const char of (String(str||"").match(/\s*[（(][^）)]*[）)]|[^]/gu)||[])){
           if(line && m.measureText(line+char).width>maxWidth){lines.push(line);line=char;}
           else line+=char;
         }
@@ -3435,7 +3435,8 @@ SOFTWARE
           const key=day+"-"+p, list=(keys.get(key)||[]).map(course=>{
             const names=wrap(course.name,colW-30,22,650);
             const meeting=meetingAt(course,day,p);
-            const meta=course.code+(meeting&&meeting.location!=="校內教室"?" · "+meeting.location:"");
+            const status=[result.conflictKeys.has(key)?"衝堂":"",avoidSlots.has(key)?"避開重疊":""].filter(Boolean).join(" · ");
+            const meta=course.code+(meeting&&meeting.location!=="校內教室"?" · "+meeting.location:"")+(status?" · "+status:"");
             const metas=wrap(meta,colW-30,15,500);
             const h=18+names.length*27+metas.length*19;
             return {course,names,metas,h};
