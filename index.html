@@ -1728,8 +1728,6 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     .course-context-hint{font-size:.69rem;color:var(--muted);line-height:1.35;white-space:nowrap;align-self:center;flex:0 0 auto;min-width:max-content}
     @media(max-width:480px){.course-context-hint{white-space:normal;min-width:0;max-width:calc(100% - 56px)}}
     .course-context-hint[hidden],.course-context-menu[hidden]{display:none!important}
-    .course-context-hint .context-hint-touch{display:none}
-    @media(pointer:coarse),(hover:none){.course-context-hint .context-hint-touch{display:inline}.course-context-hint .context-hint-desktop{display:none}}
     .course-context-menu{position:fixed;z-index:80;display:flex;flex-direction:column;gap:8px;min-width:150px;max-width:calc(100vw - 16px);padding:4px;pointer-events:none;color:var(--ink)}
     .course-context-menu button{background:transparent;border:0;padding:0 0 0 4px;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:auto;color:inherit;outline-offset:4px;border-radius:24px;transform-origin:right center;animation:slot-context-enter 220ms cubic-bezier(.18,1.12,.35,1) both}
     .course-context-menu button:nth-child(2){animation-delay:40ms;margin-right:9px}
@@ -2153,7 +2151,7 @@ SOFTWARE
                 <div class="schedule-focus-options" id="scheduleFocusOptions" aria-label="其他時段" hidden></div>
               </div>
               <span class="drag-status" id="dragStatus" role="status" aria-live="polite"></span>
-              <span class="course-context-hint" id="courseContextHint" hidden><span class="context-hint-desktop">右鍵課程可開啟操作選單</span><span class="context-hint-touch">點按課程可開啟操作選單</span></span>
+              <span class="course-context-hint" id="courseContextHint" hidden>點按課程可開啟操作選單</span>
 <button type="button" class="season-frog-toggle app-frog-toggle" data-season-toggle aria-label="切換聖誕主題" aria-pressed="false" title="聖誕彩蛋"><img src="https://raw.githubusercontent.com/TarelX/Milk-Frog/main/assets/generated/young/blink-v2.png" alt="" aria-hidden="true" width="1254" height="1254" decoding="async" referrerpolicy="no-referrer"></button>
             </div>
           </div>
@@ -2780,7 +2778,7 @@ SOFTWARE
             if(isAvoid)classes.push("avoid-overlap");
             if (isFocused) classes.push("focused-slot");
             if (isRelated) classes.push("related-slot");
-            return '<button class="' + classes.join(" ") + '" type="button" data-detail="' + course.id + '" aria-haspopup="menu" aria-controls="courseContextMenu" aria-expanded="false" aria-keyshortcuts="Shift+F10" aria-describedby="courseContextHint" aria-label="查看 ' + escapeHtml(course.name+" · "+stageLabel(course)+(isConflict?" · 衝堂":"")+(isAvoid?" · 避開時段":"")) + '">' +
+            return '<button class="' + classes.join(" ") + '" type="button" data-detail="' + course.id + '" aria-haspopup="menu" aria-controls="courseContextMenu" aria-expanded="false" aria-keyshortcuts="Shift+F10" aria-describedby="courseContextHint" aria-label="操作 ' + escapeHtml(course.name+" · "+stageLabel(course)+(isConflict?" · 衝堂":"")+(isAvoid?" · 避開時段":"")) + '">' +
               "<span>" + escapeHtml(course.name.length > 11 ? course.name.slice(0, 11) + "…" : course.name) + "</span>" +
               "<small class=\"slot-category\">" + escapeHtml(stageLabel(course)+(isConflict?" · 衝堂":"")+(isAvoid?" · 避開":"")) + "</small><small>" + escapeHtml(course.code) + " · " + escapeHtml(periodText) + (meeting?.location === "校內教室" || !meeting ? "" : " · " + escapeHtml(meeting.location)) + "</small></button>";
           }).join("");
@@ -3869,7 +3867,14 @@ SOFTWARE
       swapButton.title=options.length?"":"沒有其他可選班次";
       slot.setAttribute("aria-expanded","true");
       courseContextMenu.hidden=false;
-      const b=slot.getBoundingClientRect(),mw=courseContextMenu.offsetWidth,mh=courseContextMenu.offsetHeight;
+      positionCourseContext();
+      if(keyboard)courseContextMenu.querySelector('[data-context-action="remove"]').focus({preventScroll:true});
+      return true;
+    }
+    function positionCourseContext(){
+      if(courseContextMenu.hidden)return;
+      if(!contextAnchor?.isConnected){closeCourseContext();return;}
+      const b=contextAnchor.getBoundingClientRect(),mw=courseContextMenu.offsetWidth,mh=courseContextMenu.offsetHeight;
       const vw=document.documentElement.clientWidth,vh=window.innerHeight,margin=8;
       const fitsLeft=b.left>=mw+margin, fitsRight=vw-b.right>=mw+margin;
       const leftPreferred=fitsLeft||(!fitsRight&&b.left>vw-b.right);
@@ -3878,14 +3883,12 @@ SOFTWARE
       x=Math.max(margin,Math.min(vw-mw-margin,x));
       const y=Math.max(margin,Math.min(vh-mh-margin,b.top+(b.height-mh)/2));
       courseContextMenu.style.left=x+"px";courseContextMenu.style.top=y+"px";
-      if(keyboard)courseContextMenu.querySelector('[data-context-action="remove"]').focus({preventScroll:true});
-      return true;
     }
     scheduleBody.addEventListener("contextmenu",event=>{
       const slot=event.target.closest(".slot[data-detail]");
       if(!slot)return;
       event.preventDefault();
-      if(event.pointerType==="touch"||event.pointerType==="pen"||(!event.pointerType&&window.matchMedia("(pointer:coarse)").matches))return;
+      if(avoidMode)return;
       suppressScheduleClickUntil=Date.now()+350;
       openCourseContext(slot);
     });
@@ -3918,10 +3921,13 @@ SOFTWARE
       if(event.key==="Tab")closeCourseContext();
     });
     document.addEventListener("pointerdown",event=>{
-      if(!courseContextMenu.hidden&&!courseContextMenu.contains(event.target))closeCourseContext();
+      if(!courseContextMenu.hidden&&!courseContextMenu.contains(event.target)&&!contextAnchor?.contains(event.target))closeCourseContext();
     },{capture:true,passive:true});
-    window.addEventListener("scroll",()=>{closeCourseContext();},{capture:true,passive:true});
-    window.addEventListener("resize",()=>{closeCourseContext();},{passive:true});
+    document.addEventListener("click",event=>{
+      if(!courseContextMenu.hidden&&!courseContextMenu.contains(event.target)&&!event.target.closest?.(".slot[data-detail]"))closeCourseContext();
+    },{capture:true,passive:true});
+    window.addEventListener("scroll",positionCourseContext,{capture:true,passive:true});
+    window.addEventListener("resize",positionCourseContext,{passive:true});
     document.addEventListener("keydown",event=>{
       if(event.key==="Escape"&&!courseContextMenu.hidden){
         event.preventDefault();event.stopImmediatePropagation();closeCourseContext(true);
@@ -3935,11 +3941,9 @@ SOFTWARE
       event.stopPropagation();
       const course = byId.get(slot.dataset.detail);
       if (!course) return;
-      // Touch taps open the action menu; preview selection, mouse and keyboard retain their original handlers.
-      const isTouchTap=event.pointerType==="touch"||event.pointerType==="pen"||(!event.pointerType&&event.detail>0&&window.matchMedia("(pointer:coarse)").matches);
-      if(isTouchTap&&!avoidMode&&!scheduleFocusId&&selectedIds.has(course.id)){event.preventDefault();openCourseContext(slot);return;}
-      if(scheduleFocusId){clearCourseDistribution();scheduleBody.querySelector('[data-detail="'+course.id+'"]')?.focus({preventScroll:true});}
-      setPanel("detail",course.id);
+      // Scheduled cards use the same three actions for mouse, touch and keyboard.
+      // Unconfirmed preview buttons have their own data-action, and avoid-mode capture has priority.
+      if(!avoidMode&&selectedIds.has(course.id)){event.preventDefault();openCourseContext(slot,event.detail===0);return;}
     });
 
     scheduleBody.addEventListener("dragover", function(event) {
@@ -4429,7 +4433,7 @@ SOFTWARE
 
     const tourKey="cyut-planner-guide-v2",tour=document.getElementById("firstUseTour");
     const guide=[{target:"#quickCourseInput",title:"選課輸入",text:"輸入課號、課名或老師姓名，可直接搜尋並預覽各班次。"},
-      {target:".calendar-scroll",title:"新增／刪除課程",text:"搜尋後選擇時段並確認加入；已排課程用右鍵（手機點按），即可移除、更換時段或查看資料。",crop:true},
+      {target:".calendar-scroll",title:"新增／刪除課程",text:"搜尋後選擇時段並確認加入；點按已排課程，即可移除、更換時段或查看資料。",crop:true},
       {target:"#avoidModeButton",title:"避開時段自訂",text:"框選或點選不想上課的時段，與課程重疊時會提醒。"},
       {target:'[data-panel="check"]',title:"學分與衝堂",text:"查看已試排學分、時間衝堂與避開時段。"}];
     let tourIndex=0,tourPrevious=null,tourBeforeScroll=0,tourPending=0;
