@@ -2089,7 +2089,7 @@ SOFTWARE
             <div>
               <div class="board-title-line"><h2>我的課表</h2><button type="button" id="openTour" class="tour-help" data-action="drawer-help">如何使用？</button></div><button class="deadline-inline" type="button" data-panel="dates" id="deadlineInline">選課時間</button>
             </div>
-            <div class="board-tools"><div class="avoid-controls"><button id="avoidModeButton" type="button" class="avoid-mode-button" data-action="avoid-mode" aria-pressed="false">避開時段</button><div id="avoidEditActions" class="avoid-edit-actions" hidden><button type="button" data-action="avoid-undo" id="avoidUndo" disabled>復原</button><button type="button" data-action="avoid-clear">清除</button><button type="button" data-action="avoid-cancel">取消</button><button class="avoid-done" type="button" data-action="avoid-done">完成</button></div><p id="avoidModeHint" class="avoid-mode-hint" hidden role="status">拖曳框選或點按格子，再按完成。</p></div><button type="button" class="undo-board" id="undoBoard" data-action="undo-plan" hidden aria-label="復原上一次移除或更換課程">↶ 復原操作</button>
+            <div class="board-tools"><div class="avoid-controls"><button id="avoidModeButton" type="button" class="avoid-mode-button" data-action="avoid-mode" aria-pressed="false">避開時段</button><div id="avoidEditActions" class="avoid-edit-actions" hidden><button type="button" data-action="avoid-clear" id="avoidReset" aria-label="重置避開時段">重置</button><button type="button" data-action="avoid-cancel">取消</button><button class="avoid-done" type="button" data-action="avoid-done">完成</button></div><p id="avoidModeHint" class="avoid-mode-hint" hidden role="status">拖曳框選或點按格子，再按完成。</p></div><button type="button" class="undo-board" id="undoBoard" data-action="undo-plan" hidden aria-label="復原上一次移除或更換課程">↶ 復原操作</button>
               <div class="board-metrics" aria-live="polite">
                 <div class="metric"><small>試排課程</small><strong id="metricCourses">0</strong></div>
                 <div class="metric"><small>試排學分</small><strong id="metricCredits">0</strong></div>
@@ -2224,7 +2224,7 @@ SOFTWARE
     const reportKey = "cyut-115-2-planner-reports";
     const scheduleScaleKey = "cyut-115-1-schedule-scale-v2";
     const avoidKey = "cyut-115-2-avoid-periods-v1";
-    let avoidSlots=readAvoidSlots(), avoidDraft=new Set(), avoidMode=false, avoidHistory=[], avoidGesture=null, avoidSuppressClickUntil=0, avoidKeyboardKey="一-1";
+    let avoidSlots=readAvoidSlots(), avoidDraft=new Set(), avoidMode=false, avoidGesture=null, avoidSuppressClickUntil=0, avoidKeyboardKey="一-1";
     let selectedIds = readSelected();
 
     function readSelected() {
@@ -3474,8 +3474,8 @@ SOFTWARE
       if(action==="avoid-mode"){beginAvoidMode();return;}
       if(action==="avoid-done"){finishAvoidMode(true);return;}
       if(action==="avoid-cancel"){finishAvoidMode(false);return;}
-      if(action==="avoid-undo"){const previous=avoidHistory.pop();if(previous){avoidDraft=previous;paintAvoidDraft();}return;}
-      if(action==="avoid-clear"){if(avoidDraft.size){avoidHistory.push(new Set(avoidDraft));avoidDraft.clear();paintAvoidDraft();}return;}
+
+      if(action==="avoid-clear"){if(avoidDraft.size){avoidDraft.clear();paintAvoidDraft();}return;}
       if(action==="export-calendar"){exportCourseCalendar();return;}
       if(action==="drawer-help"){setPanel(null);startTour(true);return;}
       if(action==="drawer-theme"){const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";writeStore("cyut-planner-theme",theme);applyTheme(theme);return;}
@@ -3594,22 +3594,22 @@ SOFTWARE
     });
 
     function syncAvoidToolbar(){
-      const modeButton=document.getElementById("avoidModeButton"),editActions=document.getElementById("avoidEditActions"),legend=document.getElementById("avoidLegend"),hint=document.getElementById("avoidModeHint"),undo=document.getElementById("avoidUndo");
+      const modeButton=document.getElementById("avoidModeButton"),editActions=document.getElementById("avoidEditActions"),legend=document.getElementById("avoidLegend"),hint=document.getElementById("avoidModeHint"),reset=document.getElementById("avoidReset");
       const count=avoidMode?avoidDraft.size:avoidSlots.size;
       modeButton.textContent="避開時段"+(count?" · "+count:"");modeButton.setAttribute("aria-pressed",String(avoidMode));
-      editActions.hidden=!avoidMode;legend.hidden=!count;hint.hidden=!avoidMode;undo.disabled=!avoidHistory.length;
+      editActions.hidden=!avoidMode;legend.hidden=!count;hint.hidden=!avoidMode;reset.disabled=!count;
       hint.textContent=(window.matchMedia("(pointer:coarse)").matches?"點按格子選取或取消":"拖曳框選、單點格子；鍵盤方向鍵與空白鍵可操作")+"，再按完成。";
     }
     function beginAvoidMode(){
       if(avoidMode){finishAvoidMode(false);return;}
       closeCourseContext();cancelSlotHold(true);if(activePanel==='focus')setPanel(null);resetCoursePreview();
-      avoidMode=true;avoidDraft=new Set(avoidSlots);avoidHistory=[];avoidKeyboardKey="一-1";
+      avoidMode=true;avoidDraft=new Set(avoidSlots);avoidKeyboardKey="一-1";
       renderBoard();
     }
     function finishAvoidMode(save){
       if(!avoidMode)return;
       if(save){avoidSlots=new Set(avoidDraft);writeStore(avoidKey,JSON.stringify(Array.from(avoidSlots)));}
-      avoidMode=false;avoidDraft=new Set();avoidGesture=null;avoidHistory=[];avoidSuppressClickUntil=0;
+      avoidMode=false;avoidDraft=new Set();avoidGesture=null;avoidSuppressClickUntil=0;
       refreshAfterSelectionChange();
       document.getElementById("avoidModeButton")?.focus({preventScroll:true});
       if(save)showToast(avoidSlots.size?"已設定 "+avoidSlots.size+" 節避開時段":"已清除避開時段");
@@ -3630,7 +3630,6 @@ SOFTWARE
     function toggleAvoidCell(cell){
       if(!avoidMode||!cell)return;
       const key=keyForAvoidCell(cell);
-      avoidHistory.push(new Set(avoidDraft));
       if(avoidDraft.has(key))avoidDraft.delete(key);else avoidDraft.add(key);
       paintAvoidDraft();
     }
@@ -3663,7 +3662,6 @@ SOFTWARE
       if(!avoidGesture||event.pointerId!==avoidGesture.id)return;
       const previous=avoidGesture.before;avoidGesture=null;
       if(type==="pointercancel")avoidDraft=previous;
-      else if(previous.size!==avoidDraft.size||Array.from(previous).some(k=>!avoidDraft.has(k)))avoidHistory.push(previous);
       avoidSuppressClickUntil=Date.now()+350;
       paintAvoidDraft();event.preventDefault();event.stopPropagation();
     },true));
