@@ -1086,7 +1086,7 @@
     .course-card .code { color: var(--sky-deep); font-size: .7rem; letter-spacing: .06em; }
     .course-card .credits { flex: none; color: var(--muted); font-size: .7rem; }
     .course-path { margin-top: 5px; color: var(--sky-deep); font-size: .67rem; line-height: 1.35; }
-    .density-options { display:inline-flex; align-items:center; gap:1px; border:1px solid currentColor; border-radius:999px; padding:1px; }
+    .density-options { display:inline-flex; align-items:center; gap:1px; border:0; padding:1px; }
     .schedule-board .schedule-size .density-options button { min-width:0; width:auto; padding-inline:.42rem; white-space:nowrap; }
     @media (max-width: 580px) {
       .schedule-board .board-tools { flex-wrap:wrap; min-width:0; }
@@ -1929,7 +1929,7 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     :root[data-theme] body .drawer-nav-item {border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ctl-text);padding:10px 6px;min-height:66px}
     :root[data-theme] body .appearance-toggle {border-radius:var(--ctl-radius);border:0;background:transparent;color:var(--ctl-text);min-height:var(--ctl-h)}
     /* State controls share a visible selected style; compact density is intentionally a segmented control. */
-    :root[data-theme] body .density-options {gap:2px;border:1px solid var(--ctl-outline);border-radius:var(--ctl-radius);padding:2px;background:var(--ctl-surface)}
+    :root[data-theme] body .density-options {gap:2px;border:0;padding:2px;background:transparent}
     :root[data-theme] body .schedule-size :is(.night-toggle,.density-options button) {min-height:36px;min-width:0;width:auto;height:auto;padding:0 7px;border:0;border-radius:4px;background:transparent;color:var(--ctl-text);font-size:var(--ctl-small);font-weight:var(--ctl-weight)}
     :root[data-theme] body .schedule-size .night-toggle {min-height:44px;border-radius:var(--ctl-radius);max-width:none}
     :root[data-theme] body :is(.avoid-mode-button,.night-toggle,.density-options button,.drawer-toggle,.landing-tilt)[aria-pressed="true"],
