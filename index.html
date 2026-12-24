@@ -2017,6 +2017,10 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       .panel-inner[data-route-motion]>.date-list{animation:none}
       :root[data-theme] .panel-frame{backdrop-filter:blur(14px) saturate(1.08);-webkit-backdrop-filter:blur(14px) saturate(1.08)}
     }
+    /* A small screen needs stronger foreground marks, not a white wash. */
+    @media(max-width:599px){
+      :root[data-theme="light"]:not([data-season]) .landing-screen{background:#e5e5e5}
+    }
     @media (prefers-reduced-transparency:reduce) {
       :root[data-theme] .panel-frame {backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
     }
@@ -4025,7 +4029,8 @@ SOFTWARE
       context.font=(mobile?"500 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
       const dark=document.documentElement.dataset.theme==="dark";
       const seasonal=document.documentElement.dataset.season==="christmas";
-      context.fillStyle=seasonal?(dark?"#b0c7b3":"#658373"):(dark?"#babab9":"#575757");
+      const mobileContrast=mobile&&!dark&&!seasonal;
+      context.fillStyle=seasonal?(dark?"#b0c7b3":"#658373"):(dark?"#babab9":mobileContrast?"#353535":"#575757");
       const tSec=t/1000, radius=Math.min(w,h)*(mobile?.35:.31);
       const strength=clamp01(p.strength);
       const tailLife=.72, headRadius=mobile?53:79, tailRadius=mobile?28:42;
@@ -4097,14 +4102,14 @@ SOFTWARE
           const crest=.58+.42*Math.cos((distance-front)*.11);
           energy=Math.max(energy,ring*crest*(1-age/1.75));
         }
-        if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull,wall))+energy*.42+reveal*.66) continue;
+        if(point.seed > (mobileContrast?.065:.035)+core*(mobileContrast?.97:.85)*(.25+.75*Math.max(ends,pull,wall))+energy*.42+reveal*.66) continue;
         const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5+reveal*3);
         const isCore=(core>.42 || energy>.30 || reveal>.15) && (point.seed<.83 || reveal>.40);
         const glyph=isCore?landingSymbols[(glyphPhase+point.glyph)%landingSymbols.length]:landingLetters[(glyphPhase+point.glyph)%4];
         // Only the marks are attenuated behind the centered content; no glows or blur.
         const behind=Math.pow((x-w/2)/(w*(mobile?.47:.36)),2)+Math.pow((y-h/2)/(h*.23),2);
         const clear=.28+.72*smooth(behind*.83);
-        const alpha=(.065+core*.35+energy*.23+stretch*.07*pull+reveal*.39)*clear;
+        const alpha=((mobileContrast?.14:.065)+core*(mobileContrast?.49:.35)+energy*.23+stretch*.07*pull+reveal*.39)*clear;
         context.globalAlpha=Math.min(.68,alpha);
         context.fillText(glyph,x,y);
       }
