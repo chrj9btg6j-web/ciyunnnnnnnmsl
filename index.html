@@ -3615,7 +3615,7 @@ SOFTWARE
         link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
         showToast("已輸出課表圖片。");
-      } catch(error) {showToast("無法輸出圖片，請稍後再試。");}
+      } catch(error) {console.warn("Timetable export",error);showToast("無法輸出圖片，請稍後再試。");}
     }
 
     function exportPlan() {
@@ -4446,7 +4446,7 @@ SOFTWARE
         const path="assets/christmas/naiwa-"+String(choice).padStart(2,"0")+".png", picture=new Image();
         picture.onload=()=>{if(seasonOn&&loadId===seasonLoadId){seasonExportImage=picture;root.style.setProperty("--christmas-image",'url("'+path+'")');}};
         picture.onerror=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image","none");};
-        picture.src=path;
+        picture.crossOrigin="anonymous";picture.src=path;
       }else{delete root.dataset.season;root.style.removeProperty("--christmas-image");}
       for(const button of document.querySelectorAll("[data-season-toggle]")){
         button.setAttribute("aria-pressed",String(on));button.setAttribute("title",on?"恢復原本主題":"聖誕彩蛋");
