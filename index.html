@@ -1707,6 +1707,13 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     .schedule td[data-day].avoid-marked{background-color:#b5534812;background-image:repeating-linear-gradient(135deg,transparent 0 7px,#ae565233 7px 9px);position:relative}
     :root[data-theme="dark"] .schedule td[data-day].avoid-marked{background-color:#cf77751c;background-image:repeating-linear-gradient(135deg,transparent 0 7px,#e1928e38 7px 9px)}
     .avoid-cell-label{display:block;text-align:center;margin:5px auto;color:#a44843;font-size:.66rem;font-weight:650;pointer-events:none}
+    .avoid-saved-target{display:block;width:100%;min-height:44px;border:0;background:transparent;color:#a44843;text-align:center;font:inherit;font-size:.67rem;font-weight:650;cursor:pointer;padding:3px 2px}
+    .avoid-saved-target:focus-visible{outline:2px solid var(--ctl-focus,#555);outline-offset:-2px}
+    .schedule td.avoid-context-selected{box-shadow:inset 0 0 0 2px #b83c40}
+    :root[data-theme="dark"] .avoid-saved-target{color:#f0aaa4}
+    .avoid-context-menu button .context-circle{animation:avoid-cross-pop 240ms cubic-bezier(.18,1.12,.35,1) both}
+    @keyframes avoid-cross-pop{from{transform:rotate(-100deg) scale(.3);opacity:0}to{transform:rotate(0) scale(1);opacity:1}}
+    @media(prefers-reduced-motion:reduce){.avoid-context-menu button .context-circle{animation:none}}
     :root[data-theme="dark"] .avoid-cell-label{color:#f0aaa4}
     .schedule .slot.avoid-overlap{outline:2px dashed #bd5b52;outline-offset:-2px}
     :root[data-theme="dark"] .schedule .slot.avoid-overlap{outline-color:#f1a19a}
@@ -2111,7 +2118,7 @@ SOFTWARE
             <div>
               <div class="board-title-line"><h2>我的課表</h2><button type="button" id="openTour" class="tour-help" data-action="drawer-help">如何使用？</button></div><button class="deadline-inline" type="button" data-panel="dates" id="deadlineInline">選課時間</button>
             </div>
-            <div class="board-tools"><div class="avoid-controls"><button id="avoidModeButton" type="button" class="avoid-mode-button" data-action="avoid-mode" aria-pressed="false">避開時段</button><div id="avoidEditActions" class="avoid-edit-actions" hidden><button type="button" data-action="avoid-clear" id="avoidReset" aria-label="清除避開時段">清除</button><button type="button" data-action="avoid-cancel">取消</button><button class="avoid-done" type="button" data-action="avoid-done">完成</button></div><p id="avoidModeHint" class="avoid-mode-hint" hidden role="status">拖曳框選或點按格子，再按完成。</p></div><button type="button" class="undo-board" id="undoBoard" data-action="undo-plan" hidden aria-label="復原上一次移除或更換課程">↶ 復原操作</button>
+            <div class="board-tools"><div class="avoid-controls"><button id="avoidModeButton" type="button" class="avoid-mode-button" data-action="avoid-mode" aria-pressed="false">避開時段</button><div id="avoidEditActions" class="avoid-edit-actions" hidden><button type="button" data-action="avoid-clear" id="avoidReset" aria-label="清除所有避開時段">清除全部</button><button class="avoid-done" type="button" data-action="avoid-done">完成</button></div><p id="avoidModeHint" class="avoid-mode-hint" hidden role="status">拖曳框選或點按格子，再按完成。</p></div><button type="button" class="undo-board" id="undoBoard" data-action="undo-plan" hidden aria-label="復原上一次移除或更換課程">↶ 復原操作</button>
               <div class="board-metrics" aria-live="polite">
                 <div class="metric"><small>試排課程</small><strong id="metricCourses">0</strong></div>
                 <div class="metric"><small>試排學分</small><strong id="metricCredits">0</strong></div>
@@ -2174,6 +2181,7 @@ SOFTWARE
     <button type="button" role="menuitem" data-context-action="swap" aria-label="選擇其他時段"><span class="context-label">選擇其他時段</span><span class="context-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12L15 14"/></svg></span></button>
     <button type="button" role="menuitem" data-context-action="detail" aria-label="查看課程資料"><span class="context-label">查看課程資料</span><span class="context-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.5h.01"/></svg></span></button>
   </div>
+  <div id="avoidContextMenu" class="course-context-menu avoid-context-menu" role="menu" aria-label="避開時段操作" hidden><button type="button" role="menuitem" id="avoidRemoveSelected" aria-label="移除避開時段"><span class="context-label">移除避開時段</span><span class="context-circle context-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></span></button></div>
   <div class="toast" id="toast"><span id="toastMessage" role="status" aria-live="polite"></span><button type="button" id="toastAction" class="toast-action" hidden></button></div>
 
 <div id="firstUseTour" class="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourDescription" hidden><div class="tour-spot" aria-hidden="true"></div><section class="tour-card"><div class="tour-top"><span class="tour-step" aria-live="polite"></span><button type="button" data-tour="skip" aria-label="略過使用說明">略過</button></div><h2 id="tourTitle"></h2><p id="tourDescription"></p><div class="tour-actions"><button type="button" data-tour="back">上一步</button><button type="button" data-tour="next" class="tour-next">下一步</button></div></section></div>
@@ -2724,6 +2732,7 @@ SOFTWARE
 
     function renderBoard() {
       if(courseContextMenu && !courseContextMenu.hidden)closeCourseContext();
+      closeAvoidContext();
       const result = audit();
       const avoidDisplay=avoidMode?avoidDraft:avoidSlots;
       const focusCourse = byId.get(scheduleFocusId) || null;
@@ -2787,7 +2796,8 @@ SOFTWARE
           const variants = renderVariantSlot(variantGroups.get(key), focusCourse, key);
           const marked=avoidDisplay.has(key),cellClass=(result.conflictKeys.has(key)?"has-conflict ":"")+(marked?"avoid-marked":"");
           const cellAttrs=avoidMode?' tabindex="'+(avoidKeyboardKey===key?"0":"-1")+'" aria-label="週'+day+'第'+period+'節，'+(marked?"已避開":"未避開")+'"':marked?' aria-label="週'+day+'第'+period+'節，避開時段"':"";
-          cells += '<td data-day="' + day + '" data-period="' + period + '" class="' + cellClass + '"'+cellAttrs+'>' + items + variants+(marked&&!items&&!variants?'<span class="avoid-cell-label" aria-hidden="true">避開</span>':"") + "</td>";
+          const avoidMarker=marked?(avoidMode?(!items&&!variants?'<span class="avoid-cell-label" aria-hidden="true">避開</span>':""):'<button class="avoid-saved-target" type="button" data-avoid-key="'+key+'" aria-haspopup="menu" aria-controls="avoidContextMenu" aria-pressed="false" aria-label="週'+day+'第'+period+'節，避開時段，點按操作；Shift 多選">避開</button>'):"";
+          cells += '<td data-day="' + day + '" data-period="' + period + '" class="' + cellClass + '"'+cellAttrs+'>' + items + variants+avoidMarker + "</td>";
         });
         rows.push(cells + "</tr>");
       }
@@ -3702,7 +3712,6 @@ SOFTWARE
       const action = button.dataset.action;
       if(action==="avoid-mode"){beginAvoidMode();return;}
       if(action==="avoid-done"){finishAvoidMode(true);return;}
-      if(action==="avoid-cancel"){finishAvoidMode(false);return;}
 
       if(action==="avoid-clear"){if(avoidMode){avoidDraft.clear();finishAvoidMode(true);}return;}
       if(action==="export-calendar"){exportCourseCalendar();return;}
@@ -3833,8 +3842,8 @@ SOFTWARE
     }
     function beginAvoidMode(){
       setHeaderCompact(false,true);
-      if(avoidMode){finishAvoidMode(false);return;}
-      closeCourseContext();if(activePanel==='focus')setPanel(null);resetCoursePreview();
+      if(avoidMode){finishAvoidMode(true);return;}
+      closeCourseContext();closeAvoidContext();if(activePanel==='focus')setPanel(null);resetCoursePreview();
       avoidMode=true;avoidDraft=new Set(avoidSlots);avoidKeyboardKey="一-1";
       renderBoard();
     }
@@ -3915,6 +3924,74 @@ SOFTWARE
       cell.tabIndex=-1;next.tabIndex=0;avoidKeyboardKey=keyForAvoidCell(next);next.focus();
     });
     let contextAnchor=null, contextCourseId=null;
+    const avoidContextMenu=document.getElementById("avoidContextMenu"),avoidRemoveSelected=document.getElementById("avoidRemoveSelected");
+    let avoidContextKeys=new Set(),avoidContextAnchor=null;
+    function savedAvoidTarget(target){
+      if(avoidMode||!target?.closest||target.closest(".slot"))return null;
+      const cell=target.closest("td.avoid-marked[data-day]");
+      return cell?.querySelector(".avoid-saved-target")||null;
+    }
+    function paintAvoidContext(){
+      scheduleBody.querySelectorAll(".avoid-saved-target").forEach(button=>{
+        const active=avoidContextKeys.has(button.dataset.avoidKey);
+        button.setAttribute("aria-pressed",String(active));
+        button.closest("td").classList.toggle("avoid-context-selected",active);
+      });
+    }
+    function closeAvoidContext(restoreFocus=false){
+      if(avoidContextMenu.hidden&&!avoidContextKeys.size)return;
+      const anchor=avoidContextAnchor;
+      avoidContextMenu.hidden=true;avoidContextKeys.clear();avoidContextAnchor=null;
+      paintAvoidContext();
+      if(restoreFocus&&anchor?.isConnected)anchor.focus({preventScroll:true});
+    }
+    function positionAvoidContext(){
+      if(avoidContextMenu.hidden)return;
+      if(!avoidContextAnchor?.isConnected){closeAvoidContext();return;}
+      const b=avoidContextAnchor.getBoundingClientRect(),mw=avoidContextMenu.offsetWidth,mh=avoidContextMenu.offsetHeight;
+      const vw=document.documentElement.clientWidth,vh=window.innerHeight,margin=8;
+      const left=b.left>=mw+margin||((vw-b.right)<mw+margin&&b.left>vw-b.right);
+      avoidContextMenu.dataset.side=left?"left":"right";
+      avoidContextMenu.style.left=Math.max(margin,Math.min(vw-mw-margin,left?b.left-mw-6:b.right+6))+"px";
+      avoidContextMenu.style.top=Math.max(margin,Math.min(vh-mh-margin,b.top+(b.height-mh)/2))+"px";
+    }
+    function openAvoidContext(target,multi=false,keyboard=false){
+      const key=target?.dataset.avoidKey;
+      if(!key||!avoidSlots.has(key)||avoidMode)return;
+      closeCourseContext();
+      if(!multi)avoidContextKeys.clear();
+      if(multi&&avoidContextKeys.has(key))avoidContextKeys.delete(key);else avoidContextKeys.add(key);
+      if(!avoidContextKeys.size){closeAvoidContext();return;}
+      avoidContextAnchor=avoidContextKeys.has(key)?target:[...scheduleBody.querySelectorAll(".avoid-saved-target")].find(b=>avoidContextKeys.has(b.dataset.avoidKey));
+      paintAvoidContext();
+      const label=avoidContextKeys.size===1?"移除避開時段":"移除 "+avoidContextKeys.size+" 節避開時段";
+      avoidRemoveSelected.querySelector(".context-label").textContent=label;avoidRemoveSelected.setAttribute("aria-label",label);
+      avoidContextMenu.hidden=false;positionAvoidContext();
+      if(keyboard&&!multi)avoidRemoveSelected.focus({preventScroll:true});
+    }
+    scheduleBody.addEventListener("keydown",event=>{
+      if(avoidMode||!(event.key==="Enter"||event.key===" "))return;
+      const target=event.target.closest?.(".avoid-saved-target");if(!target)return;
+      event.preventDefault();event.stopImmediatePropagation();openAvoidContext(target,event.shiftKey,true);
+    },true);
+    avoidRemoveSelected.addEventListener("click",event=>{
+      event.preventDefault();event.stopPropagation();
+      const keys=[...avoidContextKeys],count=keys.filter(k=>avoidSlots.has(k)).length;
+      if(!count){closeAvoidContext();return;}
+      keys.forEach(k=>avoidSlots.delete(k));writeStore(avoidKey,JSON.stringify([...avoidSlots]));
+      closeAvoidContext();refreshAfterSelectionChange();showToast("已移除 "+count+" 節避開時段");
+      if(event.detail===0)document.getElementById("avoidModeButton")?.focus({preventScroll:true});
+    });
+    function maybeCloseAvoidContext(event){
+      if(!avoidContextMenu.hidden&&!avoidContextMenu.contains(event.target)&&!savedAvoidTarget(event.target))closeAvoidContext();
+    }
+    document.addEventListener("pointerdown",maybeCloseAvoidContext,{capture:true,passive:true});
+    document.addEventListener("click",maybeCloseAvoidContext,{capture:true,passive:true});
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&!avoidContextMenu.hidden){event.preventDefault();event.stopImmediatePropagation();closeAvoidContext(true);}
+    },true);
+    window.addEventListener("scroll",positionAvoidContext,{capture:true,passive:true});
+    window.addEventListener("resize",positionAvoidContext,{passive:true});
     function closeCourseContext(restoreFocus=false){
       if(courseContextMenu.hidden)return;
       const anchor=contextAnchor,id=contextCourseId;
@@ -3927,6 +4004,7 @@ SOFTWARE
     }
     function openCourseContext(slot, keyboard=false){
       if(avoidMode)return false;
+      closeAvoidContext();
       const id=slot?.dataset.detail;
       if(!id||!selectedIds.has(id))return false;
       closeCourseContext();contextAnchor=slot;contextCourseId=id;
@@ -4006,6 +4084,8 @@ SOFTWARE
 
     scheduleBody.addEventListener("click", function(event) {
       if(Date.now()<suppressScheduleClickUntil){event.preventDefault();event.stopPropagation();return;}
+      const avoidTarget=savedAvoidTarget(event.target);
+      if(avoidTarget){event.preventDefault();event.stopPropagation();openAvoidContext(avoidTarget,event.shiftKey,event.detail===0);return;}
       const slot = event.target.closest("[data-detail]");
       if(!slot){if(event.target.closest("td[data-day]")&&!event.target.closest(".schedule-variant")&&scheduleFocusId)clearCourseDistribution();return;}
       event.stopPropagation();
@@ -4514,7 +4594,7 @@ SOFTWARE
     const tourKey="cyut-planner-guide-v2",tour=document.getElementById("firstUseTour");
     const guide=[{target:"#quickCourseInput",title:"選課輸入",text:"輸入課號、課名或老師姓名，可直接搜尋並預覽各班次。"},
       {target:".calendar-scroll",title:"新增／刪除課程",text:"搜尋後選擇時段並確認加入；點按已排課程，即可移除、更換時段或查看資料。",crop:true},
-      {target:"#avoidModeButton",title:"避開時段自訂",text:"框選或點選不想上課的時段，與課程重疊時會提醒。"},
+      {target:"#avoidModeButton",title:"避開時段自訂",text:"框選或點選不想上課的時段，完成後可點按已設定時段移除；電腦按住 Shift 可多選。"},
       {target:'[data-panel="check"]',title:"學分與衝堂",text:"查看已試排學分、時間衝堂與避開時段。"}];
     let tourIndex=0,tourPrevious=null,tourBeforeScroll=0,tourPending=0;
     function positionTour(){
