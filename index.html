@@ -4119,7 +4119,7 @@ SOFTWARE
       if (context) context.setTransform(landingDpr, 0, 0, landingDpr, 0, 0);
       landingPointer.x = landingPointer.tx = landingWidth * .24;
       landingPointer.y = landingPointer.ty = landingHeight * .58;
-      const step = isLandingMobile(landingWidth,landingHeight) ? 15 : 17;
+      const step = isLandingMobile(landingWidth,landingHeight) ? 11 : 17;
       const cols = Math.ceil(landingWidth / step) + 2, rows = Math.ceil(landingHeight / step) + 2;
       landingMatrix.length = 0; landingTrail.length=0;
       for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
@@ -4148,7 +4148,7 @@ SOFTWARE
       }
       context.clearRect(0,0,w,h);
       context.textAlign="center"; context.textBaseline="middle";
-      context.font=(mobile?"500 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      context.font=(mobile?"600 10px ":"500 12px ")+"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
       const dark=document.documentElement.dataset.theme==="dark";
       const seasonal=document.documentElement.dataset.season==="christmas";
       const mobileContrast=mobile&&!dark&&!seasonal;
@@ -4168,26 +4168,34 @@ SOFTWARE
           f.angle+=f.velocity*dt;
         }
         const a=reduceLandingMotion?0:f.angle,nx=Math.sin(a),ny=Math.cos(a),tx=ny,ty=-nx,cx=w*.5,cy=h*.5;
-        const extent=Math.hypot(w,h),moving=reduceLandingMotion?0:Math.min(20,Math.abs(f.velocity)*9);
-        let ripple=0;
-        if(!reduceLandingMotion)for(const r of landingRipples){
-          const age=tSec-r.time;if(age>=0&&age<1.65)ripple+=9*Math.exp(-age*2.5)*Math.sin(age*14);
-        }
-        const amplitude=reduceLandingMotion?0:2.4+moving+Math.min(6,Math.abs(ripple));
-        const surface=s=>amplitude*Math.sin(s/Math.max(34,w*.21)-tSec*3.1)+(reduceLandingMotion?0:3.5*Math.sin(s/55+tSec*1.8)*Math.min(1,moving/7));
+        // The free surface is only an occupancy field. The canvas contains glyphs and
+        // transparent pixels: never paint a water body, outline, meniscus stroke or glow.
+        const moving=reduceLandingMotion?0:Math.min(1,Math.abs(f.velocity)*.72);
+        const calm=reduceLandingMotion?0:Math.min(w,h)*.037;
+        const slosh=reduceLandingMotion?0:Math.min(w,h)*.12*moving;
+        const wallSpan=Math.max(36,Math.abs(tx)*w*.5+Math.abs(ty)*h*.5);
+        const surface=s=>{
+          const k=s/wallSpan,wall=Math.min(1,Math.abs(k));
+          let displacement=calm*(Math.sin(k*2.8-tSec*2.2)+.32*Math.sin(k*6.2+tSec*1.3));
+          // Opposing wall crests and the trough follow angular momentum, not a translated grid.
+          displacement+=slosh*(.65*Math.sin(k*3.1-tSec*4.1)+.35*k*wall);
+          if(!reduceLandingMotion)for(const r of landingRipples){
+            const age=tSec-r.time;if(age<0||age>1.65)continue;
+            const impact=(r.x-cx)*tx+(r.y-cy)*ty;
+            const dist=Math.abs(s-impact),front=age*155;
+            displacement+=22*Math.exp(-age*2.1)*Math.exp(-Math.pow((dist-front)/42,2))*Math.sin((dist-front)*.10);
+          }
+          return displacement;
+        };
         wetDepth=(x,y)=>{const dx=x-cx,dy=y-cy;return dx*nx+dy*ny-surface(dx*tx+dy*ty);};
-        const boundary=()=>{context.beginPath();for(let j=0;j<=32;j++){const k=-extent+2*extent*j/32,off=surface(k),x=cx+tx*k+nx*off,y=cy+ty*k+ny*off;if(j===0)context.moveTo(x,y);else context.lineTo(x,y);}};
-        context.save();boundary();context.lineTo(cx+extent*tx+extent*nx,cy+extent*ty+extent*ny);context.lineTo(cx-extent*tx+extent*nx,cy-extent*ty+extent*ny);context.closePath();
-        context.fillStyle=dark?"#c0c0c0":"#555555";context.globalAlpha=seasonal?.045:dark?.10:.075;context.fill();
-        boundary();context.strokeStyle=dark?"#babab9":"#505050";context.globalAlpha=seasonal?.42:dark?.53:.40;context.lineWidth=1.25;context.stroke();context.restore();
       }
       const strength=clamp01(p.strength);
       const tailLife=.72, headRadius=mobile?53:79, tailRadius=mobile?28:42;
       while(landingTrail.length && tSec-landingTrail[0].time>tailLife) landingTrail.shift();
       const hasPointerField=!reduceLandingMotion && (strength>.001 || landingTrail.length>0);
-      const step=mobile?15:17, labels=[], reserved=new Set();
+      const step=mobile?11:17, labels=[], reserved=new Set();
       // The animated label shares the particle grid. Reserve occupied cells for its whole typing cycle.
-      if(!reduceLandingMotion) for(let j=0;j<(mobile?1:2);j++){
+      if(!mobile&&!reduceLandingMotion) for(let j=0;j<2;j++){
         const period=7.7+j*.8,total=tSec+1.35+j*4.3,cycle=Math.floor(total/period),age=total%period;
         if(age<.13||age>3.65)continue;
         const id=cycle*17+j*7,label=landingLabels[Math.floor(unit(id+612)*landingLabels.length)],side=unit(id+425);
@@ -4224,8 +4232,8 @@ SOFTWARE
           const wallX=smooth(1-wx/(w*.23)), wallY=smooth(1-wy/(h*.23));
           wall=Math.max(Math.abs(gx)*wallX,Math.abs(gy)*wallY);
         }
-        const wet=depth===null?1:smooth(depth/13);
-        const core=mobile?wet*(.62+.38*smooth(Math.max(0,depth)/(h*.22))):Math.max(body*(1-gravity*.28), pull*.97, wall*.90);
+        const wet=depth===null?1:smooth((depth+1)/5);
+        const core=mobile?wet*(.76+.24*smooth(Math.max(0,depth)/(h*.18))):Math.max(body*(1-gravity*.28), pull*.97, wall*.90);
         // Reserved grid positions emerge only around the actual pointer or its short history.
         // Segment density is evaluated in place, so even the meteor wake never moves a glyph.
         let reveal=0, trailDensity=0;
@@ -4255,16 +4263,18 @@ SOFTWARE
           energy=Math.max(energy,ring*crest*(1-age/1.75));
         }
         if(mobile) {
-          if(depth<0 || point.seed>(.53+.36*core+energy*.1)*wet)continue;
+          // Fully packed glyphs reveal the water mass and the moving crest; rare pores are code, not a painted fill.
+          const texture=.5+.5*Math.sin(depth*.083+Math.sin(x*.032+tSec*1.5)*1.2-tSec*3.1);
+          if(depth<0 || point.seed>(.89+.065*texture+.045*energy)*wet)continue;
         } else if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull,wall))+energy*.42+reveal*.66) continue;
         const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5+reveal*3);
         const isCore=(core>.42 || energy>.30 || reveal>.15) && (point.seed<.83 || reveal>.40);
         const glyph=isCore?landingSymbols[(glyphPhase+point.glyph)%landingSymbols.length]:landingLetters[(glyphPhase+point.glyph)%4];
         // Only the marks are attenuated behind the centered content; no glows or blur.
         const behind=Math.pow((x-w/2)/(w*(mobile?.47:.36)),2)+Math.pow((y-h/2)/(h*.23),2);
-        const clear=.28+.72*smooth(behind*.83);
-        const alpha=mobile?(.12+core*.57+energy*.16)*clear*wet:(.065+core*.35+energy*.23+stretch*.07*pull+reveal*.39)*clear;
-        context.globalAlpha=Math.min(.68,alpha);
+        const clear=mobile?(.23+.77*smooth(behind*1.30)):(.28+.72*smooth(behind*.83));
+        const alpha=mobile?(.56+core*.36+energy*.11)*clear*wet:(.065+core*.35+energy*.23+stretch*.07*pull+reveal*.39)*clear;
+        context.globalAlpha=Math.min(mobile?.92:.68,alpha);
         context.fillText(glyph,x,y);
       }
       context.globalAlpha=1;
@@ -4279,9 +4289,9 @@ SOFTWARE
           context.fillText(char,(column+width/2)*step,y);column+=width;
         }
         if(count<label.chars.length||Math.floor(label.age*2)%2===0)context.fillText("▏",(column+.5)*step,y);
-        context.strokeStyle=dark?"#babab9":"#575757";
+        if(!mobile){context.strokeStyle=dark?"#babab9":"#575757";
         context.beginPath();context.moveTo(label.col*step+3,y+6);
-        context.lineTo(label.col*step+Math.min(36,count*4)+3,y+6);context.stroke();
+        context.lineTo(label.col*step+Math.min(36,count*4)+3,y+6);context.stroke();}
         context.globalAlpha=1;
       }
       while(landingRipples.length && tSec-landingRipples[0].time>1.75) landingRipples.shift();
