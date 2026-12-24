@@ -1359,7 +1359,7 @@
     .glass-control,.stage-tab,.course-action,.quick-course-search button,.minor-action {transition:transform 140ms var(--ease),background-color 160ms ease,border-color 160ms ease}
     .glass-control:active,.stage-tab:active,.course-action:active,.quick-course-search button:active,.minor-action:active{transform:scale(.97)}
     /* State-specific motion below. */
-    @media(pointer:coarse){.panel-frame,.panel-inner,.panel-inner button,.panel-inner input,.panel-inner summary,.panel-inner a,.panel-inner .course-card{touch-action:pan-y}.calendar-scroll,.calendar-scroll button{touch-action:pan-x pan-y}}
+    @media(pointer:coarse){.panel-frame,.panel-inner,.panel-inner button,.panel-inner input,.panel-inner summary,.panel-inner a,.panel-inner .course-card{touch-action:pan-y pinch-zoom}.calendar-scroll,.calendar-scroll button{touch-action:pan-x pan-y}}
     @media(prefers-reduced-motion:reduce){.panel-frame,.glass-control,.stage-tab,.course-action,.quick-course-search button,.minor-action{transition:none!important}}
     button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {outline:3px solid #616161;outline-offset:2px}
     .site-disclaimer a {color:#575757;text-decoration:underline;text-underline-offset:2px}
@@ -2018,8 +2018,11 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
       /* Touch drawers: keep one native scrolling surface and a stationary glass shell.
        No per-frame touch lighting or nested sticky backdrop filter. */
     @media (max-width:1023px) {
-      .panel-frame,.panel-frame:not(.is-open){overflow:clip!important;touch-action:pan-y;overscroll-behavior:none}
-      .panel-inner{box-sizing:border-box;height:100%;max-height:100%;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;scroll-snap-type:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+      .panel-frame,.panel-frame:not(.is-open){overflow:clip!important;touch-action:pan-y pinch-zoom;overscroll-behavior:none}
+      .panel-frame.is-dragging{user-select:none;-webkit-user-select:none}
+      .panel-frame.is-swipe-closing:not(.is-open){transform:translate3d(100%,0,0);transition:transform var(--drawer-time) var(--drawer-ease),opacity 250ms ease,visibility 0s linear var(--drawer-time)}
+      @media(prefers-reduced-motion:reduce){.panel-frame.is-swipe-closing:not(.is-open){transition:none!important}}
+      .panel-inner{box-sizing:border-box;height:100%;max-height:100%;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;scroll-snap-type:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y pinch-zoom}
       .panel-frame::before{mix-blend-mode:normal;opacity:.45}
       .panel-frame::after,.panel-frame.is-lit::after{display:none}
       .panel-head{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#f6f6f6}
@@ -3250,16 +3253,18 @@ SOFTWARE
     function renderPanel(motion) {
       const hasPanel=Boolean(activePanel),epoch=++panelEpoch;
       clearTimeout(panelCloseTimer);clearTimeout(panelMotionTimer);
+      if(drawerSwipe)resetDrawerSwipe();
       panelFrame.scrollTop=0;
       if(!hasPanel){
         appShell.classList.remove("panel-open");document.body.classList.remove("panel-open");
         panelFrame.classList.remove("is-open","is-dragging");panelFrame.style.removeProperty("--drawer-drag");
         panelFrame.inert=true;panelFrame.setAttribute("aria-hidden","true");
         syncPanelAccessibility();updateDrawerTriggers();
-        const clear=()=>{if(epoch===panelEpoch&&!activePanel){panelContent.innerHTML="";panelContent.removeAttribute("data-route-motion");lastPanelRoute=null;}};
+        const clear=()=>{if(epoch===panelEpoch&&!activePanel){panelFrame.classList.remove("is-swipe-closing");panelContent.innerHTML="";panelContent.removeAttribute("data-route-motion");lastPanelRoute=null;}};
         if(motionPreference.matches)clear();else panelCloseTimer=setTimeout(clear,440);
         return;
       }
+      panelFrame.classList.remove("is-swipe-closing");
       const route=activePanel+(detailId?":"+detailId:""),routeChanged=lastPanelRoute!==route;
       if(activePanel==="menu")panelContent.innerHTML=menuMarkup();
       if(activePanel==="library")panelContent.innerHTML=libraryMarkup();
@@ -3785,12 +3790,53 @@ SOFTWARE
     document.addEventListener("pointerdown",event=>{if(event.target instanceof Element&&!event.target.closest("#quickCourseSearch"))hideQuickResults();},{passive:true});
     document.addEventListener("focusin",event=>{if(event.target instanceof Element&&!event.target.closest("#quickCourseSearch"))hideQuickResults();});
     document.getElementById("panelBackdrop").addEventListener("click",()=>{if(activePanel)setPanel(null);});
-    // Header-only horizontal swipe; normal vertical scrolling stays native.
-    let drawerSwipe=null;
-    panelFrame.addEventListener("pointerdown",e=>{if(!activePanel||!isDrawerViewport()||e.pointerType!=="touch"||!(e.target instanceof Element)||!e.target.closest(".panel-head")||e.target.closest("button,a,input,select,textarea,summary"))return;drawerSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),dx:0,active:false};},{passive:true});
-    panelFrame.addEventListener("pointermove",e=>{if(!drawerSwipe||e.pointerId!==drawerSwipe.id)return;const dx=e.clientX-drawerSwipe.x,dy=e.clientY-drawerSwipe.y;if(!drawerSwipe.active){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drawerSwipe=null;return;}if(dx<10||Math.abs(dy)>dx*.75)return;drawerSwipe.active=true;panelFrame.classList.add("is-dragging");try{panelFrame.setPointerCapture(e.pointerId);}catch(_){}}drawerSwipe.dx=Math.max(0,dx);panelFrame.style.setProperty("--drawer-drag",drawerSwipe.dx+"px");},{passive:true});
-    function finishDrawerSwipe(e){if(!drawerSwipe||e.pointerId!==drawerSwipe.id)return;const g=drawerSwipe;drawerSwipe=null;const close=e.type==="pointerup"&&g.active&&(g.dx>Math.min(104,panelFrame.clientWidth*.26)||(g.dx>42&&g.dx/Math.max(1,performance.now()-g.start)>.65));panelFrame.classList.remove("is-dragging");panelFrame.style.removeProperty("--drawer-drag");if(close)setPanel(null);}
-    panelFrame.addEventListener("pointerup",finishDrawerSwipe,{passive:true});panelFrame.addEventListener("pointercancel",finishDrawerSwipe,{passive:true});
+    // Drawer surface gesture: lock direction only after deliberate horizontal intent.
+    // Native vertical scroll and controls keep their normal interactions.
+    let drawerSwipe=null, suppressDrawerClickUntil=0;
+    function resetDrawerSwipe(){
+      const g=drawerSwipe;drawerSwipe=null;
+      panelFrame.classList.remove("is-dragging");panelFrame.style.removeProperty("--drawer-drag");
+      if(g?.active){try{if(panelFrame.hasPointerCapture(g.id))panelFrame.releasePointerCapture(g.id);}catch(_){}}
+    }
+    panelFrame.addEventListener("pointerdown",e=>{
+      if(!activePanel||!isDrawerViewport()||e.pointerType!=="touch")return;
+      if(e.isPrimary===false){
+        if(drawerSwipe?.active){suppressDrawerClickUntil=Date.now()+280;suppressPanelClickUntil=suppressDrawerClickUntil;cancelLongPress();}
+        resetDrawerSwipe();return;
+      }
+      if(!(e.target instanceof Element)||e.target.closest("input,select,textarea,summary,label,[contenteditable],[role=slider]"))return;
+      resetDrawerSwipe();
+      drawerSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,active:false};
+    },{passive:true});
+    window.addEventListener("pointermove",e=>{
+      const g=drawerSwipe;if(!g||e.pointerId!==g.id)return;
+      const dx=e.clientX-g.x,dy=e.clientY-g.y;
+      if(!g.active){
+        if(Math.abs(dy)>=12&&Math.abs(dy)>=Math.abs(dx)||dx<=-12){resetDrawerSwipe();return;}
+        if(dx<12||Math.abs(dy)>dx*.70)return;
+        g.active=true;cancelLongPress();panelFrame.classList.add("is-dragging");
+        try{panelFrame.setPointerCapture(e.pointerId);}catch(_){}
+      }
+      g.dx=Math.min(panelFrame.clientWidth,Math.max(0,dx));
+      panelFrame.style.setProperty("--drawer-drag",g.dx+"px");
+      if(e.cancelable)e.preventDefault();
+    },{passive:false});
+    function finishDrawerSwipe(e){
+      const g=drawerSwipe;if(!g||e.pointerId!==g.id)return;
+      const active=g.active,close=e.type==="pointerup"&&active&&g.dx>=Math.min(110,Math.max(72,panelFrame.clientWidth*.25));
+      if(active){suppressDrawerClickUntil=Date.now()+280;suppressPanelClickUntil=suppressDrawerClickUntil;cancelLongPress();}
+      if(close){
+        drawerSwipe=null;panelFrame.classList.remove("is-dragging");panelFrame.classList.add("is-swipe-closing");
+        try{if(panelFrame.hasPointerCapture(g.id))panelFrame.releasePointerCapture(g.id);}catch(_){}
+        setPanel(null);
+      }else resetDrawerSwipe();
+    }
+    window.addEventListener("pointerup",finishDrawerSwipe,{passive:true});
+    window.addEventListener("pointercancel",finishDrawerSwipe,{passive:true});
+    panelFrame.addEventListener("lostpointercapture",finishDrawerSwipe,{passive:true});
+    document.addEventListener("click",e=>{
+      if(e.detail>0&&Date.now()<suppressDrawerClickUntil&&(panelFrame.contains(e.target)||e.target.closest?.("#panelBackdrop"))){e.preventDefault();e.stopImmediatePropagation();}
+    },true);
     function cancelLongPress(){if(longPress){window.clearTimeout(longPress.timer);longPress=null;}}
     panelContent.addEventListener("pointerdown",event=>{
       if(event.pointerType!=="touch"||!(event.target instanceof Element)||event.target.closest("button,a,input,summary,textarea"))return;
