@@ -3044,7 +3044,7 @@ SOFTWARE
     }
 
     const selectionDates = [
-      {name:"在校生初選", start:"2026-12-21T09:00:00+08:00", end:"2026-12-28T17:00:00+08:00", result:"2027-01-08T14:00:00+08:00", label:"12/21 09:00 – 12/28 17:00", note:"在校生登記下學期選課志願；1/8 14:00 查詢初選結果（依課務組本學期公告）。"},
+      {name:"在校生初選", start:"2026-12-21T09:00:00+08:00", end:"2026-12-28T17:00:00+08:00", result:"2027-01-08T14:00:00+08:00", label:"12/21 09:00 – 12/28 17:00", note:"在校生登記下學期選課志願；教務處網頁列 1/8 14:00，官方行事曆列 1/18 14:00。1/8 先查結果，以正式選課系統及校方最新公告為準。"},
       {name:"新生、轉學生及復學生初選", start:"2027-01-20T09:00:00+08:00", end:"2027-01-22T17:00:00+08:00", result:"2027-01-29T14:00:00+08:00", label:"1/20 09:00 – 1/22 17:00", note:"供新生、轉學生及復學生辦理初選；1/29 14:00 查詢結果。"},
       {name:"減修申請", start:"2027-01-22T08:00:00+08:00", end:"2027-02-23T12:00:00+08:00", label:"1/22 08:00 – 2/23 12:00", note:"符合減修資格者申請低於規定學分，依減修公告辦理。"},
       {name:"加退選 · 本班", start:"2027-02-22T12:30:00+08:00", end:"2027-02-23T09:30:00+08:00", label:"2/22 12:30 – 2/23 09:30", note:"優先調整本班課程；隨選隨上。延修生部分課程另依公告。"},
@@ -3066,7 +3066,16 @@ SOFTWARE
       const now = Date.now(), openRows = selectionDates.filter(r=>dateStatus(r,now)==="open"), current = openRows.find(r=>r.name!=="減修申請") || openRows[0], next = selectionDates.filter(r=>dateStatus(r,now)==="upcoming").sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))[0];
       const row = current || next;
       const node = document.getElementById("deadlineInline");
-      if (node) {node.textContent = row ? row.name + " · " + (current ? "截止 " + row.label.split(" – ")[1] : "開始 " + row.label.split(" – ")[0]) : "選課時程"; node.dataset.state = current ? "open" : "upcoming";}
+      if (node) {
+        const first = selectionDates[0], nextStudent = selectionDates[1];
+        if (now > Date.parse(first.end) && now < Date.parse(nextStudent.start)) {
+          node.textContent = now < Date.parse(first.result) ? "初選結果 · 1/8 先查" : "初選結果 · 查詢結果";
+          node.dataset.state = "upcoming";
+        } else {
+          node.textContent = row ? row.name + " · " + (current ? "截止 " + row.label.split(" – ")[1] : "開始 " + row.label.split(" – ")[0]) : "選課時程";
+          node.dataset.state = current ? "open" : "upcoming";
+        }
+      }
     }
 
     const calendarSource="https://acad.cyut.edu.tw/p/406-1002-67850,r76.php?Lang=zh-tw";
@@ -3078,10 +3087,10 @@ SOFTWARE
       const result=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CYUT Course Planner//115-2//ZH-TW","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
       for(const [row,i] of chosen){
         const marks=[["start","開始",row.start,"-PT30M"],["end","截止",row.end,"-PT1H"]];
-        if(row.result)marks.push(["result","結果公告",row.result,"-PT30M"]);
+        if(row.result)marks.push(["result",i===0?"先查結果":"結果公告",row.result,"-PT30M"]);
         for(const [key,label,time,alarm] of marks){if(!time||!Number.isFinite(Date.parse(time)))continue;
           const title="朝陽 115-2 "+row.name+"・"+label;
-          result.push("BEGIN:VEVENT","UID:cyut-1152-"+i+"-"+key+"@cyut-planner","DTSTAMP:"+icsDate(Date.now()),"DTSTART:"+icsDate(time),"DTEND:"+icsDate(Date.parse(time)+5*60000),"SUMMARY:"+icsText(title),"DESCRIPTION:"+icsText(row.note+"\n正式公告："+calendarSource),"URL:"+calendarSource,"BEGIN:VALARM","TRIGGER:"+alarm,"ACTION:DISPLAY","DESCRIPTION:"+icsText(title),"END:VALARM","END:VEVENT");
+          result.push("BEGIN:VEVENT","UID:cyut-1152-"+i+"-"+key+"@cyut-planner","DTSTAMP:"+icsDate(Date.now()),"DTSTART:"+icsDate(time),"DTEND:"+icsDate(Date.parse(time)+5*60000),"SUMMARY:"+icsText(title),"DESCRIPTION:"+icsText(row.note+"\n正式公告："+calendarSource+(i===0?"\n官方行事曆：https://acad.cyut.edu.tw/var/file/2/1002/img/465/CRSchedule.pdf#page=3":"")),"URL:"+calendarSource,"BEGIN:VALARM","TRIGGER:"+alarm,"ACTION:DISPLAY","DESCRIPTION:"+icsText(title),"END:VALARM","END:VEVENT");
         }
       }
       result.push("END:VCALENDAR");return result.map(icsFold).join("\r\n")+"\r\n";
@@ -3096,7 +3105,7 @@ SOFTWARE
       const now = Date.now();
       return '<div class="panel-head"><div><h2>115-2 選課時程</h2><p>台灣時間 · 2026–2027</p></div><button class="panel-close" type="button" data-action="close" aria-label="返回課表">返回課表</button></div>'+
         '<section class="calendar-export"><label for="calendarStage">選課提醒</label><div class="calendar-export-row"><select id="calendarStage"><option value="all">全部階段</option>'+selectionDates.map((r,i)=>'<option value="'+i+'">'+escapeHtml(r.name)+'</option>').join('')+'</select><button type="button" data-action="export-calendar">加入行事曆</button></div><small>開啟下載的行事曆檔案並確認匯入。開始前30分鐘、截止前1小時提醒。</small></section><div class="date-list">'+selectionDates.map(function(row,i){const status=dateStatus(row,now);return '<article class="date-row '+status+'"><div class="date-row-head"><strong>'+escapeHtml(row.name)+'</strong><span>'+({open:"進行中",upcoming:"即將開始",past:"已結束"})[status]+'</span></div><p>'+escapeHtml(row.label)+'</p><small>'+escapeHtml(row.note)+'</small><details class="phase-rules"><summary>詳細規則</summary><ul>'+phaseRules[i].map(rule=>'<li>'+escapeHtml(rule)+'</li>').join('')+'</ul></details></article>';}).join('')+'</div>'+
-        '<div class="official-links"><a href="https://acad.cyut.edu.tw/p/406-1002-67850,r76.php?Lang=zh-tw" target="_blank" rel="noopener">課務組公告</a><a href="https://acad.cyut.edu.tw/var/file/2/1002/img/465/CRSchedule.pdf#page=3" target="_blank" rel="noopener">官方選課行事曆</a><a href="https://cts.cyut.edu.tw/CTS0006/Chc" target="_blank" rel="noopener">選課手冊</a><a href="https://acad.cyut.edu.tw/var/file/2/1002/img/465/QA.pdf" target="_blank" rel="noopener">選課Q&amp;A</a><a href="https://acad.cyut.edu.tw/p/406-1002-67792,r76.php?Lang=zh-tw" target="_blank" rel="noopener">減修公告</a><a href="https://acad.cyut.edu.tw/p/404-1002-51503.php?Lang=zh-tw" target="_blank" rel="noopener">加退選開放規則</a></div>';
+        '<div class="official-links"><a href="https://class.cyut.edu.tw/" target="_blank" rel="noopener">查詢選課結果</a><a href="https://acad.cyut.edu.tw/p/406-1002-67850,r76.php?Lang=zh-tw" target="_blank" rel="noopener">課務組公告</a><a href="https://acad.cyut.edu.tw/var/file/2/1002/img/465/CRSchedule.pdf#page=3" target="_blank" rel="noopener">官方選課行事曆</a><a href="https://cts.cyut.edu.tw/CTS0006/Chc" target="_blank" rel="noopener">選課手冊</a><a href="https://acad.cyut.edu.tw/var/file/2/1002/img/465/QA.pdf" target="_blank" rel="noopener">選課Q&amp;A</a><a href="https://acad.cyut.edu.tw/p/406-1002-67792,r76.php?Lang=zh-tw" target="_blank" rel="noopener">減修公告</a><a href="https://acad.cyut.edu.tw/p/404-1002-51503.php?Lang=zh-tw" target="_blank" rel="noopener">加退選開放規則</a></div>';
     }
     refreshDeadline();
     window.setInterval(refreshDeadline, 60000);
