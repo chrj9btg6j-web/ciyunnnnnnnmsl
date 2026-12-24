@@ -4189,49 +4189,59 @@ SOFTWARE
         for(let i=0;i<width;i++)reserved.add(row+":"+(col+i));
         labels.push({chars,col,row,age,opacity:Math.min(1,age/.55,(3.65-age)/.85)*.50});
       }
+      // Cache frame-wide values; the same geometry is used by every fixed glyph cell.
+      // Exact original visual formula, with no idle pointer/trail distance calculations.
+      const speed=Math.hypot(p.vx,p.vy), axis=Math.atan2(p.vy,p.vx), stretch=Math.min(.54,speed*.00075);
+      const axisCos=Math.cos(axis),axisSin=Math.sin(axis);
+      const columns=new Map();
+      const segments=hasPointerField?landingTrail.map(segment=>{
+        const decay=smooth(1-(tSec-segment.time)/tailLife);
+        const sx=segment.bx-segment.ax,sy=segment.by-segment.ay,width=tailRadius*(.30+.70*decay);
+        return {...segment,decay,sx,sy,width,dist2:sx*sx+sy*sy||1};
+      }).filter(s=>s.decay>0):[];
+      const ripples=landingRipples.map(ripple=>({x:ripple.x,y:ripple.y,age:tSec-ripple.time})).filter(r=>r.age>=0&&r.age<=1.75).map(r=>({...r,front:r.age*(mobile?185:255),fade:1-r.age/1.75}));
       for(const point of landingMatrix) {
         // Fixed type grid; a moving density, glyph-phase and brightness field creates the current.
         const x=point.x, y=point.y;
         if(x>w || y>h || reserved.has(Math.floor(y/step)+":"+Math.floor(x/step))) continue;
-        const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
-        const center=h*(.68-u*.36)+wave;
+        let column=columns.get(x);
+        if(!column){const u=x/w, wave=Math.sin(u*6.5-tSec*.58)*h*.095+Math.sin(u*12-tSec*.27)*h*.045;
+          column={u,center:h*(.68-u*.36)+wave,ends:smooth(Math.min(u,1-u)*4.2)};columns.set(x,column);}
+        const {u,center,ends}=column;
         const band=Math.max(0,1-Math.abs(y-center)/(h*(mobile?.31:.27)));
-        const ends=smooth(Math.min(u,1-u)*4.2);
         const passage=.82+.18*Math.sin(u*17-tSec*2.1+point.y/h*2.4);
         const body=smooth(band)*(0.42+0.58*ends)*passage;
-        const speed=Math.hypot(p.vx,p.vy), axis=Math.atan2(p.vy,p.vx), stretch=Math.min(.54,speed*.00075);
-        const dx=p.x-x,dy=p.y-y;
-        const parallel=dx*Math.cos(axis)+dy*Math.sin(axis), across=-dx*Math.sin(axis)+dy*Math.cos(axis);
-        const d=Math.hypot(parallel/(1+stretch),across/(1-stretch*.32));
-        const pull=smooth(1-d/radius)*strength;
+        let pull=0;
+        if(strength){const dx=p.x-x,dy=p.y-y;
+          const parallel=dx*axisCos+dy*axisSin, across=-dx*axisSin+dy*axisCos;
+          const d=Math.hypot(parallel/(1+stretch),across/(1-stretch*.32));
+          pull=smooth(1-d/radius)*strength;}
         const core=Math.max(body,pull*.97);
         // Reserved grid positions emerge only around the actual pointer or its short history.
         // Segment density is evaluated in place, so even the meteor wake never moves a glyph.
         let reveal=0, trailDensity=0;
         if(hasPointerField) {
           const head=smooth(1-Math.hypot(x-p.tx,y-p.ty)/headRadius)*strength;
-          for(let k=landingTrail.length-1;k>=0;k--) {
-            const segment=landingTrail[k], age=tSec-segment.time;
-            const decay=smooth(1-age/tailLife);
-            if(decay<=0) continue;
-            const sx=segment.bx-segment.ax, sy=segment.by-segment.ay;
-            const projection=clamp01(((x-segment.ax)*sx+(y-segment.ay)*sy)/(sx*sx+sy*sy||1));
+          for(let k=segments.length-1;k>=0;k--) {
+            const segment=segments[k],{sx,sy,width,decay,dist2}=segment;
+            // A finite wake contributes exactly zero outside its bounding box.
+            if(x<Math.min(segment.ax,segment.bx)-width||x>Math.max(segment.ax,segment.bx)+width||
+               y<Math.min(segment.ay,segment.by)-width||y>Math.max(segment.ay,segment.by)+width)continue;
+            const projection=clamp01(((x-segment.ax)*sx+(y-segment.ay)*sy)/dist2);
             const dist=Math.hypot(x-(segment.ax+sx*projection),y-(segment.ay+sy*projection));
-            // Older portions get progressively thinner and fainter, like a meteor wake.
-            const width=tailRadius*(.30+.70*decay);
             const density=smooth(1-dist/width)*decay*(.55+.45*projection);
             trailDensity=Math.max(trailDensity,density);
           }
           reveal=Math.max(head,trailDensity*.90);
         }
         let energy=0;
-        for(const ripple of landingRipples) {
-          const age=tSec-ripple.time, distance=Math.hypot(x-ripple.x,y-ripple.y);
-          if(age<0||age>1.75||distance<1) continue;
-          const front=age*(mobile?185:255), width=mobile?32:48;
+        for(const ripple of ripples) {
+          const distance=Math.hypot(x-ripple.x,y-ripple.y);
+          if(distance<1) continue;
+          const {front,fade}=ripple,width=mobile?32:48;
           const ring=Math.exp(-Math.pow((distance-front)/width,2));
           const crest=.58+.42*Math.cos((distance-front)*.11);
-          energy=Math.max(energy,ring*crest*(1-age/1.75));
+          energy=Math.max(energy,ring*crest*fade);
         }
         if(point.seed > .035+core*.85*(.25+.75*Math.max(ends,pull))+energy*.42+reveal*.66) continue;
         const glyphPhase=Math.floor(tSec*(1.5+point.speed*.32)-u*8+point.glyph*.73+energy*5+reveal*3);
