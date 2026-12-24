@@ -1825,19 +1825,31 @@ body.panel-open .panel-backdrop{opacity:1;visibility:visible;pointer-events:auto
     .calendar-export{margin:10px 0 16px;padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:7px}.calendar-export label{font-size:.84rem;font-weight:650;color:var(--ink)}.calendar-export-row{display:flex;gap:8px;align-items:center}.calendar-export-row select{flex:1;min-width:0;padding:8px 7px;min-height:44px;font:inherit;color:var(--ink);background:var(--panel,#eee);border:1px solid var(--line);border-radius:5px}.calendar-export-row button{flex:none;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--ink);color:var(--panel,#fff);font:inherit;font-size:.82rem;cursor:pointer}.calendar-export small{font-size:.72rem;color:var(--muted);line-height:1.5}
     :root[data-theme=dark] .calendar-export-row select{background:#303030;color:#eee}:root[data-theme=dark] .calendar-export-row button{background:#ddd;color:#222}
 
-    .frog-push-layer{position:fixed;inset:0;z-index:79;overflow:hidden;pointer-events:none!important}
-    .frog-push-layer .course-exit-ghost.frog-pushed{animation:frog-card-pushed 720ms cubic-bezier(.25,.72,.34,1) both;z-index:1}
-    .frog-push-actor{position:absolute;object-fit:contain;pointer-events:none!important;z-index:2;transform-origin:center;animation:frog-push-run 720ms cubic-bezier(.24,.69,.34,1) both;filter:drop-shadow(0 2px 2px #0005)}
-    @keyframes frog-card-pushed{0%,34%{transform:translateX(0);opacity:1}48%{transform:translateX(calc(var(--frog-push)*.12));opacity:1}83%{transform:translateX(calc(var(--frog-push)*.82));opacity:.79}100%{transform:translateX(var(--frog-push));opacity:0}}
-    @keyframes frog-push-run{0%{transform:translate(calc(var(--frog-direction)*-43px),-3px) scaleX(.93);opacity:0}18%{transform:translate(calc(var(--frog-direction)*-15px),-5px) scale(.96,1.04);opacity:1}34%{transform:translate(0,0) scale(1.08,.92);opacity:1}48%{transform:translateX(calc(var(--frog-push)*.12));opacity:1}68%{transform:translate(calc(var(--frog-push)*.5),-3px);opacity:1}83%{transform:translateX(calc(var(--frog-push)*.82));opacity:.9}100%{transform:translateX(var(--frog-push));opacity:0}}
-    @media(prefers-reduced-motion:reduce){.frog-push-layer{display:none!important}}
-
+    /* Original Ti/TarelX Milk Frog (MIT). Articulated clipped limbs; no runtime dependency. */
+    .frog-push-layer{position:fixed;inset:0;z-index:79;overflow:hidden;pointer-events:none!important;--frog-duration:1050ms}
+    .frog-push-layer .course-exit-ghost.frog-pushed{animation:frog-card-pushed var(--frog-duration) linear both;z-index:1}
+    .frog-push-actor{position:absolute;pointer-events:none!important;z-index:2;transform-origin:center;animation:frog-push-run var(--frog-duration) linear both;filter:grayscale(1) drop-shadow(0 2px 2px #0005)}
+    .frog-push-rig{position:absolute;inset:0;transform:scaleX(var(--frog-facing))}
+    .frog-part{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+    .frog-part.frog-torso{clip-path:polygon(18% 0,82% 0,82% 39%,71% 48%,74% 65%,75% 75%,66% 83%,34% 83%,24% 75%,26% 65%,29% 48%,18% 39%);transform-origin:50% 80%;animation:frog-body-load var(--frog-duration) ease-in-out both}
+    .frog-part.frog-arm-back{clip-path:polygon(15% 48%,30% 43%,30% 49%,27% 60%,25% 69%,15% 69%);transform-origin:28% 47%;animation:frog-back-arm var(--frog-duration) ease-in-out both}
+    .frog-part.frog-arm-front{clip-path:polygon(70% 43%,84% 48%,85% 70%,73% 70%,73% 62%,69% 48%);transform-origin:72% 47%;animation:frog-hand-reach var(--frog-duration) linear both}
+    .frog-part.frog-foot-back{clip-path:polygon(28% 77%,47% 77%,47% 92%,27% 92%);transform-origin:40% 79%;animation:frog-step 240ms linear infinite}
+    .frog-part.frog-foot-front{clip-path:polygon(53% 77%,72% 77%,72% 92%,53% 92%);transform-origin:60% 79%;animation:frog-step 240ms -120ms linear infinite}
+    @keyframes frog-card-pushed{0%,28%{transform:translateX(0);opacity:1}36%{transform:translateX(calc(var(--frog-push)*.06));opacity:1}52%{transform:translateX(calc(var(--frog-push)*.29));opacity:1}68%{transform:translateX(calc(var(--frog-push)*.58));opacity:1}84%{transform:translateX(calc(var(--frog-push)*.84));opacity:1}94%{transform:translateX(var(--frog-push));opacity:.2}100%{transform:translateX(var(--frog-push));opacity:0}}
+    @keyframes frog-push-run{0%{transform:translateX(calc(var(--frog-facing)*-24px));opacity:0}10%{opacity:1}28%{transform:translateX(0);opacity:1}36%{transform:translateX(calc(var(--frog-push)*.06));opacity:1}52%{transform:translateX(calc(var(--frog-push)*.29));opacity:1}68%{transform:translateX(calc(var(--frog-push)*.58));opacity:1}84%{transform:translateX(calc(var(--frog-push)*.84));opacity:1}94%{transform:translateX(var(--frog-push));opacity:.2}100%{transform:translateX(var(--frog-push));opacity:0}}
+    @keyframes frog-body-load{0%{transform:none}22%{transform:rotate(1deg)}28%{transform:rotate(9deg) scaleY(.94) translateY(2%)}36%{transform:rotate(13deg) scaleY(.91)}52%{transform:rotate(8deg) translateY(-2%)}68%{transform:rotate(12deg) scaleY(.94)}84%{transform:rotate(8deg) translateY(-1%)}100%{transform:rotate(11deg)}}
+    @keyframes frog-hand-reach{0%,12%{transform:rotate(8deg)}24%{transform:rotate(-47deg)}28%{transform:rotate(-74deg)}36%{transform:rotate(-71deg)}52%,68%,84%,100%{transform:rotate(-74deg)}}
+    @keyframes frog-back-arm{0%,100%{transform:rotate(-8deg)}28%,68%{transform:rotate(12deg)}36%,84%{transform:rotate(-4deg)}}
+    @keyframes frog-step{0%{transform:translate(3%,0) rotate(11deg)}25%{transform:translate(-2%,0) rotate(-8deg)}50%{transform:translate(-5%,0) rotate(-16deg)}75%{transform:translate(4%,-6%) rotate(15deg)}100%{transform:translate(3%,0) rotate(11deg)}}
     .frog-return-source{opacity:0!important}
-    .frog-return-layer .course-exit-ghost.frog-returned{animation:frog-card-return 720ms cubic-bezier(.2,.74,.35,1) both;z-index:1}
-    .frog-return-layer .frog-return-actor{animation:frog-return-run 720ms cubic-bezier(.22,.72,.34,1) both}
-    @keyframes frog-card-return{0%{transform:translateX(var(--frog-push));opacity:0}18%{opacity:1}62%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
-    @keyframes frog-return-run{0%{transform:translate(calc(var(--frog-push) + var(--frog-direction)*20px),-3px);opacity:0}18%{transform:translateX(calc(var(--frog-push)*.8));opacity:1}62%{transform:translateX(0) scale(1.08,.92);opacity:1}77%{transform:translate(calc(var(--frog-direction)*9px),-4px);opacity:1}100%{transform:translateX(calc(var(--frog-direction)*32px));opacity:0}}
-    @media(prefers-reduced-motion:reduce){.frog-return-source{opacity:1!important}}
+    .frog-return-layer .course-exit-ghost.frog-returned{animation:frog-card-return var(--frog-duration) linear both;z-index:1}
+    .frog-return-layer .frog-return-actor{animation:frog-return-run var(--frog-duration) linear both}
+    .frog-return-layer .frog-part.frog-arm-front{animation-name:frog-return-hand}
+    @keyframes frog-card-return{0%{transform:translateX(var(--frog-push));opacity:0}14%{transform:translateX(calc(var(--frog-push)*.95));opacity:1}28%{transform:translateX(calc(var(--frog-push)*.75));opacity:1}44%{transform:translateX(calc(var(--frog-push)*.5));opacity:1}60%{transform:translateX(calc(var(--frog-push)*.25));opacity:1}76%,100%{transform:translateX(0);opacity:1}}
+    @keyframes frog-return-run{0%{transform:translateX(var(--frog-push));opacity:0}14%{transform:translateX(calc(var(--frog-push)*.95));opacity:1}28%{transform:translateX(calc(var(--frog-push)*.75));opacity:1}44%{transform:translateX(calc(var(--frog-push)*.5));opacity:1}60%{transform:translateX(calc(var(--frog-push)*.25));opacity:1}76%{transform:translateX(0);opacity:1}88%{transform:translateX(calc(var(--frog-facing)*-10px));opacity:1}100%{transform:translateX(calc(var(--frog-facing)*-24px));opacity:0}}
+    @keyframes frog-return-hand{0%,76%{transform:rotate(-74deg)}87%{transform:rotate(-35deg)}100%{transform:rotate(0)}}
+    @media(prefers-reduced-motion:reduce){.frog-push-layer{display:none!important}.frog-return-source{opacity:1!important}}
     /* First-use checklist: spotlight the actual controls without adding permanent UI. */
     .drawer-toggle{height:44px;width:44px;min-height:44px;padding:0;flex-direction:row}
     @media(max-width:620px){.top-actions{grid-template-columns:minmax(0,1fr) 44px}.top-actions [data-panel="check"]{grid-column:1}.top-actions .drawer-toggle{grid-column:2}}
@@ -3336,6 +3348,23 @@ SOFTWARE
 
     const frogExitLayers=new Map();
     function clearFrogExit(id){const layer=frogExitLayers.get(id);if(layer){layer.remove();frogExitLayers.delete(id);}courseElements(id).forEach(el=>el.classList.remove("frog-return-source"));}
+    function createFrogPushActor(source,rect,facing,returning=false){
+      const size=Math.max(60,Math.min(82,rect.height+27));
+      const actor=document.createElement("div");actor.className="frog-push-actor"+(returning?" frog-return-actor":"");
+      actor.setAttribute("aria-hidden","true");actor.inert=true;actor.style.setProperty("--frog-facing",String(facing));
+      const rig=actor.appendChild(document.createElement("div"));rig.className="frog-push-rig";
+      const src=source.currentSrc||source.src;
+      for(const name of ["foot-back","foot-front","arm-back","torso","arm-front"]){
+        const part=document.createElement("img");part.className="frog-part frog-"+name;part.src=src;part.alt="";part.draggable=false;rig.append(part);
+      }
+      const x=facing===1?rect.left-size*.91:rect.right-size*.09;
+      const y=Math.max(1,Math.min(innerHeight-size-1,rect.top+rect.height*.53-size*.47));
+      Object.assign(actor.style,{left:x+"px",top:y+"px",width:size+"px",height:size+"px"});return actor;
+    }
+    function finishFrogMotion(id,layer,actor){
+      const clean=()=>{if(frogExitLayers.get(id)===layer)clearFrogExit(id);else layer.remove();};
+      actor.addEventListener("animationend",event=>{if(event.target===actor)clean();});setTimeout(clean,1175);
+    }
     function playCourseExit(id,anchor=null){
       if(motionPreference.matches)return;
       const v=calendarScroll.getBoundingClientRect(),slots=courseElements(id).filter(el=>{if(!el.classList.contains("slot"))return false;const r=el.getBoundingClientRect();return r.width>=1&&r.height>=1&&r.right>v.left&&r.left<v.right&&r.bottom>v.top&&r.top<v.bottom;});
@@ -3344,12 +3373,10 @@ SOFTWARE
       slots.forEach(el=>{const r=el.getBoundingClientRect(),ghost=el.cloneNode(true);ghost.classList.remove("is-entering","is-snapping","is-returning");ghost.classList.add("course-exit-ghost");ghost.removeAttribute("data-detail");ghost.removeAttribute("aria-label");ghost.setAttribute("aria-hidden","true");ghost.inert=true;ghost.tabIndex=-1;
         Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,fontSize:getComputedStyle(el).fontSize});
         if(el!==primary){(layer||document.body).append(ghost);setTimeout(()=>ghost.remove(),320);return;}
-        const size=Math.max(36,Math.min(54,r.height+4)),dir=r.left>=size+15?1:-1,room=dir===1?innerWidth-r.right:r.left,travel=dir*Math.min(135,Math.max(46,room-4));
-        const frog=document.createElement("img");frog.className="frog-push-actor";frog.src=frogSrc.currentSrc||frogSrc.src;frog.alt="";frog.draggable=false;
-        const x=dir===1?r.left-size+4:r.right-4,y=Math.max(3,Math.min(innerHeight-size-3,r.top+r.height-size));
-        Object.assign(frog.style,{left:x+"px",top:y+"px",width:size+"px",height:size+"px"});
-        layer.style.setProperty("--frog-direction",dir);layer.style.setProperty("--frog-push",travel+"px");ghost.classList.add("frog-pushed");layer.append(ghost,frog);
-        const clean=()=>{if(frogExitLayers.get(id)===layer)clearFrogExit(id);else layer.remove();};frog.addEventListener("animationend",clean,{once:true});setTimeout(clean,820);
+        const size=Math.max(60,Math.min(82,r.height+27)),dir=r.left>=size+15?1:-1,room=dir===1?innerWidth-r.right:r.left,travel=dir*Math.min(145,Math.max(48,room-4));
+        const frog=createFrogPushActor(frogSrc,r,dir);
+        layer.style.setProperty("--frog-push",travel+"px");ghost.classList.add("frog-pushed");layer.append(ghost,frog);
+        finishFrogMotion(id,layer,frog);
       });
     }
     function playFrogReturn(id){
@@ -3357,15 +3384,13 @@ SOFTWARE
       const source=document.querySelector(".app-frog-toggle img"),v=calendarScroll.getBoundingClientRect();
       if(!source?.complete||!source.naturalWidth)return;
       const slot=courseElements(id).find(el=>{if(!el.classList.contains("slot"))return false;const r=el.getBoundingClientRect();return r.width>1&&r.height>1&&r.right>v.left&&r.left<v.right&&r.bottom>v.top&&r.top<v.bottom;});
-      if(!slot)return;const r=slot.getBoundingClientRect(),size=Math.max(36,Math.min(54,r.height+4)),dir=innerWidth-r.right>=size+50?1:-1,room=dir===1?innerWidth-r.right:r.left,travel=dir*Math.min(120,Math.max(42,room-size-8));
+      if(!slot)return;const r=slot.getBoundingClientRect(),size=Math.max(60,Math.min(82,r.height+27)),dir=innerWidth-r.right>=size+50?1:-1,room=dir===1?innerWidth-r.right:r.left,travel=dir*Math.min(145,Math.max(48,room-4));
       const layer=document.createElement("div");layer.className="frog-push-layer frog-return-layer";layer.setAttribute("aria-hidden","true");layer.inert=true;
       const ghost=slot.cloneNode(true);ghost.classList.remove("is-entering","is-snapping","is-returning");ghost.classList.add("course-exit-ghost","frog-returned");ghost.removeAttribute("data-detail");ghost.removeAttribute("aria-label");ghost.setAttribute("aria-hidden","true");ghost.inert=true;ghost.tabIndex=-1;
       Object.assign(ghost.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",background:getComputedStyle(slot).backgroundColor,color:getComputedStyle(slot).color,fontSize:getComputedStyle(slot).fontSize});
-      const frog=document.createElement("img");frog.className="frog-push-actor frog-return-actor";frog.src=source.currentSrc||source.src;frog.alt="";frog.draggable=false;
-      const x=dir===1?r.right-4:r.left-size+4,y=Math.max(3,Math.min(innerHeight-size-3,r.top+r.height-size));
-      Object.assign(frog.style,{left:x+"px",top:y+"px",width:size+"px",height:size+"px"});
-      layer.style.setProperty("--frog-direction",dir);layer.style.setProperty("--frog-push",travel+"px");layer.append(ghost,frog);slot.classList.add("frog-return-source");document.body.append(layer);frogExitLayers.set(id,layer);
-      const clean=()=>{if(frogExitLayers.get(id)===layer)clearFrogExit(id);else layer.remove();};frog.addEventListener("animationend",clean,{once:true});setTimeout(clean,820);
+      const frog=createFrogPushActor(source,r,-dir,true);
+      layer.style.setProperty("--frog-push",travel+"px");layer.append(ghost,frog);slot.classList.add("frog-return-source");document.body.append(layer);frogExitLayers.set(id,layer);
+      finishFrogMotion(id,layer,frog);
     }
     // A removed course also gives feedback where the student actually interacted:
     // keep the real schedule update synchronous, paint only an inert copy of a visible drawer row.
