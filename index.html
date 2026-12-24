@@ -3048,7 +3048,7 @@ SOFTWARE
         '<p class="audit-scope">本學期試排學分，不含歷年已修學分；實際認列及畢業資格以學生資訊系統為準。</p><div class="audit-summary"><div class="audit-stat"><small>核心通識</small><strong>' + result.coreCredits + " 學分</strong></div><div class=\"audit-stat\"><small>基礎通識</small><strong>" + result.basicCredits + " 學分</strong></div><div class=\"audit-stat\"><small>系所課程</small><strong>" + result.departmentCredits + " 學分</strong></div><div class=\"audit-stat\"><small>校定自由選修</small><strong>" + result.freeCredits + " 學分</strong></div><div class=\"audit-stat\"><small>試排課程</small><strong>" + result.selected.length + " 門</strong></div><div class=\"audit-stat\"><small>衝堂節次</small><strong>" + result.conflictKeys.size + " 節</strong></div></div>" +
         '<div class="audit-list">' + messages.join("") + "</div>" + conflictAlternativesMarkup(result) +
         '<div class="audit-block"><h3>已排課程</h3><div class="selected-mini">'+(result.selected.length?result.selected.map(function(course){return '<div class="selected-mini-row"><span><strong>'+escapeHtml(course.code)+'</strong> '+escapeHtml(course.name)+'</span><button class="minor-action" type="button" data-action="toggle" data-id="'+course.id+'">移除課程</button></div>';}).join(""):'<div class="empty-state">尚未加入課程</div>')+'</div><button class="minor-action" type="button" data-panel="library">瀏覽其他課程</button></div>'+
-        '<div class="audit-block"><h3>課表管理</h3><div class="button-row"><button class="minor-action primary" type="button" data-action="export-image">輸出課表圖片</button><button class="minor-action" type="button" data-action="export-plan">下載課表資料（JSON）</button><button class="minor-action clear-plan-link" type="button" data-action="clear-plan">清空課表</button></div></div>' +
+        '<div class="audit-block"><h3>課表管理</h3><div class="button-row"><button class="minor-action primary" type="button" data-action="export-image">輸出課表圖片</button><button class="minor-action" type="button" data-action="export-class-calendar">課程加入行事曆</button><button class="minor-action" type="button" data-action="export-plan">下載課表資料（JSON）</button><button class="minor-action clear-plan-link" type="button" data-action="clear-plan">清空課表</button></div><p class="audit-scope">行事曆匯入已排課程的公布時段（非正式選課）；開啟下載檔確認加入。建議匯入獨立行事曆，修改課表後先刪除舊行程。</p></div>' +
         '<div class="audit-block"><h3>本機備忘錄</h3><div class="field"><label for="reportText">資料差異</label><textarea id="reportText" placeholder="課號與需確認的資料"></textarea></div><button class="minor-action primary" type="button" data-action="save-report">儲存本機備忘</button><div class="report-status" id="reportStatus"></div></div>';
     }
 
@@ -3142,6 +3142,54 @@ SOFTWARE
       const select=document.getElementById("calendarStage");if(!select)return;
       const blob=new Blob([calendarIcs(select.value)],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
       a.href=url;a.download="CYUT-115-2-"+(select.value==="all"?"all":Number(select.value)+1)+".ics";a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+
+    // Official 115-2 academic calendar: published 2026-01-07; school announcements take precedence.
+    const classCalendarSource="https://acad.cyut.edu.tw/var/file/2/1002/img/240/684144617.pdf#page=2";
+    const classTerm={start:"2027-02-22",end:"2027-06-27",holidays:["2027-02-28","2027-03-01","2027-04-04","2027-04-05","2027-04-06","2027-04-07","2027-04-08","2027-04-30","2027-05-01","2027-06-09"]};
+    function classCalendarIcs(courses=selectedCourses()) {
+      const result=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CYUT Course Planner//115-2 timetable//ZH-TW","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+      const seen=new Set(), stamp=icsDate(Date.now()), until=icsDate(classTerm.end+"T23:59:59+08:00");
+      let count=0;
+      for(const course of courses){
+        // Merge only adjacent periods with the same classroom. Never export unconfirmed alternatives.
+        const byDay=new Map();
+        for(const meeting of course.meetings||[]){
+          if(!dayNames.includes(meeting.day))continue;
+          if(!byDay.has(meeting.day))byDay.set(meeting.day,new Map());
+          const periods=byDay.get(meeting.day);
+          for(const p of meeting.periods||[])if(periodTimes[p]&&!periods.has(p))periods.set(p,meeting.location||"");
+        }
+        for(const [day,periods] of byDay){
+          const sorted=[...periods.keys()].sort((a,b)=>a-b), groups=[];
+          for(const p of sorted){
+            const room=periods.get(p), group=groups[groups.length-1];
+            if(group&&group.end===p-1&&group.room===room)group.end=p;else groups.push({start:p,end:p,room});
+          }
+          for(const g of groups){
+            const key=course.code+"-"+dayNames.indexOf(day)+"-"+g.start+"-"+g.end;
+            if(seen.has(key))continue;seen.add(key);
+            const date=new Date(classTerm.start+"T00:00:00Z");date.setUTCDate(date.getUTCDate()+dayNames.indexOf(day));
+            const first=date.toISOString().slice(0,10), at=(d,t)=>icsDate(d+"T"+t+":00+08:00");
+            const start=periodTimes[g.start][0],end=periodTimes[g.end][1];
+            const except=classTerm.holidays.filter(d=>new Date(d+"T00:00:00Z").getUTCDay()===date.getUTCDay()).map(d=>at(d,start));
+            const title=course.code+" "+course.name, detail=["115-2 試排課程（非正式選課）",course.teacher?"教師："+course.teacher:"","上課節次："+g.start+(g.end===g.start?"":"–"+g.end),"課室、補課、個別停課以校方／教師公告為準。","學校行事曆："+classCalendarSource].filter(Boolean).join("\n");
+            result.push("BEGIN:VEVENT","UID:cyut-1152-class-"+key+"@cyut-planner","DTSTAMP:"+stamp,"DTSTART:"+at(first,start),"DTEND:"+at(first,end),"RRULE:FREQ=WEEKLY;UNTIL="+until);
+            if(except.length)result.push("EXDATE:"+except.join(","));
+            result.push("SUMMARY:"+icsText(title),"DESCRIPTION:"+icsText(detail));
+            if(g.room&&g.room!=="校內教室")result.push("LOCATION:"+icsText(g.room));
+            result.push("URL:"+classCalendarSource,"END:VEVENT");count++;
+          }
+        }
+      }
+      result.push("END:VCALENDAR");return {count,text:result.map(icsFold).join("\r\n")+"\r\n"};
+    }
+    function exportClassCalendar(){
+      const calendar=classCalendarIcs();
+      if(!calendar.count){showToast("請先加入有公布時段的課程。");return;}
+      const blob=new Blob([calendar.text],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download="CYUT-115-2-課程.ics";a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      showToast("已下載課程行事曆，請開啟檔案確認匯入。");
     }
 
     function datesMarkup() {
@@ -3451,7 +3499,8 @@ SOFTWARE
       const weekend = activeKeys.some(k => /^(六|日)-/.test(k));
       const days = weekend ? dayNames : dayNames.slice(0,5);
       const last = showNight || activeKeys.some(k => Number(k.split("-")[1])>10) ? 15 : 10;
-      const W = 1360, pad = 48, gx=pad, gy=190, gW=W-pad*2, timeW=112, colW=(gW-timeW)/days.length, headerH=54;
+      const themed=seasonOn && seasonExportImage?.complete && seasonExportImage.naturalWidth>0;
+      const W = 1360, pad = 48, gx=pad, gy=themed?264:190, gW=W-pad*2, timeW=112, colW=(gW-timeW)/days.length, headerH=54;
       const font = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
       const c=document.createElement("canvas"), m=c.getContext("2d");
       if (!m) throw new Error("canvas unavailable");
@@ -3489,16 +3538,21 @@ SOFTWARE
       c.width=Math.round(W*scale);c.height=Math.round(H*scale);
       m.setTransform(c.width/W,0,0,c.height/H,0,0);
       m.textBaseline="top";
-      const bg="#f6f5f2", ink="#202424", slate="#65706d", line="#d3d7d2", sage="#dbe4df", danger="#a54039";
+      const bg=themed?"#f1f1f1":"#f6f5f2", ink="#202424", slate=themed?"#626262":"#65706d", line=themed?"#d3d3d3":"#d3d7d2", sage=themed?"#e1e1e1":"#dbe4df", danger="#a54039";
       const box=(x,y,w,h,fill)=>{m.fillStyle=fill;m.fillRect(x,y,w,h)};
       const text=(t,x,y,size=20,weight=500,color=ink,align="left")=>{
         m.font=weight+" "+size+"px "+font;m.fillStyle=color;m.textAlign=align;m.fillText(String(t),x,y);
       };
       box(0,0,W,H,bg);
+      if(themed){
+        const image=seasonExportImage, x=615,y=22,w=W-pad-x,h=218,ratio=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+        m.save();m.beginPath();m.rect(x,y,w,h);m.clip();m.drawImage(image,x+(w-image.naturalWidth*ratio)/2,y+(h-image.naturalHeight*ratio)/2,image.naturalWidth*ratio,image.naturalHeight*ratio);m.restore();
+        text("奶蛙・聖誕主題",pad,194,18,600,slate);
+      }
       box(pad,42,42,4,ink);
       text("CYUT  /  115–2",pad,58,19,650,slate);
       text("我的課表",pad,89,48,750);
-      text(selected.length+" 門  /  "+selected.reduce((sum,c)=>sum+c.credits,0)+" 學分  /  "+result.conflictKeys.size+" 衝堂節次",W-pad,104,23,650,ink,"right");
+      text(selected.length+" 門  /  "+selected.reduce((sum,c)=>sum+c.credits,0)+" 學分  /  "+result.conflictKeys.size+" 衝堂節次",themed?pad:W-pad,themed?155:104,23,650,ink,themed?"left":"right");
       box(gx,gy,gW,headerH,"#303a37");
       text("節次 / 時間",gx+timeW/2,gy+17,18,650,"#fff","center");
       days.forEach((day,i)=>text("星期"+day,gx+timeW+(i+.5)*colW,gy+15,22,650,"#fff","center"));
@@ -3547,11 +3601,12 @@ SOFTWARE
 
     async function exportTimetableImage() {
       try {
+        if(seasonOn&&!seasonExportImage){showToast("奶蛙主題載入中，請稍後再試。");return;}
         const c=buildTimetableImage();
         // Synchronous file creation permits a native iOS/Android share sheet directly from the button's user gesture.
         const data=c.toDataURL("image/png"), binary=atob(data.slice(data.indexOf(",")+1));
         const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-        const filename="CYUT-115-2-課表.png", file=new File([bytes],filename,{type:"image/png"});
+        const filename=seasonOn?"CYUT-115-2-奶蛙課表.png":"CYUT-115-2-課表.png", file=new File([bytes],filename,{type:"image/png"});
         if (matchMedia("(pointer:coarse)").matches && navigator.share && navigator.canShare) {
           try {if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"115–2 課表"});return;}}
           catch(error){if(error&&error.name==="AbortError")return;}
@@ -3678,6 +3733,7 @@ SOFTWARE
       }
       if (action === "save-report") saveReport();
       if (action === "export-image") exportTimetableImage();
+      if (action === "export-class-calendar") exportClassCalendar();
       if (action === "export-plan") exportPlan();
       if (action === "clear-plan") {
         const ids = Array.from(selectedIds);
@@ -4381,14 +4437,14 @@ SOFTWARE
 
     // Seasonal state is purely visual and independent from the saved planner light/dark preference.
     const seasonImages=[1,2,3,4,5,6,7,8];
-    let lastSeasonImage=0, seasonLoadId=0, seasonOn=false;
+    let lastSeasonImage=0, seasonLoadId=0, seasonOn=false, seasonExportImage=null;
     function setChristmasSeason(on) {
-      if(!on)for(const id of frogExitLayers.keys())clearFrogExit(id);      const root=document.documentElement;seasonOn=on;const loadId=++seasonLoadId;
+      if(!on)for(const id of frogExitLayers.keys())clearFrogExit(id);      const root=document.documentElement;seasonOn=on;seasonExportImage=null;const loadId=++seasonLoadId;
       if(on){root.dataset.season="christmas";root.style.setProperty("--christmas-image","none");
         const available=seasonImages.filter(id=>id!==lastSeasonImage); const candidates=available.length?available:seasonImages;
         const choice=candidates[Math.floor(Math.random()*candidates.length)];lastSeasonImage=choice;
         const path="assets/christmas/naiwa-"+String(choice).padStart(2,"0")+".png", picture=new Image();
-        picture.onload=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image",'url("'+path+'")');};
+        picture.onload=()=>{if(seasonOn&&loadId===seasonLoadId){seasonExportImage=picture;root.style.setProperty("--christmas-image",'url("'+path+'")');}};
         picture.onerror=()=>{if(seasonOn&&loadId===seasonLoadId)root.style.setProperty("--christmas-image","none");};
         picture.src=path;
       }else{delete root.dataset.season;root.style.removeProperty("--christmas-image");}
